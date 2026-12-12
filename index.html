@@ -24,6 +24,7 @@
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
   .screen.active { display: flex; }
   #menu-screen { background: radial-gradient(circle at center, #243a7a 0%, #0f1630 100%); justify-content: space-between; padding: 10px; }
+
   .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 5px; z-index: 5; }
   .stat-pill { background: rgba(0,0,0,0.68); border: 2px solid #000; border-radius: 9px; padding: 5px 8px; font-size: 12px; font-weight: 800; box-shadow: 0 3px 0 #000; white-space: nowrap; }
   .trophy-bar { flex: 1; background: #111; border: 2px solid #000; border-radius: 9px; padding: 5px 7px; position: relative; overflow: hidden; cursor: pointer; }
@@ -52,6 +53,7 @@
   .cred-bar { width: 100%; height: 12px; background: #0d142b; border: 1.5px solid #000; border-radius: 6px; overflow: hidden; margin-top: 4px; position: relative; }
   .cred-fill { height: 100%; background: linear-gradient(90deg, #00e5ff, #2979ff); }
   .cred-txt { position: absolute; inset: 0; font-size: 9px; font-weight: 900; display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 0 #000; }
+
   .profile-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; }
   .p-box { background: #1a2654; border: 2px solid #000; border-radius: 10px; padding: 9px; font-size: 12px; line-height: 1.4; }
   .gear-row { display: flex; justify-content: space-between; align-items: center; background: #121b3d; border: 2px solid #000; border-radius: 8px; padding: 7px; margin-top: 6px; gap: 6px; }
@@ -84,6 +86,7 @@
   #result-overlay.active { display: flex; }
 </style>
 </head>
+
 <body>
 <div id="app">
   <div id="menu-screen" class="screen active">
@@ -129,6 +132,7 @@
     </div>
     <div class="grid" id="brawlers-grid"></div>
   </div>
+
   <div id="profile-modal" class="modal">
     <div class="m-head">
       <div class="m-title" id="prof-title">ПРОФИЛЬ БОЙЦА</div>
@@ -167,6 +171,7 @@
     <p id="box-desc" style="font-size:15px;color:#ffdf33;margin-bottom:18px;line-height:1.4;white-space:pre-line"></p>
     <button class="bs-btn btn-green" style="padding:12px 28px;font-size:17px" onclick="closeBox()">ЗАБРАТЬ</button>
   </div>
+
   <div id="game-screen" class="screen">
     <canvas id="game-canvas"></canvas>
     <div class="hud-top">
@@ -200,7 +205,8 @@
 
 <script>
 const SAVE_KEY = 'ds_brawl_full_v9';
-const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'genya', 'tamayo', 'rui', 'enmu', 'shinobu', 'rengoku'];
+const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'genya', 'tamayo', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'rengoku'];
+
 const BRAWLERS = {
   tanjiro: {
     id: 'tanjiro', name: 'ТАНДЖИРО КАМАДО', rarity: 'Начальный боец', rColor: '#7ce0ff', creditsReq: 0,
@@ -241,7 +247,6 @@ const BRAWLERS = {
     ],
     hyperPrice: 1100
   },
-
   nezuko: {
     id: 'nezuko', name: 'НЕЗУКО КАМАДО', rarity: 'Редкий', rColor: '#4dff6b', creditsReq: 160,
     role: 'Магия крови • Ближний бой', baseHp: 6800, baseDmg: 940, speed: 4.0, range: 95, reload: 450,
@@ -281,7 +286,6 @@ const BRAWLERS = {
     ],
     hyperPrice: 1100
   },
-
   yushiro: {
     id: 'yushiro', name: 'ЮШИРО', rarity: 'Сверхредкий', rColor: '#33b5ff', creditsReq: 430,
     role: 'Магия крови • Скрытность', baseHp: 5400, baseDmg: 1180, speed: 4.05, range: 230, reload: 740,
@@ -321,7 +325,6 @@ const BRAWLERS = {
     ],
     hyperPrice: 1100
   },
-
   genya: {
     id: 'genya', name: 'ГЕНЬЯ ШИНАДЗУГАВА', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     role: 'Катана / Обрез • Полудемон', baseHp: 6600, baseDmg: 1080, speed: 3.7, range: 185, reload: 650,
@@ -361,7 +364,6 @@ const BRAWLERS = {
     ],
     hyperPrice: 1100
   },
-
   rui: {
     id: 'rui', name: 'РУИ (5-Я НИЗШАЯ ЛУНА)', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     role: 'Магия крови • Нити паутины', baseHp: 6200, baseDmg: 1020, speed: 3.8, range: 165, reload: 720,
@@ -401,7 +403,6 @@ const BRAWLERS = {
     ],
     hyperPrice: 1100
   },
-
   shinobu: {
     id: 'shinobu', name: 'ШИНОБУ КОЧО', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     role: 'Дыхание Насекомого • Яд', baseHp: 5300, baseDmg: 820, speed: 4.3, range: 105, reload: 460,
@@ -418,6 +419,45 @@ const BRAWLERS = {
     starPowers: [
       { id: 'sp1', name: 'Жало шершня', price: 650, desc: 'Яд от обычной атаки и следов ульты наносит на 40% больше урона.' },
       { id: 'sp2', name: 'Лёгкость мотылька', price: 650, desc: 'Во время ульты скорость бега Шинобу увеличивается ещё на 20%.' }
+    ],
+    hyperPrice: 1100
+  },
+
+  daki: {
+    id: 'daki', name: 'ДАКИ (6-Я ВЫСШАЯ ЛУНА)', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
+    role: 'Магия крови • Пояса Оби', baseHp: 6100, baseDmg: 1040, speed: 3.85, range: 210, reload: 740,
+    quote: '«Некрасивые и слабые создания не заслуживают жизни!»',
+    hobby: 'Коллекционирование дорогих нарядов в квартале красных фонарей.',
+    rumor: 'Её пояса оби способны сжиматься быстрее клинка и поглощать всё на своём пути.',
+    attackDesc: 'Узорчатый пояс Оби: длинный розовый хлыст оби с узорами перед собой.',
+    ultDesc: 'Переплетение Оби: стреляет перед собой длинным мощным потоком переплетённых лент.',
+    hyperDesc: 'Ускорение, +25% к урону и ленточные переплетения стреляют в 4 стороны, но быстро пропадают.',
+    gadgets: [
+      { id: 'g1', name: 'Ленточный кокон', cd: 5, price: 350, desc: 'Стреляет оби: при попадании окутывает врага в кокон на 2 сек (не может двигаться) с уроном.' },
+      { id: 'g2', name: 'Удар из-под земли', cd: 5, price: 350, desc: 'Под ближайшим врагом спавнит из-под земли оби, наносящее огромный урон.' }
+    ],
+    starPowers: [
+      { id: 'sp1', name: 'Удушающий шёлк', price: 650, desc: 'Обычная атака поясом оби замедляет врагов на 1 секунду.' },
+      { id: 'sp2', name: 'Кровавое плетение', price: 650, desc: 'Ульта переплетения оби наносит на 25% больше урона и лечит Даки на 15% HP.' }
+    ],
+    hyperPrice: 1100
+  },
+  tengen: {
+    id: 'tengen', name: 'ТЕНГЕН УЗУЙ', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
+    role: 'Дыхание Звука • Столп', baseHp: 6850, baseDmg: 790, speed: 4.1, range: 195, reload: 810,
+    quote: '«Я бог праздников и блеска! Сейчас будет максимально ярко!»',
+    hobby: 'Посещение горячих источников со своими жёнами и блестящие выходы.',
+    rumor: 'Благодаря тренировкам шиноби на него совершенно не действуют никакие яды.',
+    attackDesc: 'Звуковые клинки: выпускает 2 заряда (чуть быстрее перезарядка, чем у Иноске). Иммунитет к яду.',
+    ultDesc: 'Грохочущие бомбы: разбрасывает бомбы вокруг, которые через 1 сек взрываются по площади.',
+    hyperDesc: 'Ускорение, +25% к урону и разбрасывает гораздо больше взрывных бомб вокруг.',
+    gadgets: [
+      { id: 'g1', name: 'Звуковой вихрь', cd: 5, price: 350, desc: 'Бежит вперёд, вращая парными клинками и нанося урон всем задетым врагам.' },
+      { id: 'g2', name: 'Дымовая завеса', cd: 5, price: 350, desc: 'Кидает дымовую бомбу и мгновенно телепортируется за спину ближайшего врага.' }
+    ],
+    starPowers: [
+      { id: 'sp1', name: 'Партитура боя', price: 650, desc: 'Взрывы бомб от ульты оглушают и замедляют врагов на 1.2 секунды.' },
+      { id: 'sp2', name: 'Блестящий натиск', price: 650, desc: 'После рывка или телепорта гаджета следующая атака наносит +35% урона.' }
     ],
     hyperPrice: 1100
   },
@@ -443,6 +483,7 @@ const BRAWLERS = {
   }
 };
 
+
 const TROPHY_ROAD = [
   { id: 'r1', trophies: 30, type: 'tokens', amount: 100, label: 'Большой ящик 📦' },
   { id: 'r2', trophies: 70, type: 'credits', amount: 45, label: '45 Кредитов 🔷' },
@@ -466,12 +507,12 @@ var DIFF_DATA = {
 let save = {
   trophies: 0, coins: 120, tokens: 100, mode: 'selection', diff: 'normal',
   selected: 'tanjiro', unlocked: ['tanjiro'], claimedRoad: [],
-  credits: { tanjiro: 0, zenitsu: 0, nezuko: 0, inosuke: 0, yushiro: 0, kanao: 0, genya: 0, tamayo: 0, rui: 0, enmu: 0, shinobu: 0, rengoku: 0 },
-  levels: { tanjiro: 1, zenitsu: 1, nezuko: 1, inosuke: 1, yushiro: 1, kanao: 1, genya: 1, tamayo: 1, rui: 1, enmu: 1, shinobu: 1, rengoku: 1 },
-  pp: { tanjiro: 0, zenitsu: 0, nezuko: 0, inosuke: 0, yushiro: 0, kanao: 0, genya: 0, tamayo: 0, rui: 0, enmu: 0, shinobu: 0, rengoku: 0 },
-  ownedGear: { tanjiro: [], zenitsu: [], nezuko: [], inosuke: [], yushiro: [], kanao: [], genya: ['g1'], tamayo: [], rui: [], enmu: [], shinobu: [], rengoku: [] },
-  equippedGadget: { tanjiro: null, zenitsu: null, nezuko: null, inosuke: null, yushiro: null, kanao: null, genya: 'g1', tamayo: null, rui: null, enmu: null, shinobu: null, rengoku: null },
-  equippedSP: { tanjiro: null, zenitsu: null, nezuko: null, inosuke: null, yushiro: null, kanao: null, genya: null, tamayo: null, rui: null, enmu: null, shinobu: null, rengoku: null },
+  credits: { tanjiro: 0, zenitsu: 0, nezuko: 0, inosuke: 0, yushiro: 0, kanao: 0, genya: 0, tamayo: 0, rui: 0, enmu: 0, shinobu: 0, daki: 0, tengen: 0, rengoku: 0 },
+  levels: { tanjiro: 1, zenitsu: 1, nezuko: 1, inosuke: 1, yushiro: 1, kanao: 1, genya: 1, tamayo: 1, rui: 1, enmu: 1, shinobu: 1, daki: 1, tengen: 1, rengoku: 1 },
+  pp: { tanjiro: 0, zenitsu: 0, nezuko: 0, inosuke: 0, yushiro: 0, kanao: 0, genya: 0, tamayo: 0, rui: 0, enmu: 0, shinobu: 0, daki: 0, tengen: 0, rengoku: 0 },
+  ownedGear: { tanjiro: [], zenitsu: [], nezuko: [], inosuke: [], yushiro: [], kanao: [], genya: ['g1'], tamayo: [], rui: [], enmu: [], shinobu: [], daki: [], tengen: [], rengoku: [] },
+  equippedGadget: { tanjiro: null, zenitsu: null, nezuko: null, inosuke: null, yushiro: null, kanao: null, genya: 'g1', tamayo: null, rui: null, enmu: null, shinobu: null, daki: null, tengen: null, rengoku: null },
+  equippedSP: { tanjiro: null, zenitsu: null, nezuko: null, inosuke: null, yushiro: null, kanao: null, genya: null, tamayo: null, rui: null, enmu: null, shinobu: null, daki: null, tengen: null, rengoku: null },
   dailyShop: { date: '', offers: [] },
   cloudUser: null
 };
@@ -582,7 +623,10 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.fillStyle = '#111'; ctx.fillRect(r * 0.7, -2.5, r * 1.25, 5);
     ctx.fillStyle = '#d4af37'; ctx.fillRect(r * 0.75, -5.5, 4, 11);
     ctx.restore();
-  } else if (type === 'zenitsu') {
+  }
+
+
+  else if (type === 'zenitsu') {
     ctx.fillStyle = hyperOn ? '#8e24aa' : '#ffbe0b';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.clip();
@@ -599,9 +643,7 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.fillStyle = '#fff'; ctx.fillRect(r * 0.7, -2.5, r * 1.25, 5);
     ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r * 0.8, 0); ctx.lineTo(r * 1.9, 0); ctx.stroke();
     ctx.restore();
-  }
-
-  else if (type === 'inosuke') {
+  } else if (type === 'inosuke') {
     ctx.fillStyle = hyperOn ? '#7b1fa2' : '#8c96a6';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.stroke();
     ctx.fillStyle = '#687180'; ctx.beginPath(); ctx.arc(-r * 0.65, -r * 0.75, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -628,7 +670,10 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.strokeStyle = '#ff4081'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(r * 0.85, -7); ctx.lineTo(r * 1.4, -5); ctx.moveTo(r * 0.85, 0); ctx.lineTo(r * 1.45, 0); ctx.moveTo(r * 0.85, 7); ctx.lineTo(r * 1.4, 5); ctx.stroke();
     ctx.restore();
-  } else if (type === 'yushiro') {
+  }
+
+
+  else if (type === 'yushiro') {
     ctx.fillStyle = hyperOn ? '#00695c' : '#2e3b4e';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.clip();
@@ -653,10 +698,7 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.fillStyle = '#f8bbd0'; ctx.fillRect(r * 0.7, -2.2, r * 1.25, 4.4);
     ctx.fillStyle = '#ff4081'; ctx.fillRect(r * 0.75, -5, 4, 10);
     ctx.restore();
-  }
-
-
-  else if (type === 'genya') {
+  } else if (type === 'genya') {
     const demon = (extra && extra.genyaDemon > 0) || hyperOn;
     ctx.fillStyle = demon ? '#4a148c' : '#5e35b1';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
@@ -675,7 +717,10 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
       ctx.fillStyle = demon ? '#6d4c41' : '#263238'; ctx.fillRect(r * 0.7, -2.5, r * 1.25, 5);
     }
     ctx.restore();
-  } else if (type === 'tamayo') {
+  }
+
+
+  else if (type === 'tamayo') {
     ctx.fillStyle = hyperOn ? '#6a1b9a' : '#8e24aa';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.clip();
@@ -697,10 +742,7 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.fillStyle = '#ff1744';
     ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.14, 3.5, 0, Math.PI * 2); ctx.arc(r * 0.25, -r * 0.14, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(-r * 0.42, 2, 2.5, 0, Math.PI * 2); ctx.arc(r * 0.42, 2, 2.5, 0, Math.PI * 2); ctx.fill();
-  }
-
-
-  else if (type === 'enmu') {
+  } else if (type === 'enmu') {
     ctx.fillStyle = hyperOn ? '#4a148c' : '#1a1a2e';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.clip();
@@ -724,6 +766,59 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.save(); ctx.rotate(angle);
     ctx.fillStyle = '#e1bee7'; ctx.fillRect(r * 0.7, -1.8, r * 1.3, 3.6);
     ctx.restore();
+  }
+  else if (type === 'daki') {
+    ctx.strokeStyle = hyperOn ? '#ff1744' : '#ff4081'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.7, 0); ctx.quadraticCurveTo(-r * 1.5, -r * 0.8, -r * 1.15, -r * 1.35);
+    ctx.moveTo(r * 0.7, 0); ctx.quadraticCurveTo(r * 1.5, -r * 0.8, r * 1.15, -r * 1.35);
+    ctx.stroke();
+
+    ctx.fillStyle = hyperOn ? '#880e4f' : '#2a081c';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = '#ff4081'; ctx.beginPath(); ctx.moveTo(-r, r * 0.2); ctx.lineTo(0, r * 0.85); ctx.lineTo(r, r * 0.2); ctx.lineTo(r, r); ctx.lineTo(-r, r); ctx.fill();
+    ctx.fillStyle = '#fff5f8'; ctx.beginPath(); ctx.arc(0, -r * 0.24, r * 0.73, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#eceff1'; ctx.beginPath(); ctx.arc(0, -r * 0.56, r * 0.8, Math.PI * 0.82, Math.PI * 2.18); ctx.fill();
+    ctx.fillStyle = '#76ff03'; ctx.fillRect(-r, -r * 0.35, r * 2, 4);
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(-r * 0.65, -r * 0.72, 6, 6); ctx.fillRect(r * 0.65 - 6, -r * 0.72, 6, 6);
+    ctx.fillStyle = '#76ff03';
+    ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.14, 3.6, 0, Math.PI * 2); ctx.arc(r * 0.25, -r * 0.14, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff4081'; ctx.fillRect(-3, 4, 6, 2.5);
+  } else if (type === 'tengen') {
+    ctx.fillStyle = hyperOn ? '#6a1b9a' : '#1b263b';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = '#ffe0c8';
+    ctx.beginPath(); ctx.arc(0, -r * 0.22, r * 0.75, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-r * 0.88, -r * 0.1, r * 0.35, r * 0.7);
+    ctx.fillRect(r * 0.53, -r * 0.1, r * 0.35, r * 0.7);
+    ctx.fillStyle = '#f8f9fa'; ctx.beginPath(); ctx.arc(0, -r * 0.62, r * 0.78, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = '#cfd8dc'; ctx.fillRect(-r * 0.68, -r * 0.44, r * 1.36, 6);
+    ctx.fillStyle = '#ff1744'; ctx.beginPath(); ctx.arc(0, -r * 0.41, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00e5ff'; ctx.beginPath(); ctx.arc(-r * 0.36, -r * 0.41, 2.4, 0, Math.PI * 2); ctx.arc(r * 0.36, -r * 0.41, 2.4, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#ff1744'; ctx.beginPath(); ctx.arc(r * 0.26, -r * 0.13, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e91e63';
+    ctx.beginPath(); ctx.arc(-r * 0.26, -r * 0.13, 3.4, 0, Math.PI * 2); ctx.arc(r * 0.26, -r * 0.13, 3.4, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save(); ctx.rotate(angle);
+    ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(r * 0.6, -10); ctx.quadraticCurveTo(r * 0.3, 0, r * 0.6, 10); ctx.stroke();
+    ctx.fillStyle = '#ffca28';
+    ctx.fillRect(r * 0.6, -13, r * 1.25, 5);
+    ctx.fillRect(r * 0.6, 8, r * 1.25, 5);
+    ctx.fillStyle = '#212121';
+    ctx.fillRect(r * 0.85, -13, r * 0.85, 5);
+    ctx.fillRect(r * 0.85, 8, r * 0.85, 5);
+    ctx.restore();
   } else if (type === 'rengoku') {
     ctx.fillStyle = hyperOn ? '#d50000' : '#ff6f00';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
@@ -741,8 +836,6 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
   }
   ctx.restore();
 }
-
-
 function updateMenuUI() {
   document.getElementById('ui-trophies').innerText = save.trophies;
   document.getElementById('ui-coins').innerText = save.coins;
@@ -827,8 +920,6 @@ function renderBrawlersModal() {
     drawCharacter(document.getElementById(`mc-${id}`).getContext('2d'), id, 41, 41, 22, -0.3, 0, false, null);
   });
 }
-
-
 function openProfile(id) {
   closeModals();
   document.getElementById('profile-modal').classList.add('active');
@@ -1014,7 +1105,6 @@ function ensureDailyShop() {
   save.dailyShop = { date: today, offers };
   saveGame();
 }
-
 function renderShopModal() {
   ensureDailyShop();
   const lockedCount = UNLOCK_ORDER.filter(id => !save.unlocked.includes(id)).length;
@@ -1160,7 +1250,6 @@ function buyBox(size) {
   document.getElementById('box-overlay').classList.add('active');
 }
 function closeBox() { document.getElementById('box-overlay').classList.remove('active'); }
-
 const FIREBASE_DB_URL = 'https://ds-brawl-default-rtdb.firebaseio.com';
 let cloudCacheList = [];
 let cloudSyncTimer = null;
@@ -1211,6 +1300,18 @@ function normalizeSaveData(raw) {
   return merged;
 }
 
+async function fbRequest(path, method, bodyObj) {
+  const url = `${FIREBASE_DB_URL}${path}.json`;
+  const opts = { method: method || 'GET' };
+  if (bodyObj !== undefined) {
+    opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+    opts.body = JSON.stringify(bodyObj);
+  }
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+
 async function syncToCloud(login, pass, silent) {
   if (!login) return;
   const key = cleanLoginKey(login);
@@ -1223,10 +1324,7 @@ async function syncToCloud(login, pass, silent) {
   }
 
   try {
-    const res = await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const existing = await res.json();
-
+    const existing = await fbRequest(`/accounts/${key}`, 'GET');
     const payload = JSON.parse(JSON.stringify(save));
     payload.cloudUser = login.trim();
     delete payload.cloudPassHash;
@@ -1241,36 +1339,28 @@ async function syncToCloud(login, pass, silent) {
       }
       const oldTr = (existing.data && existing.data.trophies) || 0;
       if (pass && oldTr > save.trophies) {
-        const ok = confirm(`⚠️ В облаке на аккаунте «${existing.displayName || login}» уже есть прогресс (${oldTr} 🏆), а у тебя сейчас ${save.trophies} 🏆.\n\nПерезаписать облако текущими данными? (Нажми «Отмена» и выбери «ВОЙТИ И ЗАГРУЗИТЬ», чтобы загрузить старый прогресс).`);
+        const ok = confirm(`⚠️ В облаке на аккаунте «${existing.displayName || login}» уже есть прогресс (${oldTr} 🏆), а у тебя сейчас ${save.trophies} 🏆.\n\nПерезаписать облако текущими данными?`);
         if (!ok) return;
       }
       const finalHash = pass ? hashPass(pass) : existing.passHash;
-      await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          displayName: login.trim(),
-          passHash: finalHash,
-          trophies: save.trophies,
-          updatedAt: Date.now(),
-          data: payload
-        })
+      await fbRequest(`/accounts/${key}`, 'PUT', {
+        displayName: login.trim(),
+        passHash: finalHash,
+        trophies: save.trophies,
+        updatedAt: Date.now(),
+        data: payload
       });
       save.cloudUser = login.trim();
       save.cloudPassHash = finalHash;
     } else {
       if (!pass) return;
       const finalHash = hashPass(pass);
-      await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          displayName: login.trim(),
-          passHash: finalHash,
-          trophies: save.trophies,
-          updatedAt: Date.now(),
-          data: payload
-        })
+      await fbRequest(`/accounts/${key}`, 'PUT', {
+        displayName: login.trim(),
+        passHash: finalHash,
+        trophies: save.trophies,
+        updatedAt: Date.now(),
+        data: payload
       });
       save.cloudUser = login.trim();
       save.cloudPassHash = finalHash;
@@ -1281,15 +1371,13 @@ async function syncToCloud(login, pass, silent) {
       renderCloudModal();
     }
   } catch (e) {
-    if (!silent) alert('⚠️ Нет связи с сервером Firebase. Прогресс сохранён локально на устройстве.');
+    if (!silent) alert('⚠️ Ошибка Firebase: ' + (e.message || e));
   }
 }
 
 async function fetchLeaderboard() {
   try {
-    const res = await fetch(`${FIREBASE_DB_URL}/accounts.json`);
-    if (!res.ok) return [];
-    const all = await res.json();
+    const all = await fbRequest('/accounts', 'GET');
     if (!all) return [];
     const list = [];
     Object.keys(all).forEach(k => {
@@ -1382,9 +1470,7 @@ async function cloudLoadBtn() {
 
   try {
     const key = cleanLoginKey(l);
-    const res = await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const acc = await res.json();
+    const acc = await fbRequest(`/accounts/${key}`, 'GET');
     if (!acc) {
       alert('❌ Аккаунт не найден! Проверь правильность логина.');
       cloudBusy = false;
@@ -1501,7 +1587,7 @@ function startMatch(forceBrawler, forceMode) {
     genyaGun: false, genyaDemon: 0, genyaShotgunVolleys: 0, genyaVolleyTimer: 0,
     yushiroInvis: 0, yushiroShieldHp: 0,
     enmuTrain: 0, enmuCocoonTimer: 0, enmuCocoonHp: 0, enmuHitSet: [],
-    shinobuUlt: 0, rengokuShield: 0
+    shinobuUlt: 0, rengokuShield: 0, tengenSpin: 0, tengenFlash: 0
   };
 
   document.getElementById('gadget-btn').style.display = player.gadget ? 'flex' : 'none';
@@ -1512,17 +1598,22 @@ function startMatch(forceBrawler, forceMode) {
   waveIdx = 0; matchOver = false; respawnTimer = 0; sunriseAlpha = 0;
   sdSpectating = false; sdPlayerRank = 0; sdCamTarget = null;
 
-
   if (curMode === 'training') {
     document.getElementById('hud-wave').innerText = 'ПОЛИГОН';
     document.getElementById('boss-name').innerText = 'ТРЕНИРОВОЧНЫЙ ЦЕНТР (МАНЕКЕНЫ)';
     document.getElementById('boss-hp-fill').style.width = '100%';
     document.getElementById('boss-hp-txt').innerText = 'БЕСКОНЕЧНО';
-    walls = [{ x: ARENA / 2 - 110, y: ARENA / 2 + 40, w: 220, h: 32 }];
-    const pts = [[260, 260], [ARENA / 2, 220], [ARENA - 260, 260], [260, 520], [ARENA - 260, 520]];
+    walls = [{ x: ARENA / 2 - 110, y: player.y + 90, w: 220, h: 32 }];
+    const pts = [
+      [player.x - 110, player.y - 160],
+      [player.x, player.y - 160],
+      [player.x + 110, player.y - 160],
+      [player.x - 65, player.y - 255],
+      [player.x + 65, player.y - 255]
+    ];
     pts.forEach(([dx, dy], idx) => {
       enemies.push({
-        id: 1, isDummy: true, spawnX: dx, spawnY: dy, respawnDummy: 0,
+        id: 1, isDummy: true, x: dx, y: dy, spawnX: dx, spawnY: dy, respawnDummy: 0,
         name: 'Манекен #' + (idx + 1), hp: 6000, maxHp: 6000, speed: 0, dmg: 0, r: 26, color: '#5c3d7a',
         cd1: 99999, cd2: 99999, dashTimer: 0, phase2: false, shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
       });
@@ -1591,7 +1682,6 @@ function startMatch(forceBrawler, forceMode) {
   loopId = requestAnimationFrame(gameLoop);
 }
 
-
 function spawnMedkit() {
   if (curMode === 'showdown') return;
   medkits.push({ x: 180 + Math.random() * (ARENA - 360), y: 180 + Math.random() * (ARENA - 360) });
@@ -1644,7 +1734,6 @@ function addCharge(amt) {
   if (player.hasHyper && player.hyperTimer <= 0) player.hyperCharge = Math.min(100, player.hyperCharge + amt * 0.65 * mult);
 }
 
-
 function fireAttack() {
   const now = performance.now();
   let curReload = (player.type === 'genya' && player.genyaGun) ? 1250 : player.reload;
@@ -1659,6 +1748,10 @@ function fireAttack() {
   if (player.type === 'yushiro' && player.yushiroInvis > 0) {
     if (player.sp === 'sp1') sneakMult = 1.35;
     if (player.hyperTimer <= 0) player.yushiroInvis = 0;
+  }
+  if (player.type === 'tengen' && player.tengenFlash > 0) {
+    sneakMult = 1.35;
+    player.tengenFlash = 0;
   }
 
   const dmg = Math.round(player.dmg * sneakMult * (player.hyperTimer > 0 ? 1.25 : 1) * (player.inosukeRage > 0 ? 1.35 : 1));
@@ -1753,11 +1846,31 @@ function fireAttack() {
         addCharge(22);
       }
     });
+  } else if (player.type === 'daki') {
+    const endX = player.x + Math.cos(ang) * 205;
+    const endY = player.y + Math.sin(ang) * 205;
+    trails.push({ x: player.x, y: player.y, x2: endX, y2: endY, r: 18, life: 14, color: '#ff4081', kind: 'obi_whip' });
+    enemies.forEach(e => {
+      if (e.respawnDummy > 0) return;
+      const d = Math.hypot(e.x - player.x, e.y - player.y);
+      const diff = Math.abs(Math.atan2(Math.sin(Math.atan2(e.y - player.y, e.x - player.x) - ang), Math.cos(Math.atan2(e.y - player.y, e.x - player.x) - ang)));
+      if (d < e.r + 205 && diff < 0.38 && !lineBlockedByWall(player.x, player.y, e.x, e.y)) {
+        e.hp -= dmg;
+        if (player.sp === 'sp1') e.slowTimer = Math.max(e.slowTimer, 60);
+        addCharge(21);
+      }
+    });
+  } else if (player.type === 'tengen') {
+    [-0.18, 0.18].forEach(off => {
+      projs.push({
+        x: player.x, y: player.y, vx: Math.cos(ang+off)*11, vy: Math.sin(ang+off)*11,
+        r: 18, dmg, color: '#ffca28', life: 18, from: 'player', kind: 'sound_orb'
+      });
+    });
   } else if (player.type === 'rengoku') {
     projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 18, dmg, color: '#ff5722', life: 25, from: 'player', kind: 'flame_orb' });
   }
 }
-
 
 function useUltimate() {
   if (player.ultCharge < 100 || respawnTimer > 0 || sdSpectating) return;
@@ -1838,7 +1951,9 @@ function useUltimate() {
         }
       });
     }
-  } else if (player.type === 'tamayo') {
+  }
+
+  else if (player.type === 'tamayo') {
     const rad = hyper ? 205 : 140;
     const healAmt = Math.round(player.maxHp * (player.sp === 'sp2' ? 0.24 : 0.15) * (hyper ? 1.5 : 1));
     player.hp = Math.min(player.maxHp, player.hp + healAmt);
@@ -1878,6 +1993,33 @@ function useUltimate() {
         });
       }
     }
+  } else if (player.type === 'daki') {
+    const dirs = hyper ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : Array.of(0);
+    const pLife = hyper ? 14 : 26;
+    const pSpd = hyper ? 15 : 12.5;
+    const ultDmg = Math.round(dmg * (player.sp === 'sp2' ? 1.85 : 1.48));
+    let healed = false;
+    dirs.forEach(off => {
+      const a = ang + off;
+      projs.push({
+        x: player.x, y: player.y, vx: Math.cos(a) * pSpd, vy: Math.sin(a) * pSpd,
+        r: 24, dmg: ultDmg, color: '#ff1744', life: pLife, from: 'player', kind: 'obi_weave',
+        onHitHeal: player.sp === 'sp2' && !healed ? () => { if (!healed) { healed = true; player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.15)); } } : null
+      });
+    });
+  } else if (player.type === 'tengen') {
+    const bombCount = hyper ? 9 : 5;
+    const bombDmg = Math.round(dmg * 1.45);
+    for (let b = 0; b < bombCount; b++) {
+      const ba = ang + (Math.PI * 2 / bombCount) * b;
+      const dist = (hyper ? 130 : 105) + (b % 2) * 45;
+      const bx = Math.max(40, Math.min(ARENA - 40, player.x + Math.cos(ba) * dist));
+      const by = Math.max(40, Math.min(ARENA - 40, player.y + Math.sin(ba) * dist));
+      hazards.push({
+        x: bx, y: by, r: hyper ? 88 : 74, life: 60, dmg: bombDmg,
+        kind: 'tengen_bomb', stun: player.sp === 'sp1', from: 'player'
+      });
+    }
   } else if (player.type === 'rengoku') {
     if (player.sp === 'sp2') player.rengokuShield = 150;
     const tLife = player.sp === 'sp1' ? 168 : 120;
@@ -1889,8 +2031,6 @@ function useUltimate() {
     });
   }
 }
-
-
 
 function useDodge() {
   if (player.dodgeCd > 0 || respawnTimer > 0 || sdSpectating) return;
@@ -1915,11 +2055,12 @@ function useGadget() {
 
   if (player.type === 'tanjiro') {
     if (player.gadget === 'g1') {
-      trails.push({ x: player.x, y: player.y, r: 145, life: 22, color: '#00b0ff' });
+      trails.push({ x: player.x, y: player.y, r: 155, life: 24, color: '#00b0ff' });
       enemies.forEach(e => {
-        if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 145) {
-          e.hp -= Math.round(player.dmg * 1.15);
+        if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 165) {
+          e.hp -= Math.round(player.dmg * 1.25);
           e.x += (player.x - e.x) * 0.45; e.y += (player.y - e.y) * 0.45;
+          addCharge(15);
         }
       });
     } else {
@@ -1973,7 +2114,9 @@ function useGadget() {
         trails.push({ x: near.x, y: near.y, r: 44, life: 24, color: '#f48fb1' });
       }
     }
-  } else if (player.type === 'genya') {
+  }
+
+  else if (player.type === 'genya') {
     if (player.gadget === 'g1') {
       player.genyaGun = !player.genyaGun;
       trails.push({ x: player.x, y: player.y, r: 36, life: 12, color: '#b388ff' });
@@ -2010,6 +2153,44 @@ function useGadget() {
     } else {
       projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 16, dmg: 140, color: '#ab47bc', life: 26, from: 'player', kind: 'shinobu_stun', poisonDmg: Math.round(player.dmg * 0.22) });
     }
+  } else if (player.type === 'daki') {
+    if (player.gadget === 'g1') {
+      projs.push({
+        x: player.x, y: player.y, vx: Math.cos(ang) * 11.5, vy: Math.sin(ang) * 11.5,
+        r: 18, dmg: Math.round(player.dmg * 0.25), color: '#ff4081', life: 26, from: 'player',
+        kind: 'daki_cocoon', dotDmg: Math.round(player.dmg * 0.14)
+      });
+    } else {
+      let near = null, bd = 99999;
+      enemies.forEach(e => { if (e.respawnDummy <= 0) { const d = Math.hypot(e.x - player.x, e.y - player.y); if (d < bd) { bd = d; near = e; } } });
+      if (near && bd < 380) {
+        near.hp -= Math.round(player.dmg * 1.65);
+        trails.push({ x: near.x, y: near.y, r: 54, life: 22, color: '#ff1744', giantFlower: true });
+        addCharge(18);
+      } else {
+        player.gadgetCd = 20;
+      }
+    }
+  } else if (player.type === 'tengen') {
+    if (player.sp === 'sp2') player.tengenFlash = 180;
+    if (player.gadget === 'g1') {
+      player.tengenSpin = 55;
+      player.tengenHitSet = [];
+    } else {
+      let near = null, bd = 99999;
+      enemies.forEach(e => { if (e.respawnDummy <= 0) { const d = Math.hypot(e.x - player.x, e.y - player.y); if (d < bd) { bd = d; near = e; } } });
+      if (near && bd < 420) {
+        trails.push({ x: player.x, y: player.y, r: 52, life: 22, color: '#b0bec5' });
+        const behindA = (near.angle !== undefined ? near.angle : Math.atan2(near.y - player.y, near.x - player.x)) + Math.PI;
+        player.x = Math.max(35, Math.min(ARENA - 35, near.x + Math.cos(behindA) * 58));
+        player.y = Math.max(35, Math.min(ARENA - 35, near.y + Math.sin(behindA) * 58));
+        player.angle = Math.atan2(near.y - player.y, near.x - player.x);
+        player.invuln = Math.max(player.invuln, 18);
+        trails.push({ x: player.x, y: player.y, r: 46, life: 18, color: '#ffca28' });
+      } else {
+        player.gadgetCd = 20;
+      }
+    }
   } else if (player.type === 'rengoku') {
     if (player.gadget === 'g1') {
       hazards.push({ x: player.x, y: player.y, r: 68, life: 180, dmg: Math.round(player.dmg * 0.35), kind: 'fire_pool' });
@@ -2039,7 +2220,6 @@ document.getElementById('ult-btn').addEventListener('touchstart', e => { e.preve
 document.getElementById('dodge-btn').addEventListener('touchstart', e => { e.preventDefault(); useDodge(); }, { passive: false });
 document.getElementById('gadget-btn').addEventListener('touchstart', e => { e.preventDefault(); useGadget(); }, { passive: false });
 document.getElementById('hyper-btn').addEventListener('touchstart', e => { e.preventDefault(); useHyper(); }, { passive: false });
-
 
 canvas.addEventListener('touchstart', e => {
   e.preventDefault();
@@ -2119,7 +2299,6 @@ function resolveWalls(ent, rad, isEnemy) {
   }
 }
 
-
 function damagePlayer(amt, attacker) {
   if (curMode === 'training' || player.invuln > 0 || sdSpectating) return;
   if (player.enmuCocoonTimer > 0 && player.enmuCocoonHp > 0) {
@@ -2190,7 +2369,7 @@ function updateGame() {
       finishMatch(false);
       return;
     }
-    if (!sdSpectating && Math.hypot(player.x - ARENA / 2, player.y - ARENA / 2) > sdPoisonR) {
+    if (!sdSpectating && player.type !== 'tengen' && Math.hypot(player.x - ARENA / 2, player.y - ARENA / 2) > sdPoisonR) {
       if (Math.floor(performance.now() / 16) % 30 === 0) {
         player.hp -= 480;
       }
@@ -2221,6 +2400,24 @@ function updateGame() {
   if (player.yushiroInvis > 0) player.yushiroInvis--;
   if (player.enmuCocoonTimer > 0) player.enmuCocoonTimer--;
   if (player.rengokuShield > 0) player.rengokuShield--;
+  if (player.tengenFlash > 0) player.tengenFlash--;
+
+  if (player.tengenSpin > 0) {
+    player.tengenSpin--;
+    player.x += Math.cos(player.angle) * 7.8;
+    player.y += Math.sin(player.angle) * 7.8;
+    if (player.tengenSpin % 4 === 0) {
+      trails.push({ x: player.x, y: player.y, r: 52, life: 10, color: '#ffca28' });
+    }
+    enemies.forEach(e => {
+      if (e.respawnDummy > 0) return;
+      if (Math.hypot(e.x - player.x, e.y - player.y) < e.r + 56 && !player.tengenHitSet.includes(e)) {
+        player.tengenHitSet.push(e);
+        e.hp -= Math.round(player.dmg * 1.45);
+        addCharge(18);
+      }
+    });
+  }
 
   if (player.shinobuUlt > 0) {
     player.shinobuUlt--;
@@ -2252,6 +2449,7 @@ function updateGame() {
       }
     });
   }
+
   if (player.kanaoFlower) {
     const fl = player.kanaoFlower;
     fl.life--; fl.tick--;
@@ -2326,7 +2524,7 @@ function updateGame() {
     enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 75) e.hp -= Math.round(player.dmg * 0.08); });
   }
 
-  if (!sdSpectating && player.enmuTrain <= 0 && player.enmuCocoonTimer <= 0) {
+  if (!sdSpectating && player.enmuTrain <= 0 && player.enmuCocoonTimer <= 0 && player.tengenSpin <= 0) {
     const invisSpd = (player.type === 'yushiro' && player.yushiroInvis > 0 && player.sp === 'sp2') ? 1.25 : 1;
     const kanaoSpd = player.kanaoSpeed > 0 ? 1.28 : 1;
     const shinobuSpd = player.shinobuUlt > 0 ? (player.sp === 'sp2' ? 1.45 : 1.28) : 1;
@@ -2359,6 +2557,7 @@ function updateGame() {
       medkits.splice(i, 1); setTimeout(spawnMedkit, 4500);
     }
   }
+
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     if (e.isDummy) {
@@ -2381,11 +2580,13 @@ function updateGame() {
       continue;
     }
 
+    if (e.isBot && e.botType === 'tengen') { e.shockTimer = 0; e.shockDmg = 0; }
     if (e.shockTimer > 0) { e.shockTimer--; if (e.shockTimer % 30 === 0) e.hp -= e.shockDmg; }
     if (e.slowTimer > 0) e.slowTimer--;
     if (e.fearTimer > 0) e.fearTimer--;
     if (e.rootTimer > 0) e.rootTimer--;
     if (e.sleepTimer > 0) e.sleepTimer--;
+
     if (e.isBot) {
       if (e.botHyperTimer > 0) e.botHyperTimer--;
       if (e.botTrain > 0) {
@@ -2395,7 +2596,7 @@ function updateGame() {
         if (!sdSpectating && Math.hypot(player.x - e.x, player.y - e.y) < 55) damagePlayer(Math.round(e.dmg * 1.6), e);
         enemies.forEach(o => { if (o !== e && Math.hypot(o.x - e.x, o.y - e.y) < 55) o.hp -= Math.round(e.dmg * 1.6); });
       }
-      if (Math.hypot(e.x - ARENA / 2, e.y - ARENA / 2) > sdPoisonR) {
+      if (e.botType !== 'tengen' && Math.hypot(e.x - ARENA / 2, e.y - ARENA / 2) > sdPoisonR) {
         e.poisonTick = (e.poisonTick || 0) + 1;
         if (e.poisonTick % 30 === 0) e.hp -= 480;
       }
@@ -2413,10 +2614,10 @@ function updateGame() {
         });
 
         const distCenter = Math.hypot(e.x - ARENA / 2, e.y - ARENA / 2);
-        const inDangerPoison = distCenter > sdPoisonR - 80;
+        const inDangerPoison = e.botType !== 'tengen' && distCenter > sdPoisonR - 80;
         const bt = e.botType;
         const isClose = bt === 'nezuko' || bt === 'genya' || bt === 'shinobu';
-        const prefDist = isClose ? 65 : (bt === 'rui' || bt === 'inosuke' ? 140 : 185);
+        const prefDist = isClose ? 65 : (bt === 'rui' || bt === 'inosuke' || bt === 'daki' || bt === 'tengen' ? 150 : 185);
 
         if (e.rootTimer <= 0 && e.botTrain <= 0) {
           let moveA = 0;
@@ -2434,6 +2635,7 @@ function updateGame() {
           e.walkPhase += 0.24;
           resolveWalls(e, e.r, true);
         }
+
         if (e.botHasGadget && e.hp < e.maxHp * 0.65) {
           e.botGadgetCd--;
           if (e.botGadgetCd <= 0) {
@@ -2445,7 +2647,7 @@ function updateGame() {
         if (targetEnt && e.fearTimer <= 0) {
           e.angle = Math.atan2(targetEnt.y - e.y, targetEnt.x - e.x);
           e.cd1--;
-          const atkRange = isClose ? 95 : (bt === 'rui' || bt === 'inosuke' ? 185 : 285);
+          const atkRange = isClose ? 95 : (bt === 'rui' || bt === 'inosuke' || bt === 'daki' || bt === 'tengen' ? 195 : 285);
           if (e.cd1 <= 0 && bestD < atkRange) {
             e.cd1 = Math.max(26, Math.round((54 + Math.random() * 20) / df.botSkill));
             e.botUltCharge = (e.botUltCharge || 0) + 28;
@@ -2470,7 +2672,7 @@ function updateGame() {
                 resolveWalls(e, e.r, true);
                 trails.push({ x: e.x, y: e.y, r: 42, life: 12, color: '#ffea00' });
                 if (targetEnt === player && !sdSpectating && Math.hypot(player.x - e.x, player.y - e.y) < 70) damagePlayer(Math.round(bDmg * 0.8), e);
-                else if (targetEnt !== player && Math.hypot(targetEnt.x - e.x, targetEnt.y - e.y) < 70) { targetEnt.hp -= Math.round(bDmg * 0.8); targetEnt.shockTimer = 120; targetEnt.shockDmg = Math.round(bDmg * 0.16); }
+                else if (targetEnt !== player && Math.hypot(targetEnt.x - e.x, targetEnt.y - e.y) < 70) { targetEnt.hp -= Math.round(bDmg * 0.8); if (targetEnt.botType !== 'tengen') { targetEnt.shockTimer = 120; targetEnt.shockDmg = Math.round(bDmg * 0.16); } }
               }
             } else if (bt === 'nezuko') {
               const rad = useUlt ? 125 : 72;
@@ -2478,14 +2680,13 @@ function updateGame() {
               if (targetEnt === player && !sdSpectating && Math.hypot(player.x - e.x, player.y - e.y) < rad + 22) damagePlayer(bDmg, e);
               else if (targetEnt !== player && Math.hypot(targetEnt.x - e.x, targetEnt.y - e.y) < rad + targetEnt.r) {
                 targetEnt.hp -= bDmg;
-                if (useUlt) { targetEnt.shockTimer = 90; targetEnt.shockDmg = Math.round(bDmg * 0.2); }
+                if (useUlt && targetEnt.botType !== 'tengen') { targetEnt.shockTimer = 90; targetEnt.shockDmg = Math.round(bDmg * 0.2); }
               }
             } else if (bt === 'inosuke') {
               [-0.18, 0.18].forEach(off => {
                 projs.push({ x: e.x, y: e.y, vx: Math.cos(e.angle+off)*10.5, vy: Math.sin(e.angle+off)*10.5, r: 17, dmg: bDmg, color: '#ff9e40', life: 18, from: 'bot', owner: e });
               });
-            }
-            else if (bt === 'yushiro') {
+            } else if (bt === 'yushiro') {
               projs.push({ x: e.x, y: e.y, vx: Math.cos(e.angle)*11, vy: Math.sin(e.angle)*11, r: 16, dmg: bDmg, color: '#69f0ae', life: 24, from: 'bot', owner: e });
             } else if (bt === 'kanao') {
               if (useUlt) {
@@ -2518,7 +2719,29 @@ function updateGame() {
             } else if (bt === 'shinobu') {
               trails.push({ x: e.x + Math.cos(e.angle) * 34, y: e.y + Math.sin(e.angle) * 34, r: 44, life: 12, color: '#ce93d8' });
               if (targetEnt === player && !sdSpectating && Math.hypot(player.x - e.x, player.y - e.y) < 85) damagePlayer(bDmg, e);
-              else if (targetEnt !== player && Math.hypot(targetEnt.x - e.x, targetEnt.y - e.y) < 85) { targetEnt.hp -= bDmg; targetEnt.shockTimer = 110; targetEnt.shockDmg = Math.round(bDmg * 0.22); }
+              else if (targetEnt !== player && Math.hypot(targetEnt.x - e.x, targetEnt.y - e.y) < 85) { targetEnt.hp -= bDmg; if (targetEnt.botType !== 'tengen') { targetEnt.shockTimer = 110; targetEnt.shockDmg = Math.round(bDmg * 0.22); } }
+            } else if (bt === 'daki') {
+              if (useUlt) {
+                projs.push({ x: e.x, y: e.y, vx: Math.cos(e.angle)*12.5, vy: Math.sin(e.angle)*12.5, r: 22, dmg: Math.round(bDmg * 1.4), color: '#ff1744', life: 24, from: 'bot', owner: e, kind: 'obi_weave' });
+              } else {
+                const ex = e.x + Math.cos(e.angle) * 195, ey = e.y + Math.sin(e.angle) * 195;
+                trails.push({ x: e.x, y: e.y, x2: ex, y2: ey, r: 18, life: 14, color: '#ff4081', kind: 'obi_whip' });
+                if (!lineBlockedByWall(e.x, e.y, targetEnt.x, targetEnt.y)) {
+                  if (targetEnt === player && !sdSpectating) damagePlayer(bDmg, e);
+                  else if (targetEnt !== player) targetEnt.hp -= bDmg;
+                }
+              }
+            } else if (bt === 'tengen') {
+              if (useUlt) {
+                for (let b = 0; b < 4; b++) {
+                  const ba = e.angle + (Math.PI / 2) * b;
+                  hazards.push({ x: Math.max(40, Math.min(ARENA - 40, e.x + Math.cos(ba) * 95)), y: Math.max(40, Math.min(ARENA - 40, e.y + Math.sin(ba) * 95)), r: 72, life: 60, dmg: Math.round(bDmg * 1.35), kind: 'tengen_bomb', from: 'bot', owner: e });
+                }
+              } else {
+                [-0.18, 0.18].forEach(off => {
+                  projs.push({ x: e.x, y: e.y, vx: Math.cos(e.angle+off)*11, vy: Math.sin(e.angle+off)*11, r: 17, dmg: bDmg, color: '#ffca28', life: 18, from: 'bot', owner: e });
+                });
+              }
             } else if (bt === 'rengoku') {
               if (useUlt) {
                 projs.push({ x: e.x, y: e.y, vx: Math.cos(e.angle)*6.5, vy: Math.sin(e.angle)*6.5, r: 34, dmg: Math.round(bDmg * 0.35), color: '#ff6d00', life: 110, from: 'bot', owner: e, kind: 'fire_tornado' });
@@ -2532,6 +2755,7 @@ function updateGame() {
       if (e.hp <= 0) enemies.splice(i, 1);
       continue;
     }
+
     let tx = player.x, ty = player.y, targetHostage = null;
     if (curMode === 'rescue') {
       const aliveH = hostages.filter(h => h.hp > 0);
@@ -2641,6 +2865,7 @@ function updateGame() {
     }
     if (e.hp <= 0) enemies.splice(i, 1);
   }
+
   for (let i = projs.length - 1; i >= 0; i--) {
     const p = projs[i];
     if (p.kind === 'arrow' && !sdSpectating && player.yushiroInvis <= 0) {
@@ -2672,7 +2897,7 @@ function updateGame() {
     if (p.ret) { const a = Math.atan2(player.y - p.y, player.x - p.x); p.vx = Math.cos(a)*11; p.vy = Math.sin(a)*11; }
 
     let hitWall = false;
-    if (p.kind !== 'fire_tornado' && p.kind !== 'shinobu_bug') {
+    if (p.kind !== 'fire_tornado' && p.kind !== 'shinobu_bug' && p.kind !== 'obi_weave') {
       walls.forEach(w => {
         if (p.x > w.x && p.x < w.x + w.w && p.y > w.y && p.y < w.y + w.h) {
           if (p.bounce) { p.vx = -p.vx; p.vy = -p.vy; } else hitWall = true;
@@ -2686,7 +2911,6 @@ function updateGame() {
 
     if (p.bounce && (p.x < 15 || p.x > ARENA - 15)) p.vx = -p.vx;
     if (p.bounce && (p.y < 15 || p.y > ARENA - 15)) p.vy = -p.vy;
-
     if (p.from === 'player') {
       enemies.forEach(e => {
         if (e.respawnDummy > 0) return;
@@ -2695,13 +2919,26 @@ function updateGame() {
             if (p.life % 15 === 0) e.hp -= p.dmg;
             return;
           }
+          if (p.kind === 'obi_weave') {
+            if (!p.hitList) p.hitList = [];
+            if (p.hitList.includes(e)) return;
+            p.hitList.push(e);
+            e.hp -= p.dmg;
+            if (p.onHitHeal) p.onHitHeal();
+            return;
+          }
           e.hp -= p.dmg;
           if (p.slow) e.slowTimer = 120;
           if (p.kind === 'aroma') e.fearTimer = 60;
           if (p.kind === 'rui_root') e.rootTimer = 60;
+          if (p.kind === 'daki_cocoon') {
+            e.rootTimer = 120;
+            e.obiCocoon = 120;
+            if (e.botType !== 'tengen') { e.shockTimer = 120; e.shockDmg = p.dotDmg; }
+          }
           if (p.kind === 'enmu_sleep') e.sleepTimer = 60;
-          if (p.kind === 'shinobu_stun') { e.rootTimer = 120; e.shockTimer = 120; e.shockDmg = p.poisonDmg; }
-          if (p.poisonDur) { e.shockTimer = p.poisonDur; e.shockDmg = p.poisonDmg; }
+          if (p.kind === 'shinobu_stun') { e.rootTimer = 120; if (e.botType !== 'tengen') { e.shockTimer = 120; e.shockDmg = p.poisonDmg; } }
+          if (p.poisonDur && e.botType !== 'tengen') { e.shockTimer = p.poisonDur; e.shockDmg = p.poisonDmg; }
           if (p.knock) {
             const ka = Math.atan2(p.vy, p.vx);
             e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(ka) * 32));
@@ -2714,13 +2951,13 @@ function updateGame() {
       enemies.forEach(e => {
         if (e !== p.owner && p.life > 0 && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
           e.hp -= p.dmg;
-          if (p.poisonDur) { e.shockTimer = p.poisonDur; e.shockDmg = p.poisonDmg; }
-          if (p.kind !== 'fire_tornado') p.life = 0;
+          if (p.poisonDur && e.botType !== 'tengen') { e.shockTimer = p.poisonDur; e.shockDmg = p.poisonDmg; }
+          if (p.kind !== 'fire_tornado' && p.kind !== 'obi_weave') p.life = 0;
         }
       });
       if (p.life > 0 && !sdSpectating && Math.hypot(p.x - player.x, p.y - player.y) < p.r + 20) {
         damagePlayer(p.dmg, p.owner);
-        if (p.kind !== 'fire_tornado') p.life = 0;
+        if (p.kind !== 'fire_tornado' && p.kind !== 'obi_weave') p.life = 0;
       }
     } else {
       if (curMode === 'rescue') {
@@ -2742,7 +2979,6 @@ function updateGame() {
     }
     if (p.life <= 0) projs.splice(i, 1);
   }
-
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i]; h.life--;
     if (h.kind === 'water_trail') {
@@ -2755,7 +2991,7 @@ function updateGame() {
     }
     if (h.kind === 'shinobu_trail') {
       enemies.forEach(e => {
-        if (e.respawnDummy <= 0 && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+        if (e.respawnDummy <= 0 && e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
           e.hp -= h.dmg;
           e.shockTimer = 90; e.shockDmg = h.dmg;
         }
@@ -2774,10 +3010,26 @@ function updateGame() {
           e.slowTimer = Math.max(e.slowTimer, 15);
           if (h.life % 20 === 0) {
             e.hp -= h.dmg;
-            if (h.poison) { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); }
+            if (h.poison && e.botType !== 'tengen') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); }
           }
         }
       });
+    }
+    if (h.kind === 'tengen_bomb' && h.life === 1) {
+      trails.push({ x: h.x, y: h.y, r: h.r, life: 16, color: '#ff6d00', giantFlower: true });
+      if (h.from === 'bot') {
+        enemies.forEach(e => {
+          if (e !== h.owner && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.hp -= h.dmg;
+        });
+        if (!sdSpectating && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 22) damagePlayer(h.dmg, h.owner);
+      } else {
+        enemies.forEach(e => {
+          if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+            e.hp -= h.dmg;
+            if (h.stun) { e.rootTimer = Math.max(e.rootTimer, 72); e.slowTimer = Math.max(e.slowTimer, 90); }
+          }
+        });
+      }
     }
     if ((h.kind === 'slam' || h.kind === 'ground_hand') && h.life === 1) {
       if (!sdSpectating && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
@@ -2814,7 +3066,6 @@ function updateGame() {
     }
   }
 }
-
 function drawGame() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   let focusX = player.x, focusY = player.y;
@@ -2888,6 +3139,15 @@ function drawGame() {
   });
 
   hazards.forEach(h => {
+    if (h.kind === 'tengen_bomb') {
+      ctx.fillStyle = 'rgba(255, 152, 0, 0.22)';
+      ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = h.life < 20 ? '#ff1744' : '#ffca28'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#212121'; ctx.beginPath(); ctx.arc(h.x, h.y, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#ff1744'; ctx.beginPath(); ctx.arc(h.x + 5, h.y - 8, 4, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
     if (h.kind === 'rui_web') {
       ctx.fillStyle = h.isRed ? 'rgba(255, 23, 68, 0.24)' : 'rgba(255, 255, 255, 0.22)';
       ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
@@ -2917,8 +3177,15 @@ function drawGame() {
       ctx.fillStyle = '#1b5421'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r * 0.65, 0, Math.PI * 2); ctx.fill();
     }
   });
-
   trails.forEach(tr => {
+    if (tr.kind === 'obi_whip') {
+      ctx.strokeStyle = '#ff4081'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(tr.x, tr.y); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
+      ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.moveTo(tr.x, tr.y); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
+      ctx.setLineDash([]);
+      return;
+    }
     if (tr.kind === 'web_whip') {
       ctx.strokeStyle = tr.color; ctx.lineWidth = 6;
       ctx.beginPath(); ctx.moveTo(tr.x, tr.y); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
@@ -2940,6 +3207,10 @@ function drawGame() {
       ctx.fillStyle = e.color; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = e.sleepTimer > 0 ? '#00e5ff' : (e.rootTimer > 0 ? '#fff' : (e.fearTimer > 0 ? '#ff80ab' : (e.shockTimer > 0 ? '#e040fb' : '#000'))); ctx.stroke();
       ctx.fillStyle = '#ff1e56'; ctx.beginPath(); ctx.arc(e.x - e.r * 0.3, e.y - 5, 4, 0, Math.PI * 2); ctx.arc(e.x + e.r * 0.3, e.y - 5, 4, 0, Math.PI * 2); ctx.fill();
+      if (e.isDummy) {
+        ctx.fillStyle = '#ffdf33'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(e.name, e.x, e.y - e.r - 16);
+      }
       if (e.id === 8 && e.phase2) {
         for (let a = 0; a < 6; a++) {
           const ra = (Math.PI * 2 / 6) * a + performance.now() * 0.005;
@@ -2955,6 +3226,14 @@ function drawGame() {
         }
       }
     }
+    if (e.obiCocoon > 0) {
+      e.obiCocoon--;
+      ctx.strokeStyle = '#ff4081'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.fillStyle = '#222'; ctx.fillRect(e.x - 24, e.y - e.r - 12, 48, 6);
     ctx.fillStyle = '#ff3b3b'; ctx.fillRect(e.x - 24, e.y - e.r - 12, 48 * Math.max(0, e.hp / e.maxHp), 6);
   });
@@ -2963,6 +3242,10 @@ function drawGame() {
     if (player.zenitsuCircle > 0) {
       ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(player.x, player.y, 72, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (player.tengenSpin > 0) {
+      ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(player.x, player.y, 58, 0, Math.PI * 2); ctx.stroke();
     }
     if (player.kanaoShield > 0 || player.rengokuShield > 0) {
       ctx.strokeStyle = player.rengokuShield > 0 ? '#ff6d00' : '#ff80ab'; ctx.lineWidth = 4;
@@ -2982,6 +3265,15 @@ function drawGame() {
   }
 
   projs.forEach(p => {
+    if (p.kind === 'obi_weave') {
+      const ang = Math.atan2(p.vy, p.vx);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang);
+      ctx.fillStyle = '#ff1744'; ctx.fillRect(-48, -14, 96, 28);
+      ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 3; ctx.strokeRect(-48, -14, 96, 28);
+      ctx.beginPath(); ctx.moveTo(-40, -10); ctx.lineTo(40, 10); ctx.moveTo(-40, 10); ctx.lineTo(40, -10); ctx.stroke();
+      ctx.restore();
+      return;
+    }
     if (p.kind === 'shinobu_bug') {
       ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(p.bugIcon || '🦋', p.x, p.y + 6);
