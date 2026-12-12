@@ -129,7 +129,6 @@
     </div>
     <div class="grid" id="brawlers-grid"></div>
   </div>
-
   <div id="profile-modal" class="modal">
     <div class="m-head">
       <div class="m-title" id="prof-title">ПРОФИЛЬ БОЙЦА</div>
@@ -201,9 +200,7 @@
 
 <script>
 const SAVE_KEY = 'ds_brawl_full_v9';
-const CLOUD_KEY = 'ds_brawl_cloud_accounts_v9';
 const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'genya', 'tamayo', 'rui', 'enmu', 'shinobu', 'rengoku'];
-
 const BRAWLERS = {
   tanjiro: {
     id: 'tanjiro', name: 'ТАНДЖИРО КАМАДО', rarity: 'Начальный боец', rColor: '#7ce0ff', creditsReq: 0,
@@ -445,6 +442,7 @@ const BRAWLERS = {
     hyperPrice: 1100
   }
 };
+
 const TROPHY_ROAD = [
   { id: 'r1', trophies: 30, type: 'tokens', amount: 100, label: 'Большой ящик 📦' },
   { id: 'r2', trophies: 70, type: 'credits', amount: 45, label: '45 Кредитов 🔷' },
@@ -477,6 +475,7 @@ let save = {
   dailyShop: { date: '', offers: [] },
   cloudUser: null
 };
+
 
 function loadGame() {
   try {
@@ -530,6 +529,7 @@ function getStats(id) {
   const mult = 1 + (lvl - 1) * 0.1;
   return { ...b, lvl, hp: Math.round(b.baseHp * mult), dmg: Math.round(b.baseDmg * mult) };
 }
+
 
 function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
   ctx.save();
@@ -599,7 +599,9 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.fillStyle = '#fff'; ctx.fillRect(r * 0.7, -2.5, r * 1.25, 5);
     ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r * 0.8, 0); ctx.lineTo(r * 1.9, 0); ctx.stroke();
     ctx.restore();
-  } else if (type === 'inosuke') {
+  }
+
+  else if (type === 'inosuke') {
     ctx.fillStyle = hyperOn ? '#7b1fa2' : '#8c96a6';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.stroke();
     ctx.fillStyle = '#687180'; ctx.beginPath(); ctx.arc(-r * 0.65, -r * 0.75, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -695,7 +697,10 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.fillStyle = '#ff1744';
     ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.14, 3.5, 0, Math.PI * 2); ctx.arc(r * 0.25, -r * 0.14, 3.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(-r * 0.42, 2, 2.5, 0, Math.PI * 2); ctx.arc(r * 0.42, 2, 2.5, 0, Math.PI * 2); ctx.fill();
-  } else if (type === 'enmu') {
+  }
+
+
+  else if (type === 'enmu') {
     ctx.fillStyle = hyperOn ? '#4a148c' : '#1a1a2e';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.clip();
@@ -925,8 +930,6 @@ function handleGear(bId, kind, gearId, price, reqLvl) {
   if (kind === 'sp') save.equippedSP[bId] = gearId;
   saveGame(); openProfile(bId);
 }
-
-
 function renderRoadModal() {
   const list = document.getElementById('road-list');
   list.innerHTML = '';
@@ -1011,7 +1014,6 @@ function ensureDailyShop() {
   save.dailyShop = { date: today, offers };
   saveGame();
 }
-
 
 function renderShopModal() {
   ensureDailyShop();
@@ -1159,69 +1161,277 @@ function buyBox(size) {
 }
 function closeBox() { document.getElementById('box-overlay').classList.remove('active'); }
 
+const FIREBASE_DB_URL = 'https://ds-brawl-default-rtdb.firebaseio.com';
+let cloudCacheList = [];
+let cloudSyncTimer = null;
+let cloudBusy = false;
 
-function getCloudDB() {
-  try { return JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}; } catch (e) { return {}; }
-}
-function syncToCloud(login, pass, silent) {
-  const db = getCloudDB();
-  if (!db[login] && pass) db[login] = { pass, data: JSON.parse(JSON.stringify(save)) };
-  else if (db[login]) db[login].data = JSON.parse(JSON.stringify(save));
-  localStorage.setItem(CLOUD_KEY, JSON.stringify(db));
-  if (!silent) { save.cloudUser = login; saveGame(); renderCloudModal(); }
+function cleanLoginKey(login) {
+  return login.trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
 }
 
-function renderCloudModal() {
-  const db = getCloudDB();
-  const bots = [
-    { name: 'Гию_СтолпВоды', trophies: 780 },
-    { name: 'Ренгоку_Пламя', trophies: 620 },
-    { name: 'Музан_Кибуцуджи', trophies: 490 },
-    { name: 'Тенген_Блеск', trophies: 340 },
-    { name: 'Шинобу_Бабочка', trophies: 190 }
-  ];
-  Object.keys(db).forEach(u => bots.push({ name: u + (u === save.cloudUser ? ' (ВЫ)' : ''), trophies: db[u].data.trophies || 0 }));
-  if (!save.cloudUser) bots.push({ name: 'Вы (Гость)', trophies: save.trophies });
-  bots.sort((a, b) => b.trophies - a.trophies);
+function hashPass(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
 
-  document.getElementById('cloud-body').innerHTML = `
+function normalizeSaveData(raw) {
+  const base = {
+    trophies: 0, coins: 120, tokens: 100, mode: 'selection', diff: 'normal',
+    selected: 'tanjiro', unlocked: ['tanjiro'], claimedRoad: [],
+    credits: {}, levels: {}, pp: {}, ownedGear: {}, equippedGadget: {}, equippedSP: {},
+    dailyShop: { date: '', offers: [] }, cloudUser: null
+  };
+  Object.keys(BRAWLERS).forEach(k => {
+    base.credits[k] = 0;
+    base.levels[k] = 1;
+    base.pp[k] = 0;
+    base.ownedGear[k] = k === 'genya' ? ['g1'] : [];
+    base.equippedGadget[k] = k === 'genya' ? 'g1' : null;
+    base.equippedSP[k] = null;
+  });
+  const p = raw || {};
+  const merged = {
+    ...base, ...p,
+    credits: { ...base.credits, ...(p.credits || {}) },
+    levels: { ...base.levels, ...(p.levels || {}) },
+    pp: { ...base.pp, ...(p.pp || {}) },
+    ownedGear: { ...base.ownedGear, ...(p.ownedGear || {}) },
+    equippedGadget: { ...base.equippedGadget, ...(p.equippedGadget || {}) },
+    equippedSP: { ...base.equippedSP, ...(p.equippedSP || {}) }
+  };
+  if (!Array.isArray(merged.unlocked) || merged.unlocked.length === 0) merged.unlocked = ['tanjiro'];
+  if (!Array.isArray(merged.claimedRoad)) merged.claimedRoad = [];
+  if (!merged.ownedGear.genya.includes('g1')) merged.ownedGear.genya.push('g1');
+  if (!merged.equippedGadget.genya) merged.equippedGadget.genya = 'g1';
+  return merged;
+}
+
+async function syncToCloud(login, pass, silent) {
+  if (!login) return;
+  const key = cleanLoginKey(login);
+  if (!key) return;
+
+  if (silent) {
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => syncToCloud(login, null, false), 1500);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const existing = await res.json();
+
+    const payload = JSON.parse(JSON.stringify(save));
+    payload.cloudUser = login.trim();
+    delete payload.cloudPassHash;
+
+    if (existing) {
+      if (pass && existing.passHash !== hashPass(pass)) {
+        alert('❌ Аккаунт с таким логином уже занят, а пароль неверный!');
+        return;
+      }
+      if (!pass && save.cloudPassHash && existing.passHash !== save.cloudPassHash) {
+        return;
+      }
+      const oldTr = (existing.data && existing.data.trophies) || 0;
+      if (pass && oldTr > save.trophies) {
+        const ok = confirm(`⚠️ В облаке на аккаунте «${existing.displayName || login}» уже есть прогресс (${oldTr} 🏆), а у тебя сейчас ${save.trophies} 🏆.\n\nПерезаписать облако текущими данными? (Нажми «Отмена» и выбери «ВОЙТИ И ЗАГРУЗИТЬ», чтобы загрузить старый прогресс).`);
+        if (!ok) return;
+      }
+      const finalHash = pass ? hashPass(pass) : existing.passHash;
+      await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: login.trim(),
+          passHash: finalHash,
+          trophies: save.trophies,
+          updatedAt: Date.now(),
+          data: payload
+        })
+      });
+      save.cloudUser = login.trim();
+      save.cloudPassHash = finalHash;
+    } else {
+      if (!pass) return;
+      const finalHash = hashPass(pass);
+      await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          displayName: login.trim(),
+          passHash: finalHash,
+          trophies: save.trophies,
+          updatedAt: Date.now(),
+          data: payload
+        })
+      });
+      save.cloudUser = login.trim();
+      save.cloudPassHash = finalHash;
+    }
+
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    if (document.getElementById('cloud-modal').classList.contains('active')) {
+      renderCloudModal();
+    }
+  } catch (e) {
+    if (!silent) alert('⚠️ Нет связи с сервером Firebase. Прогресс сохранён локально на устройстве.');
+  }
+}
+
+async function fetchLeaderboard() {
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/accounts.json`);
+    if (!res.ok) return [];
+    const all = await res.json();
+    if (!all) return [];
+    const list = [];
+    Object.keys(all).forEach(k => {
+      const acc = all[k];
+      if (acc && acc.displayName) {
+        const tr = (acc.data && typeof acc.data.trophies === 'number') ? acc.data.trophies : (acc.trophies || 0);
+        list.push({ name: acc.displayName, trophies: tr, isMe: save.cloudUser && cleanLoginKey(save.cloudUser) === k });
+      }
+    });
+    return list;
+  } catch (e) {
+    return [];
+  }
+}
+
+async function renderCloudModal() {
+  const body = document.getElementById('cloud-body');
+  const statusHtml = save.cloudUser
+    ? `<div style="margin-bottom:8px;color:#6eff7a">✅ Привязан аккаунт: <b>${save.cloudUser}</b></div>
+       <div style="display:flex;gap:8px;margin-bottom:6px">
+         <button class="bs-btn btn-green" style="flex:1;padding:9px;font-size:11px" onclick="cloudForceSyncBtn()">🔄 СИНХРОНИЗИРОВАТЬ</button>
+         <button class="bs-btn btn-red" style="flex:1;padding:9px;font-size:11px" onclick="cloudLogoutBtn()">ВЫЙТИ ИЗ АКК</button>
+       </div>`
+    : `<div style="margin-bottom:8px;color:#ffdf33">⚠️ Аккаунт не привязан (игра идёт как Гость)</div>
+       <input id="c-login" class="cloud-input" placeholder="Придумай или введи Логин" maxlength="20">
+       <input id="c-pass" class="cloud-input" type="password" placeholder="Пароль (минимум 4 символа)" maxlength="32">
+       <div style="display:flex;gap:8px">
+         <button class="bs-btn btn-green" style="flex:1;padding:9px;font-size:11px" onclick="cloudSaveBtn()">СОЗДАТЬ / СОХРАНИТЬ</button>
+         <button class="bs-btn btn-blue" style="flex:1;padding:9px;font-size:11px" onclick="cloudLoadBtn()">ВОЙТИ И ЗАГРУЗИТЬ</button>
+       </div>`;
+
+  body.innerHTML = `
     <div class="p-box">
-      <div style="color:#6eff7a;font-weight:900;margin-bottom:6px">☁️ ОБЛАЧНОЕ СОХРАНЕНИЕ</div>
-      <div style="margin-bottom:8px">Текущий аккаунт: <b>${save.cloudUser || 'Не привязан'}</b></div>
-      <input id="c-login" class="cloud-input" placeholder="Логин аккаунта" value="${save.cloudUser || ''}">
-      <input id="c-pass" class="cloud-input" type="password" placeholder="Пароль">
-      <div style="display:flex;gap:8px">
-        <button class="bs-btn btn-green" style="flex:1;padding:9px;font-size:11px" onclick="cloudSaveBtn()">СОХРАНИТЬ / СОЗДАТЬ</button>
-        <button class="bs-btn btn-blue" style="flex:1;padding:9px;font-size:11px" onclick="cloudLoadBtn()">ВОССТАНОВИТЬ</button>
-      </div>
+      <div style="color:#6eff7a;font-weight:900;margin-bottom:6px">☁️ ОБЛАЧНОЕ СОХРАНЕНИЕ (ONLINE)</div>
+      ${statusHtml}
+      <div id="cloud-msg" style="font-size:11px;color:#7ce0ff;margin-top:6px"></div>
     </div>
     <div class="p-box">
-      <div style="color:#ffdf33;font-weight:900;margin-bottom:6px">🏆 РЕЙТИНГ ИГРОКОВ</div>
-      ${bots.map((p, idx) => `<div class="gear-row"><span><b>#${idx+1}</b> ${p.name}</span><span style="color:#ffdf33;font-weight:900">🏆 ${p.trophies}</span></div>`).join('')}
+      <div style="color:#ffdf33;font-weight:900;margin-bottom:6px">🏆 МИРОВОЙ РЕЙТИНГ ИГРОКОВ</div>
+      <div id="top-list"><div style="color:#b8c9ff;font-size:12px">Загрузка рейтинга...</div></div>
     </div>
   `;
+
+  const bots = [
+    { name: 'Гию_СтолпВоды', trophies: 780, isMe: false },
+    { name: 'Ренгоку_Пламя', trophies: 620, isMe: false },
+    { name: 'Музан_Кибуцуджи', trophies: 490, isMe: false },
+    { name: 'Тенген_Блеск', trophies: 340, isMe: false },
+    { name: 'Шинобу_Бабочка', trophies: 190, isMe: false }
+  ];
+
+  const realPlayers = await fetchLeaderboard();
+  cloudCacheList = [...bots, ...realPlayers];
+  if (!save.cloudUser) cloudCacheList.push({ name: 'Вы (Гость)', trophies: save.trophies, isMe: true });
+  cloudCacheList.sort((a, b) => b.trophies - a.trophies);
+
+  const topEl = document.getElementById('top-list');
+  if (topEl) {
+    topEl.innerHTML = cloudCacheList.slice(0, 25).map((p, idx) =>
+      `<div class="gear-row" style="${p.isMe ? 'border-color:#ffdf33;background:#243570' : ''}">
+        <span><b>#${idx + 1}</b> ${p.name}${p.isMe && save.cloudUser ? ' (ВЫ)' : ''}</span>
+        <span style="color:#ffdf33;font-weight:900">🏆 ${p.trophies}</span>
+      </div>`
+    ).join('');
+  }
 }
 
-function cloudSaveBtn() {
-  const l = document.getElementById('c-login').value.trim(), p = document.getElementById('c-pass').value.trim();
+async function cloudSaveBtn() {
+  if (cloudBusy) return;
+  const l = document.getElementById('c-login').value.trim();
+  const p = document.getElementById('c-pass').value.trim();
+  if (l.length < 2) { alert('Логин должен быть минимум 2 символа!'); return; }
+  if (p.length < 4) { alert('Пароль должен быть минимум 4 символа!'); return; }
+  cloudBusy = true;
+  const msg = document.getElementById('cloud-msg');
+  if (msg) msg.innerText = '⏳ Подключение к облаку...';
+  await syncToCloud(l, p, false);
+  cloudBusy = false;
+  if (save.cloudUser) alert('✅ Аккаунт привязан! Теперь прогресс автоматически сохраняется в облаке.');
+}
+
+async function cloudLoadBtn() {
+  if (cloudBusy) return;
+  const l = document.getElementById('c-login').value.trim();
+  const p = document.getElementById('c-pass').value.trim();
   if (!l || !p) { alert('Введите логин и пароль!'); return; }
-  const db = getCloudDB();
-  if (db[l] && db[l].pass !== p) { alert('Неверный пароль для этого логина!'); return; }
-  syncToCloud(l, p, false);
-  alert('Прогресс привязан и сохранён в облаке!');
+  cloudBusy = true;
+  const msg = document.getElementById('cloud-msg');
+  if (msg) msg.innerText = '⏳ Поиск аккаунта...';
+
+  try {
+    const key = cleanLoginKey(l);
+    const res = await fetch(`${FIREBASE_DB_URL}/accounts/${key}.json`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const acc = await res.json();
+    if (!acc) {
+      alert('❌ Аккаунт не найден! Проверь правильность логина.');
+      cloudBusy = false;
+      if (msg) msg.innerText = '';
+      return;
+    }
+    if (acc.passHash !== hashPass(p)) {
+      alert('❌ Неверный пароль!');
+      cloudBusy = false;
+      if (msg) msg.innerText = '';
+      return;
+    }
+
+    const loaded = normalizeSaveData(acc.data);
+    loaded.cloudUser = acc.displayName || l;
+    loaded.cloudPassHash = acc.passHash;
+    save = loaded;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    cloudBusy = false;
+    updateMenuUI();
+    renderCloudModal();
+    alert(`✅ Добро пожаловать, ${save.cloudUser}!\nЗагружено: ${save.trophies} 🏆, бойцов: ${save.unlocked.length}`);
+  } catch (e) {
+    cloudBusy = false;
+    if (msg) msg.innerText = '';
+    alert('⚠️ Ошибка соединения с сервером Firebase. Проверь интернет.');
+  }
 }
 
-function cloudLoadBtn() {
-  const l = document.getElementById('c-login').value.trim(), p = document.getElementById('c-pass').value.trim();
-  const db = getCloudDB();
-  if (!db[l] || db[l].pass !== p) { alert('Аккаунт не найден или неверный пароль!'); return; }
-  save = { ...save, ...db[l].data, cloudUser: l };
-  saveGame(); renderCloudModal();
-  alert('Прогресс успешно восстановлен из облака!');
+async function cloudForceSyncBtn() {
+  if (!save.cloudUser || cloudBusy) return;
+  cloudBusy = true;
+  const msg = document.getElementById('cloud-msg');
+  if (msg) msg.innerText = '⏳ Синхронизация...';
+  await syncToCloud(save.cloudUser, null, false);
+  cloudBusy = false;
+  if (msg) msg.innerText = '✅ Данные успешно синхронизированы!';
+}
+
+function cloudLogoutBtn() {
+  if (!confirm('Выйти из облачного аккаунта на этом устройстве? (Прогресс останется в облаке)')) return;
+  save.cloudUser = null;
+  delete save.cloudPassHash;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  renderCloudModal();
 }
 updateMenuUI();
-
-
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -1301,6 +1511,7 @@ function startMatch(forceBrawler, forceMode) {
   gravity = { x: 0, y: 0, timer: 0 }; telekinesis = { timer: 0, vx: 0, vy: 0 };
   waveIdx = 0; matchOver = false; respawnTimer = 0; sunriseAlpha = 0;
   sdSpectating = false; sdPlayerRank = 0; sdCamTarget = null;
+
 
   if (curMode === 'training') {
     document.getElementById('hud-wave').innerText = 'ПОЛИГОН';
@@ -1547,6 +1758,7 @@ function fireAttack() {
   }
 }
 
+
 function useUltimate() {
   if (player.ultCharge < 100 || respawnTimer > 0 || sdSpectating) return;
   if (curMode !== 'training') player.ultCharge = 0;
@@ -1677,6 +1889,7 @@ function useUltimate() {
     });
   }
 }
+
 
 
 function useDodge() {
@@ -1826,7 +2039,6 @@ document.getElementById('ult-btn').addEventListener('touchstart', e => { e.preve
 document.getElementById('dodge-btn').addEventListener('touchstart', e => { e.preventDefault(); useDodge(); }, { passive: false });
 document.getElementById('gadget-btn').addEventListener('touchstart', e => { e.preventDefault(); useGadget(); }, { passive: false });
 document.getElementById('hyper-btn').addEventListener('touchstart', e => { e.preventDefault(); useHyper(); }, { passive: false });
-
 
 
 canvas.addEventListener('touchstart', e => {
@@ -1984,7 +2196,6 @@ function updateGame() {
       }
     }
   }
-
 
   if (player.dodgeCd > 0) player.dodgeCd--;
   if (player.gadgetCd > 0) player.gadgetCd--;
@@ -2148,8 +2359,6 @@ function updateGame() {
       medkits.splice(i, 1); setTimeout(spawnMedkit, 4500);
     }
   }
-
-
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     if (e.isDummy) {
@@ -2177,7 +2386,6 @@ function updateGame() {
     if (e.fearTimer > 0) e.fearTimer--;
     if (e.rootTimer > 0) e.rootTimer--;
     if (e.sleepTimer > 0) e.sleepTimer--;
-
     if (e.isBot) {
       if (e.botHyperTimer > 0) e.botHyperTimer--;
       if (e.botTrain > 0) {
@@ -2226,7 +2434,6 @@ function updateGame() {
           e.walkPhase += 0.24;
           resolveWalls(e, e.r, true);
         }
-
         if (e.botHasGadget && e.hp < e.maxHp * 0.65) {
           e.botGadgetCd--;
           if (e.botGadgetCd <= 0) {
@@ -2277,7 +2484,8 @@ function updateGame() {
               [-0.18, 0.18].forEach(off => {
                 projs.push({ x: e.x, y: e.y, vx: Math.cos(e.angle+off)*10.5, vy: Math.sin(e.angle+off)*10.5, r: 17, dmg: bDmg, color: '#ff9e40', life: 18, from: 'bot', owner: e });
               });
-            } else if (bt === 'yushiro') {
+            }
+            else if (bt === 'yushiro') {
               projs.push({ x: e.x, y: e.y, vx: Math.cos(e.angle)*11, vy: Math.sin(e.angle)*11, r: 16, dmg: bDmg, color: '#69f0ae', life: 24, from: 'bot', owner: e });
             } else if (bt === 'kanao') {
               if (useUlt) {
@@ -2324,7 +2532,6 @@ function updateGame() {
       if (e.hp <= 0) enemies.splice(i, 1);
       continue;
     }
-
     let tx = player.x, ty = player.y, targetHostage = null;
     if (curMode === 'rescue') {
       const aliveH = hostages.filter(h => h.hp > 0);
@@ -2535,6 +2742,7 @@ function updateGame() {
     }
     if (p.life <= 0) projs.splice(i, 1);
   }
+
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i]; h.life--;
     if (h.kind === 'water_trail') {
@@ -2870,5 +3078,3 @@ function exitToMenu() {
 </script>
 </body>
 </html>
-
-
