@@ -4268,7 +4268,8 @@ function resolveWalls(ent, rad, isEnemy) {
   }
 }
 
-function damagePlayer(amt, attacker) {
+function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
+
   if (curMode === 'training' || player.invuln > 0 || sdSpectating) return;
   if (player.giyuCalm && Math.hypot(player.x - player.giyuCalm.x, player.y - player.giyuCalm.y) <= player.giyuCalm.r) return;
   if (player.enmuCocoonTimer > 0 && player.enmuCocoonHp > 0) {
@@ -4549,12 +4550,16 @@ function updateGame() {
       }
     }
     if (ac.life <= 0) {
-      trails.push({ x: player.x, y: player.y, r: ac.r, life: 18, color: '#00e5ff', giantFlower: true });
-      enemies.forEach(e => {
-        if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + ac.r) {
-          e.hp -= ac.dmg;
-        }
-      });
+  const blastR = ac.r + 55;
+  trails.push({ x: player.x, y: player.y, r: blastR, life: 22, color: '#00e5ff' });
+      enemies.forEach(e => { if (Math.hypot(e.x - player.x, e.y - player.y) <= blastR + e.r) e.hp -= Math.round(ac.dmg * 1.8); });
+  enemies.forEach(e => {
+    if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) <= blastR + e.r) {
+      e.hp -= Math.round(ac.dmg * 1.6);
+      chargeHyper(12);
+    }
+  });
+
       if (player.sp === 'sp1') {
         player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.15));
       }
@@ -5124,6 +5129,7 @@ e.botInvis = 0;
     if (h.kind === 'mist_slow') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.slowTimer = Math.max(e.slowTimer, 30); });
     if (h.kind === 'water_trail') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 20); if (h.life % 20 === 0) e.hp -= h.dmg; } });
     if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (e.respawnDummy <= 0 && e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
+    if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
     if (h.kind === 'fire_pool') enemies.forEach(e => { if (e.respawnDummy <= 0 && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.hp -= h.dmg; });
     if (h.kind === 'rui_web') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
     if (h.kind === 'tengen_bomb' && h.life === 1) {
