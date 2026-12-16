@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <script>
+window.onerror = function(msg, url, line, col) {
+  alert('ОШИБКА: ' + msg + '\nСтрока: ' + line + ', столбец: ' + col);
+};
+  </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Demon Slayer: Brawl Stars</title><link rel="manifest" href="./manifest.json">
@@ -317,7 +322,8 @@ const SLAYER_RANKS = [
 const BRAWLERS = {
   tanjiro: {
     id: 'tanjiro', name: 'ТАНДЖИРО КАМАДО', rarity: 'Начальный боец', rColor: '#7ce0ff', creditsReq: 0,
-    primeTitle: 'Наследник Солнца',
+    primeTitle: 'Старший брат',
+    primeTitle2: 'Ни за что не сдамся',
     role: 'Дыхание Воды', baseHp: 5800, baseDmg: 960, speed: 3.45, range: 215, reload: 800,
     quote: '«Я никогда не сдамся, пока не спасу Незуко!»',
     hobby: 'Уборка, готовка и забота о младших.',
@@ -337,7 +343,8 @@ const BRAWLERS = {
   },
   zenitsu: {
     id: 'zenitsu', name: 'ЗЕНИЦУ АГАЦУМА', rarity: 'Редкий', rColor: '#4dff6b', creditsReq: 160,
-    primeTitle: 'Бог Грома во Сне',
+    primeTitle: 'Громовой раскат',
+    primeTitle2: 'Доведи до совершенства',
     role: 'Дыхание Грома', baseHp: 5600, baseDmg: 1150, speed: 4.15, range: 225, reload: 780,
     quote: '«Если умеешь делать только одно — доведи это до совершенства!»',
     hobby: 'Игра на сямисэне и сёги, мечты о свадьбе.',
@@ -359,6 +366,7 @@ const BRAWLERS = {
   nezuko: {
     id: 'nezuko', name: 'НЕЗУКО КАМАДО', rarity: 'Редкий', rColor: '#4dff6b', creditsReq: 160,
     primeTitle: 'Покорившая Солнце',
+    primeTitle2: 'Исцеляющая кровь',
     role: 'Магия крови • Ближний бой', baseHp: 6800, baseDmg: 940, speed: 4.0, range: 95, reload: 450,
     quote: '«Ммм-мм! (Люди — это семья, я их защищу!)»',
     hobby: 'Сон в деревянном коробе и наблюдение за огоньками.',
@@ -378,7 +386,8 @@ const BRAWLERS = {
   },
   inosuke: {
     id: 'inosuke', name: 'ИНОСКЕ ХАШИБИРА', rarity: 'Редкий', rColor: '#4dff6b', creditsReq: 160,
-    primeTitle: 'Король Гор',
+    primeTitle: 'На пролом!',
+    primeTitle2: 'Повелитель Гор',
     role: 'Дыхание Зверя', baseHp: 7000, baseDmg: 740, speed: 3.8, range: 175, reload: 890,
     quote: '«Кабан атакует! Я здесь главный босс в горах!»',
     hobby: 'Соревнования в силе и поиски жёлудей.',
@@ -400,6 +409,7 @@ const BRAWLERS = {
   yushiro: {
     id: 'yushiro', name: 'ЮШИРО', rarity: 'Сверхредкий', rColor: '#33b5ff', creditsReq: 430,
     primeTitle: 'Верный Талисман',
+    primeTitle2: 'Сам за себя',
     role: 'Магия крови • Скрытность', baseHp: 5400, baseDmg: 1180, speed: 4.05, range: 230, reload: 740,
     quote: '«Не смей приближаться к госпоже Тамаё, ничтожество!»',
     hobby: 'Рисование портретов госпожи Тамаё и уход за котом Чачамару.',
@@ -420,6 +430,7 @@ const BRAWLERS = {
   kanao: {
     id: 'kanao', name: 'КАНАО ЦУЮРИ', rarity: 'Сверхредкий', rColor: '#33b5ff', creditsReq: 430,
     primeTitle: 'Алый Лепесток',
+    primeTitle2: 'Алые глаза равноденствия',
     role: 'Дыхание Цветка', baseHp: 5600, baseDmg: 980, speed: 3.95, range: 235, reload: 700,
     quote: '«Я сама решу, что подсказывает моё сердце!»',
     hobby: 'Подбрасывание монетки и уход за цветами в поместье Бабочки.',
@@ -441,6 +452,7 @@ const BRAWLERS = {
   genya: {
     id: 'genya', name: 'ГЕНЬЯ ШИНАДЗУГАВА', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Пожиратель Демонов',
+    primeTitle2: 'Аники',
     role: 'Катана / Обрез • Полудемон', baseHp: 6600, baseDmg: 1080, speed: 3.7, range: 185, reload: 650,
     quote: '«Я не владею дыханием, но я сожру любого демона ради победы!»',
     hobby: 'Выращивание бонсай и стрельба по мишеням.',
@@ -461,6 +473,7 @@ const BRAWLERS = {
   tamayo: {
     id: 'tamayo', name: 'ГОСПОЖА ТАМАЁ', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Алхимик Милосердия',
+    primeTitle2: 'Гений ядов',
     role: 'Магия крови • Алхимик', baseHp: 5800, baseDmg: 920, speed: 3.75, range: 240, reload: 760,
     quote: '«Я найду лекарство, которое вернёт демонам человеческий облик!»',
     hobby: 'Медицинские исследования, чтение и игра на кото.',
@@ -482,6 +495,7 @@ const BRAWLERS = {
   rui: {
     id: 'rui', name: 'РУИ (5-Я НИЗШАЯ ЛУНА)', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Кукловод Паутины',
+    primeTitle2: 'Семейные Узы',
     role: 'Магия крови • Нити паутины', baseHp: 6200, baseDmg: 1020, speed: 3.8, range: 165, reload: 720,
     quote: '«Семейные узы нерушимы, а мои нити острее любого клинка!»',
     hobby: 'Плетение паутины в чаще горы Натагумо.',
@@ -504,6 +518,7 @@ const BRAWLERS = {
   enmu: {
     id: 'enmu', name: 'ЭНМУ (1-Я НИЗШАЯ ЛУНА)', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Машинист Кошмаров',
+    primeTitle2: 'Сладких снов',
     role: 'Магия крови • Кошмары', baseHp: 6400, baseDmg: 960, speed: 3.7, range: 235, reload: 780,
     quote: '«Погрузитесь в сладкий сон... и никогда не просыпайтесь!»',
     hobby: 'Наблюдение за снами людей в ночном поезде.',
@@ -525,6 +540,7 @@ const BRAWLERS = {
   shinobu: {
     id: 'shinobu', name: 'ШИНОБУ КОЧО', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Ядовитая Бабочка',
+    primeTitle2: 'Порхать бабочкой и жалить как пчела',
     role: 'Дыхание Насекомого • Яд', baseHp: 5300, baseDmg: 820, speed: 4.3, range: 105, reload: 460,
     quote: '«Моси-моси~ Разве мы не можем подружиться с демонами?»',
     hobby: 'Приготовление ядов из глицинии и чтение историй о призраках.',
@@ -546,6 +562,7 @@ const BRAWLERS = {
   daki: {
     id: 'daki', name: 'ДАКИ (6-Я ВЫСШАЯ ЛУНА)', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Принцесса Оби',
+    primeTitle2: 'Быть красивой',
     role: 'Магия крови • Пояса Оби', baseHp: 6100, baseDmg: 1040, speed: 3.85, range: 210, reload: 740,
     quote: '«Некрасивые и слабые создания не заслуживают жизни!»',
     hobby: 'Коллекционирование дорогих нарядов в квартале красных фонарей.',
@@ -566,7 +583,8 @@ const BRAWLERS = {
 
   tengen: {
     id: 'tengen', name: 'ТЕНГЕН УЗУЙ', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
-    primeTitle: 'Бог Праздников',
+    primeTitle: 'Блеск',
+    primeTitle2: 'Бог Праздников',
     role: 'Дыхание Звука • Столп', baseHp: 6850, baseDmg: 790, speed: 4.1, range: 195, reload: 810,
     quote: '«Я бог праздников и блеска! Сейчас будет максимально ярко!»',
     hobby: 'Посещение горячих источников со своими жёнами и блестящие выходы.',
@@ -587,6 +605,7 @@ const BRAWLERS = {
   mitsuri: {
     id: 'mitsuri', name: 'МИЦУРИ КАНРОДЖИ', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Сердце Любви',
+    primeTitle2: 'Котя',
     role: 'Дыхание Любви • Столп', baseHp: 6500, baseDmg: 760, speed: 3.95, range: 225, reload: 690,
     quote: '«Моё сердце так и трепещет! Я защищу всех дорогих мне людей!»',
     hobby: 'Поедание сакура-моти (по 170 штук за раз!) и забота о котиках.',
@@ -607,7 +626,8 @@ const BRAWLERS = {
 
   muichiro: {
     id: 'muichiro', name: 'МУИЧИРО ТОКИТО', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
-    primeTitle: 'Гений Тумана',
+    primeTitle: 'Скрытый туман',
+    primeTitle2: 'Молодой мастер',
     role: 'Дыхание Тумана • Столп', baseHp: 5700, baseDmg: 1090, speed: 4.15, range: 235, reload: 730,
     quote: '«Как же называлось то облако?.. Неважно, я всё равно тебя одолею.»',
     hobby: 'Складывание бумажных самолётиков и наблюдение за облаками.',
@@ -627,7 +647,8 @@ const BRAWLERS = {
   },
   gyutaro: {
     id: 'gyutaro', name: 'ГЮТАРО (6-Я ВЫСШАЯ ЛУНА)', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
-    primeTitle: 'Кровавый Жнец',
+    primeTitle: 'Безужержная ярость',
+    primeTitle2: 'Кровавый Жнец',
     role: 'Магия крови • Кровавые серпы', baseHp: 6300, baseDmg: 1050, speed: 4.05, range: 245, reload: 740,
     quote: '«Мы с сестрой всегда вместе... В аду или где угодно, мы неразлучны!»',
     hobby: 'Защита своей сестры Даки и охота в квартале красных фонарей.',
@@ -648,7 +669,8 @@ const BRAWLERS = {
 
   rengoku: {
     id: 'rengoku', name: 'КЁДЖУРО РЕНГОКУ', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
-    primeTitle: 'Пылающее Сердце',
+    primeTitle: 'Вкусно!',
+    primeTitle2: 'Пылающее сердце',
     role: 'Дыхание Пламени • Столп', baseHp: 6700, baseDmg: 1120, speed: 3.9, range: 245, reload: 750,
     quote: '«Воспламени своё сердце! Выйди за пределы своих возможностей!»',
     hobby: 'Поедание бэнто с бататом («Умай!») и тренировка учеников.',
@@ -669,6 +691,7 @@ const BRAWLERS = {
   giyu: {
     id: 'giyu', name: 'ГИЮ ТОМИОКА', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
     primeTitle: 'Спокойствие Воды',
+    primeTitle2: 'Штиль',
     role: 'Дыхание Воды • Столп', baseHp: 6400, baseDmg: 1240, speed: 3.85, range: 225, reload: 760,
     quote: '«Не плачь и не отчаивайся. Сейчас не время для этого.»',
     hobby: 'Игра в сёги и поедание тушёного лосося с редькой дайкон.',
@@ -690,6 +713,7 @@ const BRAWLERS = {
   obanai: {
     id: 'obanai', name: 'ИГУРО ОБАНАЙ', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
     primeTitle: 'Змеиный Клык',
+    primeTitle2: 'Второе зрение',
     role: 'Дыхание Змеи • Столп', baseHp: 5850, baseDmg: 1060, speed: 4.1, range: 195, reload: 710,
     quote: '«Не доверяй никому, кроме самого себя... и Кабурамару.»',
     hobby: 'Наблюдение за змеями, сочинение хайку и тайное восхищение Мицури.',
@@ -710,6 +734,7 @@ const BRAWLERS = {
   kaigaku: {
     id: 'kaigaku', name: 'КАЙГАКУ (6-Я ВЫСШАЯ ЛУНА)', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
     primeTitle: 'Чёрная Молния',
+    primeTitle2: 'Преемник',
     role: 'Дыхание Грома • Магия крови', baseHp: 6000, baseDmg: 1020, speed: 4.15, range: 255, reload: 740,
     quote: '«Я всегда на стороне победителей! Сила решает всё!»',
     hobby: 'Оттачивание 2–6 кат Дыхания Грома и накопление демонической силы.',
@@ -730,6 +755,7 @@ const BRAWLERS = {
   gyokko: {
     id: 'gyokko', name: 'ГЁККО (5-Я ВЫСШАЯ ЛУНА)', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
     primeTitle: 'Истинное Искусство',
+    primeTitle2: 'Само совершенство',
     role: 'Магия крови • Кувшины и Русалка', baseHp: 6100, baseDmg: 1060, speed: 3.95, range: 245, reload: 760,
     quote: '«Хё-хё-хё! Вы просто не понимаете величие моего истинного искусства!»',
     hobby: 'Лепка фарфоровых кувшинов и создание жутких инсталляций.',
@@ -751,6 +777,7 @@ const BRAWLERS = {
   sanemi: {
     id: 'sanemi', name: 'САНЕМИ ШИНАДЗУГАВА', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
     primeTitle: 'Безудержный Ураган',
+    primeTitle2: 'Редкая кровь',
     role: 'Дыхание Ветра • Столп', baseHp: 6550, baseDmg: 1080, speed: 4.05, range: 245, reload: 750,
     quote: '«Я перерублю каждого демона, пока не сотру их всех в порошок!»',
     hobby: 'Выращивание жуков-носорогов и поедание охаги (рисовых сладостей).',
@@ -771,6 +798,7 @@ const BRAWLERS = {
   gyomei: {
     id: 'gyomei', name: 'ГЁМЕЙ ХИМЕДЖИМА', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
     primeTitle: 'Несокрушимая Скала',
+    primeTitle2: 'Наму Амида Буцу',
     role: 'Дыхание Камня • Сильнейший Столп', baseHp: 7800, baseDmg: 1160, speed: 3.65, range: 265, reload: 790,
     quote: '«Наму Амида Буцу... Какая жалкая душа, я освобожу тебя от страданий.»',
     hobby: 'Игра на сякухати (бамбуковой флейте), чтение сутр и забота о котятах.',
@@ -793,6 +821,7 @@ const BRAWLERS = {
     akaza: {
     id: 'akaza', name: 'АКАЗА (3-Я ВЫСШАЯ ЛУНА)', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
     primeTitle: 'Мастер Сокрушения',
+    primeTitle2: 'Стать сильнее',
     role: 'Магия крови • Эволюция Компаса', baseHp: 6900, baseDmg: 1090, speed: 4.2, range: 235, reload: 420,
     quote: '«Стань демоном, Кёджуро! Вместе мы будем оттачивать мастерство вечно!»',
     hobby: 'Бесконечные тренировки боевых искусств и поиск достойных противников.',
@@ -903,15 +932,35 @@ function getPrimeCount(bTrophiesMap, unlockedList) {
   return sum;
 }
 
+function getTitleTextByKey(key) {
+  if (!key) return '';
+  const isSecond = key.endsWith('_2');
+  const bId = key.replace(/_[12]$/, '');
+  const b = BRAWLERS[bId];
+  if (!b) return '';
+  const tr = save.brawlerTrophies[bId] || 0;
+  if (isSecond && tr >= 2000) return b.primeTitle2 || (b.primeTitle + ' II');
+  if (!isSecond && tr >= 1000) return b.primeTitle;
+  return '';
+}
+
 function getUnlockedTitles() {
   const arr = [];
   save.unlocked.forEach(id => {
-    if ((save.brawlerTrophies[id] || 0) >= 1000 && BRAWLERS[id]) {
-      arr.push({ id, title: BRAWLERS[id].primeTitle, bName: BRAWLERS[id].name.split(' ').at(0) });
+    const tr = save.brawlerTrophies[id] || 0;
+    const b = BRAWLERS[id];
+    if (!b) return;
+    const bName = b.name.split(' ').at(0);
+    if (tr >= 1000) {
+      arr.push({ key: id + '_1', title: b.primeTitle, bName, req: 1000 });
+    }
+    if (tr >= 2000) {
+      arr.push({ key: id + '_2', title: b.primeTitle2 || (b.primeTitle + ' II'), bName, req: 2000 });
     }
   });
   return arr;
 }
+
 
 function loadGame() {
   try {
@@ -1660,27 +1709,30 @@ function updateMenuUI() {
     rLine.style.display = 'none';
   }
 
-  const titleEl = document.getElementById('ui-title-tag');
-  if (save.activeTitle && BRAWLERS[save.activeTitle] && (save.brawlerTrophies[save.activeTitle] || 0) >= 1000) {
-    titleEl.innerText = `«${BRAWLERS[save.activeTitle].primeTitle}»`;
-    titleEl.style.color = '#ffdf33';
+    const titleEl = document.getElementById('ui-title-tag');
+  const curTitleTxt = getTitleTextByKey(save.activeTitle);
+  if (curTitleTxt) {
+    titleEl.innerText = `«${curTitleTxt}»`;
+    titleEl.style.color = save.activeTitle.endsWith('_2') ? '#00e5ff' : '#ffdf33';
   } else {
     titleEl.innerText = 'Нажмите для профиля, ника и аватара';
     titleEl.style.color = '#b8c9ff';
   }
+
 
   const avaId = (save.avatar && save.unlocked.includes(save.avatar)) ? save.avatar : save.selected;
   const aCtx = document.getElementById('menu-ava-canvas').getContext('2d');
   aCtx.clearRect(0, 0, 38, 38);
   drawCharacter(aCtx, avaId, 19, 20, 12, -0.3, 0, false, null);
 
-  const st = getStats(save.selected);
+    const st = getStats(save.selected);
   const bTr = save.brawlerTrophies[save.selected] || 0;
   const isPrime = bTr >= 1000;
-  document.getElementById('ui-bname').innerText = BRAWLERS[save.selected].name.split(' ').at(0) + (isPrime ? ' 👑' : '');
-  document.getElementById('ui-btrophies').innerText = isPrime
-    ? `👑 ПРАЙМ • 🏆 ${bTr} кубков`
-    : `🏆 ${bTr} / 1000 (До Прайма)`;
+  const isPrime2 = bTr >= 2000;
+  document.getElementById('ui-bname').innerText = BRAWLERS[save.selected].name.split(' ').at(0) + (isPrime2 ? ' 👑👑' : (isPrime ? ' 👑' : ''));
+  document.getElementById('ui-btrophies').innerText = isPrime2
+    ? `👑👑 2 ПРАЙМ • 🏆 ${bTr} кубков`
+    : (isPrime ? `👑 1 ПРАЙМ • 🏆 ${bTr} / 2000 (До 2 Прайма)` : `🏆 ${bTr} / 1000 (До 1 Прайма)`);
   document.getElementById('ui-bdesc').innerText = `Ур. ${st.lvl}/11 • ${st.role} • ❤️ ${st.hp}`;
 
   const dInfo = DIFF_DATA[save.diff || 'normal'];
@@ -1774,16 +1826,16 @@ function openMyAccountModal() {
     </div>`;
   }).join('');
 
-  const titlesHtml = titles.length > 0
+    const titlesHtml = titles.length > 0
     ? `<div class="gear-row">
          <span>Без титула</span>
          <button class="bs-btn ${!save.activeTitle ? 'btn-green' : 'btn-blue'}" style="padding:5px 9px;font-size:10px" onclick="setMyTitle('')">${!save.activeTitle ? 'НАДЕТО' : 'ВЫБРАТЬ'}</button>
        </div>` + titles.map(t => `
        <div class="gear-row">
-         <div><b style="color:#ffdf33">«${t.title}»</b><br><span style="font-size:10px;color:#b8c9ff">Прайм: ${t.bName} (1000 🏆)</span></div>
-         <button class="bs-btn ${save.activeTitle === t.id ? 'btn-green' : 'btn-yellow'}" style="padding:5px 9px;font-size:10px" onclick="setMyTitle('${t.id}')">${save.activeTitle === t.id ? 'НАДЕТО' : 'НАДЕТЬ'}</button>
+         <div><b style="color:${t.req === 2000 ? '#00e5ff' : '#ffdf33'}">«${t.title}»</b><br><span style="font-size:10px;color:#b8c9ff">${t.req === 2000 ? '2 Прайм' : '1 Прайм'}: ${t.bName} (${t.req} 🏆)</span></div>
+         <button class="bs-btn ${save.activeTitle === t.key ? 'btn-green' : 'btn-yellow'}" style="padding:5px 9px;font-size:10px" onclick="setMyTitle('${t.key}')">${save.activeTitle === t.key ? 'НАДЕТО' : 'НАДЕТЬ'}</button>
        </div>`).join('')
-    : `<div style="color:#b8c9ff;font-size:11px;margin-top:4px">Чтобы открыть титул, набери 1000 кубков на любом бойце (Прайм)!</div>`;
+    : `<div style="color:#b8c9ff;font-size:11px;margin-top:4px">Набери 1000 🏆 (1 Прайм) или 2000 🏆 (2 Прайм) на любом бойце!</div>`;
 
   body.innerHTML = `
     <div class="p-box">
@@ -1842,15 +1894,17 @@ function renderBrawlersModal() {
     const st = getStats(id), unlocked = save.unlocked.includes(id), selected = save.selected === id;
     const curC = save.credits[id] || 0, reqC = st.creditsReq;
     const pct = reqC > 0 ? Math.min(100, Math.round((curC / reqC) * 100)) : 100;
-    const bTr = save.brawlerTrophies[id] || 0;
-    const isPrime = bTr >= 1000;
+          const bTr = save.brawlerTrophies[id] || 0;
+  const isPrime = bTr >= 1000;
+  const isPrime2 = bTr >= 2000;
+  const p2Title = st.primeTitle2 || (st.primeTitle + ' II');
     const card = document.createElement('div');
     card.className = `card ${selected ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
     card.onclick = () => openProfile(id);
     card.innerHTML = `
       <div style="font-size:10px;font-weight:900;color:${st.rColor}">${st.rarity}</div>
       ${unlocked ? `<div style="font-size:10px;font-weight:900;color:#ffdf33">🏆 ${bTr}</div>` : ''}
-      ${unlocked && isPrime ? `<div class="prime-crown">👑 ПРАЙМ</div>` : ''}
+      ${unlocked && isPrime2 ? `<div class="prime-crown" style="background:linear-gradient(90deg,#00e5ff,#2979ff);color:#fff">👑👑 2 ПРАЙМ</div>` : (unlocked && isPrime ? `<div class="prime-crown">👑 1 ПРАЙМ</div>` : '')}
       <canvas width="82" height="82" id="mc-${id}"></canvas>
       <div style="font-weight:900;font-size:14px;text-align:center">${st.name.split(' ').at(0)} ${unlocked ? '(Ур.'+st.lvl+')' : ''}</div>
       ${unlocked
@@ -1872,6 +1926,8 @@ function openProfile(id) {
   const curC = save.credits[id] || 0, reqC = st.creditsReq;
   const bTr = save.brawlerTrophies[id] || 0;
   const isPrime = bTr >= 1000;
+  const isPrime2 = bTr >= 2000;
+  const p2Title = st.primeTitle2 || (st.primeTitle + ' II');
 
   const selClass = selected ? 'btn-green' : (unlocked ? 'btn-yellow' : 'btn-gray');
   const selLabel = selected ? 'ВЫБРАНО' : (unlocked ? 'ВЫБРАТЬ' : `🔷 ${curC}/${reqC}`);
@@ -1907,10 +1963,9 @@ function openProfile(id) {
     <div class="p-box" style="display:flex;align-items:center;gap:10px">
       <canvas width="90" height="90" id="prof-c"></canvas>
       <div style="flex:1">
-        <div style="color:${st.rColor};font-weight:900">${st.rarity} • Ур. ${st.lvl}/11</div>
-        <div style="font-size:15px;font-weight:900">${st.name}</div>
-        <div style="color:#ffdf33;font-weight:800">${isPrime ? `👑 ПРАЙМ (🏆 ${bTr})` : `🏆 Кубки бойца: ${bTr}/1000`}</div>
-        <div style="font-size:11px;color:#ffd54f">Титул за Прайм: «${st.primeTitle}»</div>
+                <div style="color:${isPrime2 ? '#00e5ff' : '#ffdf33'};font-weight:800">${isPrime2 ? `👑👑 2 ПРАЙМ (🏆 ${bTr})` : (isPrime ? `👑 1 ПРАЙМ • 🏆 ${bTr}/2000` : `🏆 Кубки бойца: ${bTr}/1000`)}</div>
+        <div style="font-size:11px;color:#ffd54f">1 Прайм (1000 🏆): «${st.primeTitle}»</div>
+        <div style="font-size:11px;color:#00e5ff">2 Прайм (2000 🏆): «${p2Title}»</div>
         <div>❤️ Здоровье: <b>${st.hp}</b> | ⚔️ Урон: <b>${st.dmg}</b></div>
         <div>${unlocked ? `⚡ Очки силы: <b>${st.lvl < 11 ? curPP + '/' + reqPP : 'MAX (11 УР.)'}</b>` : `🔷 Кредиты: <b>${curC}/${reqC}</b>`}</div>
       </div>
@@ -2503,8 +2558,15 @@ async function fetchLeaderboard() {
         const isOnline = isMe || (now - lastActive < 65000);
         const ava = (d.avatar && BRAWLERS[d.avatar]) ? d.avatar : (d.selected && BRAWLERS[d.selected] ? d.selected : 'tanjiro');
         const nick = (d.nickname && d.nickname.trim()) ? d.nickname.trim() : acc.displayName;
-        const titleTxt = (d.activeTitle && BRAWLERS[d.activeTitle] && (d.brawlerTrophies[d.activeTitle] || 0) >= 1000)
-          ? BRAWLERS[d.activeTitle].primeTitle : '';
+                let titleTxt = '';
+        if (d.activeTitle) {
+          const is2 = d.activeTitle.endsWith('_2');
+          const bKey = d.activeTitle.replace(/_[12]$/, '');
+          const bObj = BRAWLERS[bKey];
+          const bTrVal = (d.brawlerTrophies && d.brawlerTrophies[bKey]) || 0;
+          if (bObj && is2 && bTrVal >= 2000) titleTxt = bObj.primeTitle2 || (bObj.primeTitle + ' II');
+          else if (bObj && !is2 && bTrVal >= 1000) titleTxt = bObj.primeTitle;
+        }
         list.push({
           key: k, name: nick, trophies: tr, slayerRank: sRank, primeCount: pCount,
           isMe, isOnline, avatar: ava, titleTxt, fullData: d
@@ -4652,13 +4714,23 @@ function updateGame() {
   if (player.rengokuShield > 0) player.rengokuShield--;
   if (player.tengenFlash > 0) player.tengenFlash--;
     player.muichiroInvis = hazards.some(h => h.kind === 'muichiro_mist' && h.owner !== 'bot' && Math.hypot(player.x - h.x, player.y - h.y) <= h.r) ? 2 : 0;
-  if (player.mitsuriSpin > 0) {
+    if (player.mitsuriSpin > 0) {
     player.mitsuriSpin--; player.angle += 0.35;
     if (player.mitsuriSpin % 12 === 0) {
       const spinDmg = Math.round(player.dmg * (player.hyperTimer > 0 ? 0.65 : 0.5));
-      enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 125) { e.hp -= spinDmg; const pa = Math.atan2(e.y - player.y, e.x - player.x); e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(pa) * 35)); e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(pa) * 35)); } });
+      enemies.forEach(e => {
+        if (e.respawnDummy > 0) return;
+        if (Math.hypot(e.x - player.x, e.y - player.y) < e.r + 125) {
+          e.hp -= spinDmg;
+          const pa = Math.atan2(e.y - player.y, e.x - player.x);
+          e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(pa) * 48));
+          e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(pa) * 48));
+          resolveWalls(e, e.r, true);
+        }
+      });
     }
   }
+
   if (player.tengenSpin > 0) {
     player.tengenSpin--; player.x += Math.cos(player.angle) * 7.8; player.y += Math.sin(player.angle) * 7.8;
     enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 56 && !player.tengenHitSet.includes(e)) { player.tengenHitSet.push(e); e.hp -= Math.round(player.dmg * 1.45); addCharge(18); } });
@@ -5151,15 +5223,22 @@ e.botInvis = 0;
     if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
     if (h.kind === 'fire_pool') enemies.forEach(e => { if (e.respawnDummy <= 0 && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.hp -= h.dmg; });
     if (h.kind === 'rui_web') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
-    if (h.kind === 'tengen_bomb' && h.life === 1) {
+        if (h.kind === 'tengen_bomb' && h.life === 1) {
       trails.push({ x: h.x, y: h.y, r: h.r, life: 16, color: '#ff6d00', giantFlower: true });
       if (h.from === 'bot') {
         enemies.forEach(e => { if (e !== h.owner && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.hp -= h.dmg; });
         if (!sdSpectating && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 22) damagePlayer(h.dmg, h.owner);
       } else {
-        enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; if (h.stun) { e.rootTimer = Math.max(e.rootTimer, 72); e.slowTimer = Math.max(e.slowTimer, 90); } } });
+        enemies.forEach(e => {
+          if (e.respawnDummy > 0) return;
+          if (Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+            e.hp -= h.dmg;
+            if (h.stun) { e.rootTimer = Math.max(e.rootTimer, 72); e.slowTimer = Math.max(e.slowTimer, 90); }
+          }
+        });
       }
     }
+
         if (h.kind === 'puddle' && !sdSpectating && h.life % 20 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
     if ((h.kind === 'slam' || h.kind === 'ground_hand') && h.life === 1) {
       if (!sdSpectating && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
@@ -5678,7 +5757,8 @@ function finishMatch(win) {
   const newBTr = Math.max(0, prevBTr + tr);
   const actualDelta = newBTr - prevBTr;
   save.brawlerTrophies[bId] = newBTr;
-  const justGotPrime = prevBTr < 1000 && newBTr >= 1000;
+    const justGotPrime = prevBTr < 1000 && newBTr >= 1000;
+  const justGotPrime2 = prevBTr < 2000 && newBTr >= 2000;
   recalcTotalTrophies();
   save.coins += co; save.tokens += tk; saveGame();
   progressQuests('matches', 1, bId);
@@ -5686,7 +5766,10 @@ function finishMatch(win) {
   if (isQuestWin) progressQuests('wins', 1, bId);
   const trSign = actualDelta >= 0 ? `+${actualDelta}` : `${actualDelta}`;
   const trColor = actualDelta >= 0 ? '#ffdf33' : '#ff5252';
-  const primeAlert = justGotPrime ? `<br><span style="color:#ffea00;font-weight:900">👑 ПОЛУЧЕН ПРАЙМ И ТИТУЛ «${BRAWLERS[bId].primeTitle}»!</span>` : '';
+  const p2Name = BRAWLERS[bId].primeTitle2 || (BRAWLERS[bId].primeTitle + ' II');
+  const primeAlert = justGotPrime2
+    ? `<br><span style="color:#00e5ff;font-weight:900">💎 ПОЛУЧЕН 2 ПРАЙМ И ТИТУЛ «${p2Name}»!</span>`
+    : (justGotPrime ? `<br><span style="color:#ffea00;font-weight:900">👑 ПОЛУЧЕН ПРАЙМ И ТИТУЛ «${BRAWLERS[bId].primeTitle}»!</span>` : '');
   document.getElementById('res-title').innerText = win ? (curMode === 'hashira' ? 'ТРЕНИРОВКА СТОЛПОВ ПРОЙДЕНА!' : 'ПОБЕДА!') : 'МАТЧ ОКОНЧЕН';
   document.getElementById('res-info').innerHTML = `${progressText}<br>Сложность: <b>${df.label}</b><br>🏆 Общие кубки: <b style="color:${trColor}">${trSign}</b><br>⚔️ Кубки (${BRAWLERS[bId].name.split(' ').at(0)}): <b style="color:${trColor}">${trSign}</b> (Всего: ${newBTr})${primeAlert}<br>🪙 Монеты: <b>+${co}</b><br>🎟️ Жетоны: <b>+${tk}</b>`;
   document.getElementById('result-overlay').classList.add('active');
