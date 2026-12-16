@@ -892,6 +892,16 @@ function getPrimeCount(bTrophiesMap, unlockedList) {
   list.forEach(id => { if ((map[id] || 0) >= 1000) c++; });
   return c;
 }
+  function recalcTotalTrophies(bTrophiesMap, unlockedList) {
+  const map = bTrophiesMap || save.brawlerTrophies || {};
+  const list = unlockedList || save.unlocked || [];
+  let sum = 0;
+  list.forEach(id => {
+    sum += Math.max(0, Number(map[id]) || 0);
+  });
+  if (!bTrophiesMap) save.trophies = sum;
+  return sum;
+}
 
 function getUnlockedTitles() {
   const arr = [];
@@ -922,13 +932,15 @@ function loadGame() {
   } catch (e) {}
   if (!save.ownedGear.genya.includes('g1')) save.ownedGear.genya.push('g1');
   if (!save.equippedGadget.genya) save.equippedGadget.genya = 'g1';
-  if (!save.avatar || !save.unlocked.includes(save.avatar)) save.avatar = save.selected || 'tanjiro';
+    if (!save.avatar || !save.unlocked.includes(save.avatar)) save.avatar = save.selected || 'tanjiro';
   checkSlayerRankState();
+  recalcTotalTrophies();
 }
 
 function saveGame() {
   try {
     checkSlayerRankState();
+    recalcTotalTrophies();
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     if (save.cloudUser) syncToCloud(save.cloudUser, null, true);
   } catch (e) {}
@@ -2389,9 +2401,11 @@ function normalizeSaveData(raw) {
   if (!Array.isArray(merged.claimedRoad)) merged.claimedRoad = [];
   if (!merged.ownedGear.genya.includes('g1')) merged.ownedGear.genya.push('g1');
   if (!merged.equippedGadget.genya) merged.equippedGadget.genya = 'g1';
-  if (!merged.avatar || !merged.unlocked.includes(merged.avatar)) merged.avatar = merged.selected || 'tanjiro';
+    if (!merged.avatar || !merged.unlocked.includes(merged.avatar)) merged.avatar = merged.selected || 'tanjiro';
+  merged.trophies = recalcTotalTrophies(merged.brawlerTrophies, merged.unlocked);
   return merged;
 }
+
 
 async function fbRequest(path, method, bodyObj) {
   const url = `${FIREBASE_DB_URL}${path}.json`;
@@ -4690,16 +4704,21 @@ function updateGame() {
     }
   }
   if (player.inosukeVision > 0) { player.inosukeVision--; if (player.inosukeVision === 0) player.inosukeRage = 60; }
-  if (player.zenitsuSteps > 0) {
+    if (player.zenitsuSteps > 0) {
     player.zenitsuStepTimer--;
     if (player.zenitsuStepTimer <= 0) {
       player.zenitsuSteps--; player.zenitsuStepTimer = 6; player.invuln = 15;
       let target = null, bestD = 99999;
-      enemies.forEach(e => { if (e.respawnDummy <= 0) { const d = Math.hypot(e.x - player.x, e.y - player.y); if (d < bestD) { bestD = d; target = e; } } });
+      enemies.forEach(e => {
+        if (e.respawnDummy > 0) return;
+        const d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (d < bestD) { bestD = d; target = e; }
+      });
       if (target) {
         const stepAng = (Math.PI * 2 / 6) * player.zenitsuSteps;
         player.x = Math.max(30, Math.min(ARENA - 30, target.x + Math.cos(stepAng) * (target.r + 52)));
         player.y = Math.max(30, Math.min(ARENA - 30, target.y + Math.sin(stepAng) * (target.r + 52)));
+        resolveWalls(player, 22, false);
         trails.push({ x: player.x, y: player.y, r: 44, life: 16, color: '#fff59d' });
         target.hp -= Math.round(player.dmg * 0.65); target.shockTimer = 120; target.shockDmg = Math.round(player.dmg * 0.16);
       }
@@ -5654,14 +5673,19 @@ function finishMatch(win) {
 
   tr = Math.max(-4, tr);
   const mult = ratio * df.rew, co = Math.max(win ? 12 : 3, Math.round(48 * mult)), tk = Math.max(win ? 10 : 3, Math.round(32 * mult));
-  const bId = player.type, prevBTr = save.brawlerTrophies[bId] || 0, newBTr = Math.max(0, prevBTr + tr);
+    const bId = player.type;
+  const prevBTr = save.brawlerTrophies[bId] || 0;
+  const newBTr = Math.max(0, prevBTr + tr);
+  const actualDelta = newBTr - prevBTr;
   save.brawlerTrophies[bId] = newBTr;
   const justGotPrime = prevBTr < 1000 && newBTr >= 1000;
-  save.trophies = Math.max(0, save.trophies + tr); save.coins += co; save.tokens += tk; saveGame();
+  recalcTotalTrophies();
+  save.coins += co; save.tokens += tk; saveGame();
   progressQuests('matches', 1, bId);
   const isQuestWin = win || (curMode === 'showdown' && (sdPlayerRank || 10) <= 3);
   if (isQuestWin) progressQuests('wins', 1, bId);
-  const trSign = tr >= 0 ? `+${tr}` : `${tr}`, trColor = tr >= 0 ? '#ffdf33' : '#ff5252';
+  const trSign = actualDelta >= 0 ? `+${actualDelta}` : `${actualDelta}`;
+  const trColor = actualDelta >= 0 ? '#ffdf33' : '#ff5252';
   const primeAlert = justGotPrime ? `<br><span style="color:#ffea00;font-weight:900">👑 ПОЛУЧЕН ПРАЙМ И ТИТУЛ «${BRAWLERS[bId].primeTitle}»!</span>` : '';
   document.getElementById('res-title').innerText = win ? (curMode === 'hashira' ? 'ТРЕНИРОВКА СТОЛПОВ ПРОЙДЕНА!' : 'ПОБЕДА!') : 'МАТЧ ОКОНЧЕН';
   document.getElementById('res-info').innerHTML = `${progressText}<br>Сложность: <b>${df.label}</b><br>🏆 Общие кубки: <b style="color:${trColor}">${trSign}</b><br>⚔️ Кубки (${BRAWLERS[bId].name.split(' ').at(0)}): <b style="color:${trColor}">${trSign}</b> (Всего: ${newBTr})${primeAlert}<br>🪙 Монеты: <b>+${co}</b><br>🎟️ Жетоны: <b>+${tk}</b>`;
