@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <script>
-window.onerror = function(msg, url, line, col) {
-  alert('ОШИБКА: ' + msg + '\nСтрока: ' + line + ', столбец: ' + col);
-};
-  </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Demon Slayer: Brawl Stars</title><link rel="manifest" href="./manifest.json">
@@ -5744,11 +5739,15 @@ function finishMatch(win) {
     const survivedSec = win ? 60 : Math.max(0, 60 - Math.ceil(rescueFrames / 60)); ratio = survivedSec / 60;
     progressText = `Продержался: <b>${survivedSec}/60 сек</b>`;
     tr = win ? Math.max(12, Math.round(22 * df.rew)) : (survivedSec < 20 ? -3 : (survivedSec < 35 ? -1 : 2));
-  } else {
+      } else {
     const rank = win ? 1 : (sdPlayerRank || 10); ratio = (11 - rank) / 10;
     progressText = `Занятое место: <b>#${rank} из 10</b>`;
-    tr = [20, 16, 12, 8, 5, 1, -1, -2, -3, -4][rank - 1] ?? 0;
+    const baseSd = [10, 8, 6, 4, 2, 0, -1, -2, -3, -4][rank - 1] ?? 0;
+    tr = baseSd > 0 ? Math.max(1, Math.round(baseSd * df.rew)) : baseSd;
   }
+
+    
+
 
   tr = Math.max(-4, tr);
   const mult = ratio * df.rew, co = Math.max(win ? 12 : 3, Math.round(48 * mult)), tk = Math.max(win ? 10 : 3, Math.round(32 * mult));
