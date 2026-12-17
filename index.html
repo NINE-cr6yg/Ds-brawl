@@ -298,7 +298,7 @@
 
 <script>
 const SAVE_KEY = 'ds_brawl_full_v11';
-const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'genya', 'tamayo', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'sanemi', 'gyomei', 'akaza'];
+const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'sanemi', 'gyomei', 'akaza'];
 
 const SLAYER_RANKS = [
   { rank: 1, name: 'Мидзуното', req: 600, icon: '⚔️1', color: '#90a4ae' },
@@ -443,7 +443,28 @@ const BRAWLERS = {
     ],
     hyperPrice: 1100
   },
-
+tamayo: {
+    id: 'tamayo', name: 'ГОСПОЖА ТАМАЁ', rarity: 'Сверхредкий', rColor: '#33b5ff', creditsReq: 430,
+    primeTitle: 'Алхимик Милосердия',
+    primeTitle2: 'Гений ядов',
+    role: 'Магия крови • Алхимик', baseHp: 5800, baseDmg: 920, speed: 3.75, range: 240, reload: 760,
+    quote: '«Я найду лекарство, которое вернёт демонам человеческий облик!»',
+    hobby: 'Медицинские исследования, чтение и игра на кото.',
+    rumor: 'Ей удалось разорвать проклятие Музана и сохранить доброе сердце.',
+    attackDesc: 'Ядовитый экстракт: выпускает фиолетовые сферы, отравляющие врага.',
+    ultDesc: 'Сыворотка крови: распыляет туман вокруг, леча себя и отравляя демонов.',
+    hyperDesc: 'Огромное облако сыворотки с двойным лечением и мощным ядом, +25% к урону и скорости на 4 сек.',
+    gadgets: [
+      { id: 'g1', name: 'Цветочный аромат', cd: 4, price: 350, desc: 'Пускает аромат: попав в демона, заставляет его развернуться и уходить 1 сек.' },
+      { id: 'g2', name: 'Клеточный синтез', cd: 5, price: 350, desc: 'Мгновенно восстанавливает Тамаё 20% максимального здоровья.' }
+    ],
+    starPowers: [
+      { id: 'sp1', name: 'Концентрированный яд', price: 650, desc: 'Яд от атаки и сыворотки ульты действует на 1.5 секунды дольше.' },
+      { id: 'sp2', name: 'Ароматный барьер', price: 650, desc: 'Ульта восстанавливает на 50% больше здоровья и замедляет задетых врагов.' }
+    ],
+    hyperPrice: 1100
+  },
+  
   genya: {
     id: 'genya', name: 'ГЕНЬЯ ШИНАДЗУГАВА', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
     primeTitle: 'Пожиратель Демонов',
@@ -465,27 +486,7 @@ const BRAWLERS = {
     ],
     hyperPrice: 1100
   },
-  tamayo: {
-    id: 'tamayo', name: 'ГОСПОЖА ТАМАЁ', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
-    primeTitle: 'Алхимик Милосердия',
-    primeTitle2: 'Гений ядов',
-    role: 'Магия крови • Алхимик', baseHp: 5800, baseDmg: 920, speed: 3.75, range: 240, reload: 760,
-    quote: '«Я найду лекарство, которое вернёт демонам человеческий облик!»',
-    hobby: 'Медицинские исследования, чтение и игра на кото.',
-    rumor: 'Ей удалось разорвать проклятие Музана и сохранить доброе сердце.',
-    attackDesc: 'Ядовитый экстракт: выпускает фиолетовые сферы, отравляющие врага.',
-    ultDesc: 'Сыворотка крови: распыляет туман вокруг, леча себя и отравляя демонов.',
-    hyperDesc: 'Огромное облако сыворотки с двойным лечением и мощным ядом, +25% к урону и скорости на 4 сек.',
-    gadgets: [
-      { id: 'g1', name: 'Цветочный аромат', cd: 4, price: 350, desc: 'Пускает аромат: попав в демона, заставляет его развернуться и уходить 1 сек.' },
-      { id: 'g2', name: 'Клеточный синтез', cd: 5, price: 350, desc: 'Мгновенно восстанавливает Тамаё 20% максимального здоровья.' }
-    ],
-    starPowers: [
-      { id: 'sp1', name: 'Концентрированный яд', price: 650, desc: 'Яд от атаки и сыворотки ульты действует на 1.5 секунды дольше.' },
-      { id: 'sp2', name: 'Ароматный барьер', price: 650, desc: 'Ульта восстанавливает на 50% больше здоровья и замедляет задетых врагов.' }
-    ],
-    hyperPrice: 1100
-  },
+    
 
   rui: {
     id: 'rui', name: 'РУИ (5-Я НИЗШАЯ ЛУНА)', rarity: 'Эпический', rColor: '#c64dff', creditsReq: 925,
@@ -616,11 +617,34 @@ const BRAWLERS = {
       { id: 'sp1', name: 'Гибкость сердца', price: 650, desc: 'Во время вращения ульты получает щит, снижающий входящий урон на 40%.' },
       { id: 'sp2', name: 'Грациозный выпад', price: 650, desc: 'Длина изгибающегося клинка-плётки увеличена на 20%.' }
     ],
+        hyperPrice: 1100
+  },
+
+  kanae: {
+    id: 'kanae', name: 'КАНАЭ КОЧО', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
+    primeTitle: 'Цветок Милосердия',
+    primeTitle2: 'Улыбка бабочки',
+    role: 'Дыхание Цветка • Столп', baseHp: 5900, baseDmg: 960, speed: 4.05, range: 235, reload: 710,
+    quote: '«Даже к демонам можно проявить доброту... Улыбайся, Шинобу!»',
+    hobby: 'Уход за цветами в поместье Бабочки и чайные посиделки с младшими сёстрами.',
+    rumor: 'Все в корпусе знают, что Канаэ невероятно милая, добрая и красивая — её мягкая улыбка успокаивает любого раненого истребителя.',
+    attackDesc: 'Цветочные лезвия: стреляет острыми розовыми цветами (ульта копится чуть дольше обычного).',
+    ultDesc: 'Багровый вихрь лепестков (3 сек): кружащийся вихрь вокруг Канаэ наносит урон и отталкивает врагов к краю.',
+    hyperDesc: 'Вихрь на 40% шире, лечит Канаэ на 8% от макс. HP за время действия и в конце взрывается 8 лепестками.',
+    gadgets: [
+      { id: 'g1', name: 'Пыльца умиротворения', cd: 5, price: 350, desc: 'Выпускает облако пыльцы: задетые враги на 2 сек бьют на 30% слабее и слегка замедляются.' },
+      { id: 'g2', name: 'Лёгкий бриз', cd: 4.5, price: 350, desc: 'Грациозно отскакивает назад и выпускает веер из 3 острых цветков вперёд.' }
+    ],
+    starPowers: [
+      { id: 'sp1', name: 'Острый аромат', price: 650, desc: 'Каждый 4-й выстрел обычной атакой выпускает алый цветок (+35% урона и выше скорость).' },
+      { id: 'sp2', name: 'Милосердие старшей сестры', price: 650, desc: 'Когда здоровье ниже 45%, скорость бега и перезарядка Канаэ ускоряются на 20%.' }
+    ],
     hyperPrice: 1100
   },
 
   muichiro: {
     id: 'muichiro', name: 'МУИЧИРО ТОКИТО', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
+
     primeTitle: 'Скрытый туман',
     primeTitle2: 'Молодой мастер',
     role: 'Дыхание Тумана • Столп', baseHp: 5700, baseDmg: 1090, speed: 4.15, range: 235, reload: 730,
@@ -1159,13 +1183,42 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.fillStyle = '#ff80ab'; ctx.beginPath(); ctx.arc(r * 0.45, -r * 0.62, 5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = (extra && extra.kanaoRed > 0) ? '#ff1744' : '#ba68c8';
     ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.14, 3.4, 0, Math.PI * 2); ctx.arc(r * 0.25, -r * 0.14, 3.4, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.rotate(angle);
+        ctx.save(); ctx.rotate(angle);
     ctx.fillStyle = '#f8bbd0'; ctx.fillRect(r * 0.7, -2.2, r * 1.25, 4.4);
     ctx.fillStyle = '#ff4081'; ctx.fillRect(r * 0.75, -5, 4, 10);
+    ctx.restore();
+  } else if (type === 'kanae') {
+    ctx.fillStyle = '#18141c';
+    ctx.beginPath(); ctx.arc(0, r * 0.12, r * 1.04, 0.1, Math.PI - 0.1); ctx.fill();
+    ctx.fillStyle = hyperOn ? '#ad1457' : '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = '#f8bbd0';
+    ctx.beginPath(); ctx.arc(-r * 0.65, r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.arc(r * 0.65, r * 0.45, r * 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#80cbc4';
+    ctx.beginPath(); ctx.arc(-r * 0.65, r * 0.45, r * 0.22, 0, Math.PI * 2); ctx.arc(r * 0.65, r * 0.45, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffe4d4'; ctx.beginPath(); ctx.arc(0, -r * 0.24, r * 0.72, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#18141c'; ctx.beginPath(); ctx.arc(0, -r * 0.56, r * 0.78, Math.PI * 0.84, Math.PI * 2.16); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    [-1, 1].forEach(side => {
+      ctx.fillStyle = '#ff80ab';
+      ctx.beginPath(); ctx.arc(side * r * 0.56, -r * 0.56, 4.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#a7ffeb';
+      ctx.beginPath(); ctx.arc(side * r * 0.56, -r * 0.56, 2.1, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#ce93d8';
+    ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.14, 3.5, 0, Math.PI * 2); ctx.arc(r * 0.25, -r * 0.14, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#d81b60'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, -r * 0.02, 3.5, 0.2, Math.PI - 0.2); ctx.stroke();
+    ctx.save(); ctx.rotate(angle);
+    ctx.fillStyle = '#f8bbd0'; ctx.fillRect(r * 0.7, -2.3, r * 1.3, 4.6);
+    ctx.fillStyle = '#ff4081'; ctx.fillRect(r * 0.75, -5.2, 4, 10.4);
     ctx.restore();
   }
 
   else if (type === 'genya') {
+
     const demon = (extra && extra.genyaDemon > 0) || hyperOn;
     ctx.fillStyle = demon ? '#4a148c' : '#5e35b1';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
@@ -3094,6 +3147,7 @@ function startMatch(forceBrawler, forceMode) {
     tanjiroFlow: 0, zenitsuCircle: 0, zenitsuSteps: 0, zenitsuStepTimer: 0,
     inosukeVision: 0, inosukeRage: 0, inosukeBull: 0, inosukeShots: 0,
     kanaoRed: 0, kanaoShield: 0, kanaoFlower: null, kanaoSpeed: 0,
+    kanaeShots: 0, kanaeVortex: null,
     genyaGun: false, genyaDemon: 0, genyaShotgunVolleys: 0, genyaVolleyTimer: 0,
     yushiroInvis: 0, yushiroShieldHp: 0,
     enmuTrain: 0, enmuCocoonTimer: 0, enmuCocoonHp: 0, enmuHitSet: [],
@@ -3297,9 +3351,10 @@ function addCharge(amt) {
   let mult = 1;
   if (player.type === 'inosuke') mult = 0.28;
   if (player.type === 'genya' && player.genyaGun) mult = 0.35;
-  if (player.type === 'enmu') mult = 0.32;
+  if (player.type === 'enmu') mult = 0.52;
   if (player.type === 'muichiro') mult = 0.26;
-  if (player.type === 'mitsuri') mult = 0.34;
+    if (player.type === 'mitsuri') mult = 0.34;
+  if (player.type === 'kanae') mult = 0.68;
   if (player.type === 'akaza' && !player.akazaRanged) mult = 0.65;
   player.ultCharge = Math.min(100, player.ultCharge + amt * mult);
   if (player.hasHyper && player.hyperTimer <= 0) player.hyperCharge = Math.min(100, player.hyperCharge + amt * 0.65 * mult);
@@ -3333,7 +3388,9 @@ function fireAttack() {
     let curReload = (player.type === 'genya' && player.genyaGun) ? 1250 : (player.type === 'akaza' && player.akazaRanged ? 680 : player.reload);
   if (player.type === 'akaza' && (player.akazaStage || 0) >= 2) curReload = Math.round(curReload * 0.7);
 
-  if (player.type === 'shinobu' && player.shinobuUlt > 0) curReload = Math.round(curReload * 0.7);
+    if (player.type === 'shinobu' && player.shinobuUlt > 0) curReload = Math.round(curReload * 0.7);
+  if (player.type === 'kanae' && player.sp === 'sp2' && player.hp < player.maxHp * 0.45) curReload = Math.round(curReload * 0.8);
+
   if (now - player.lastShot < curReload || respawnTimer > 0 || sdSpectating) return;
   if (player.type === 'enmu' && player.enmuTrain > 0 && player.sp !== 'sp2') return;
   if (player.type === 'mitsuri' && player.mitsuriSpin > 0) return;
@@ -3503,9 +3560,19 @@ function fireAttack() {
     });
   } else if (player.type === 'yushiro') {
     projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 16, dmg, color: '#69f0ae', life: 24, from: 'player', kind: 'yushiro_orb' });
-  } else if (player.type === 'kanao') {
+    } else if (player.type === 'kanao') {
     projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11.5, vy: Math.sin(ang)*11.5, r: 17, dmg, color: '#ff80ab', life: 24, from: 'player', kind: 'flower' });
+  } else if (player.type === 'kanae') {
+    player.kanaeShots = (player.kanaeShots || 0) + 1;
+    const isEnhanced = player.sp === 'sp1' && (player.kanaeShots % 4 === 0);
+    const spd = isEnhanced ? 14 : 11.5;
+    projs.push({
+      x: player.x, y: player.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      r: isEnhanced ? 20 : 17, dmg: isEnhanced ? Math.round(dmg * 1.35) : dmg,
+      color: isEnhanced ? '#ff1744' : '#ff80ab', life: 24, from: 'player', kind: 'flower'
+    });
   } else if (player.type === 'genya') {
+
     const isDemon = player.genyaDemon > 0 || player.hyperTimer > 0;
     if (player.genyaGun) {
       [-0.22, 0, 0.22].forEach(off => {
@@ -3772,10 +3839,21 @@ function useUltimate(customAng) {
       if (e.respawnDummy > 0) return;
       if (Math.hypot(e.x - player.x, e.y - player.y) < e.r + rad) {
         e.hp -= Math.round(dmg * 1.45);
-        if (player.sp === 'sp2') e.slowTimer = 150;
+                if (player.sp === 'sp2') e.slowTimer = 150;
       }
     });
+  } else if (player.type === 'kanae') {
+    const baseR = 135;
+    player.kanaeVortex = {
+      r: hyper ? Math.round(baseR * 1.4) : baseR,
+      life: 180,
+      tickDmg: Math.round(dmg * 0.36),
+      isHyper: hyper,
+      healPerTick: hyper ? Math.max(1, Math.round((player.maxHp * 0.08) / 9)) : 0,
+      blastDmg: Math.round(dmg * 0.75)
+    };
   } else if (player.type === 'genya') {
+
     const isDemon = player.genyaDemon > 0 || hyper;
     if (isDemon) {
       if (player.sp === 'sp1') player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.18));
@@ -3937,8 +4015,8 @@ function useDodge() {
   for (let i = 0; i < 4; i++) {
     player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(a) * 26));
     player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(a) * 26));
-    if (player.type === 'tanjiro' && player.sp === 'sp2') {
-      hazards.push({ x: player.x, y: player.y, r: 30, life: 120, dmg: Math.round(player.dmg * 0.22), kind: 'water_trail' });
+        if (player.type === 'tanjiro' && player.sp === 'sp2') {
+      hazards.push({ x: player.x, y: player.y, r: 48, life: 165, dmg: Math.round(player.dmg * 0.38), kind: 'water_trail' });
     }
   }
 }
@@ -4085,10 +4163,33 @@ function useGadget(customAng) {
       enemies.forEach(e => { if (!(e.respawnDummy > 0)) { const d = Math.hypot(e.x - player.x, e.y - player.y); if (d < bd) { bd = d; near = e; } } });
       if (near && bd < 320) {
         near.slowTimer = 180; near.shockTimer = 180; near.shockDmg = Math.round(player.dmg * 0.25);
-        trails.push({ x: near.x, y: near.y, r: 44, life: 24, color: '#f48fb1' });
+                trails.push({ x: near.x, y: near.y, r: 44, life: 24, color: '#f48fb1' });
       }
     }
+  } else if (player.type === 'kanae') {
+    if (player.gadget === 'g1') {
+      const gx = player.x + Math.cos(ang) * 85;
+      const gy = player.y + Math.sin(ang) * 85;
+      trails.push({ x: gx, y: gy, r: 95, life: 24, color: '#f8bbd0', giantFlower: true });
+      enemies.forEach(e => {
+        if (!(e.respawnDummy > 0) && Math.hypot(e.x - gx, e.y - gy) < e.r + 95) {
+          e.weakenTimer = 120;
+          e.slowTimer = Math.max(e.slowTimer, 90);
+        }
+      });
+    } else {
+      player.invuln = Math.max(player.invuln, 16);
+      player.x = Math.max(30, Math.min(ARENA - 30, player.x - Math.cos(ang) * 115));
+      player.y = Math.max(30, Math.min(ARENA - 30, player.y - Math.sin(ang) * 115));
+      [-0.24, 0, 0.24].forEach(off => {
+        projs.push({
+          x: player.x, y: player.y, vx: Math.cos(ang + off) * 11.5, vy: Math.sin(ang + off) * 11.5,
+          r: 16, dmg: Math.round(player.dmg * 0.75), color: '#ff80ab', life: 22, from: 'player', kind: 'flower'
+        });
+      });
+    }
   } else if (player.type === 'genya') {
+
     if (player.gadget === 'g1') {
       player.genyaGun = !player.genyaGun;
       trails.push({ x: player.x, y: player.y, r: 36, life: 12, color: '#b388ff' });
@@ -4196,17 +4297,18 @@ function useGadget(customAng) {
         });
       });
     }
-  } else if (player.type === 'rengoku') {
+    } else if (player.type === 'rengoku') {
     if (player.gadget === 'g1') {
-      hazards.push({ x: player.x, y: player.y, r: 68, life: 180, dmg: Math.round(player.dmg * 0.35), kind: 'fire_pool' });
+      hazards.push({ x: player.x, y: player.y, r: 95, life: 220, dmg: Math.round(player.dmg * 0.55), kind: 'fire_pool' });
     } else {
-      for (let i = 0; i < 4; i++) {
-        player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ang) * 32));
-        player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ang) * 32));
-        hazards.push({ x: player.x, y: player.y, r: 34, life: 150, dmg: Math.round(player.dmg * 0.32), kind: 'fire_pool' });
+      for (let i = 0; i < 5; i++) {
+        player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ang) * 34));
+        player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ang) * 34));
+        hazards.push({ x: player.x, y: player.y, r: 48, life: 180, dmg: Math.round(player.dmg * 0.50), kind: 'fire_pool' });
       }
     }
   }
+
     else if (player.type === 'gyokko') {
     if (player.gadget === 'g1') {
       [-0.36, -0.18, 0, 0.18, 0.36].forEach(off => {
@@ -4353,8 +4455,10 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
     player.yushiroShieldHp -= amt; if (player.yushiroShieldHp < 0) player.yushiroShieldHp = 0;
     player.invuln = 18; return;
   }
-  let mult = 1;
+    let mult = 1;
+  if (attacker && attacker.weakenTimer > 0) mult *= 0.7;
   if (player.kanaoShield > 0) mult *= 0.55;
+
   if (player.rengokuShield > 0) mult *= 0.7;
   if (player.obanaiShield > 0) mult *= 0.65;
   if (player.mitsuriSpin > 0 && player.sp === 'sp1') mult *= 0.6;
@@ -4439,7 +4543,8 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
   } else if (bt === 'yushiro') {
     if (useUlt) e.botInvis = 140;
     projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, r: 16, dmg: bDmg, color: '#69f0ae', life: 24, from: 'bot', owner: e, kind: 'yushiro_orb' });
-  } else if (bt === 'kanao') {
+    } else if (bt === 'kanao' || bt === 'kanae') {
+
     if (useUlt) {
       trails.push({ x: e.x, y: e.y, r: 135, life: 22, color: '#ff4081', giantFlower: true });
       if (bestD < 145) hitPlayer(1.3);
@@ -4620,16 +4725,14 @@ function updateGame() {
         });
       }
     }
-    if (ac.life <= 0) {
-  const blastR = ac.r + 55;
-  trails.push({ x: player.x, y: player.y, r: blastR, life: 22, color: '#00e5ff' });
-      enemies.forEach(e => { if (Math.hypot(e.x - player.x, e.y - player.y) <= blastR + e.r) e.hp -= Math.round(ac.dmg * 1.8); });
-  enemies.forEach(e => {
-    if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) <= blastR + e.r) {
-      e.hp -= Math.round(ac.dmg * 1.6);
-      chargeHyper(12);
-    }
-  });
+        if (ac.life <= 0) {
+      const blastR = ac.r + 55;
+      trails.push({ x: player.x, y: player.y, r: blastR, life: 22, color: '#00e5ff' });
+      enemies.forEach(e => {
+        if (!(e.respawnDummy > 0) && Math.hypot(e.x - player.x, e.y - player.y) <= blastR + e.r) {
+          e.hp -= Math.round(ac.dmg * 1.8);
+        }
+      });
 
       if (player.sp === 'sp1') {
         player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.15));
@@ -4694,8 +4797,41 @@ function updateGame() {
         player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.05));
       }
     }
-    if (player.giyuCalm.life <= 0) player.giyuCalm = null;
+        if (player.giyuCalm.life <= 0) player.giyuCalm = null;
   }
+  if (player.kanaeVortex) {
+    const kv = player.kanaeVortex;
+    kv.life--;
+    if (kv.life % 20 === 0) {
+      if (kv.isHyper && kv.healPerTick > 0) {
+        player.hp = Math.min(player.maxHp, player.hp + kv.healPerTick);
+      }
+      enemies.forEach(e => {
+        if (e.respawnDummy > 0) return;
+        const d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (d < kv.r + e.r) {
+          e.hp -= kv.tickDmg;
+          const pushA = d > 1 ? Math.atan2(e.y - player.y, e.x - player.x) : Math.random() * Math.PI * 2;
+          e.x = Math.max(e.r, Math.min(ARENA - e.r, player.x + Math.cos(pushA) * (kv.r + e.r * 0.5)));
+          e.y = Math.max(e.r, Math.min(ARENA - e.r, player.y + Math.sin(pushA) * (kv.r + e.r * 0.5)));
+          resolveWalls(e, e.r, true);
+        }
+      });
+    }
+    if (kv.life <= 0) {
+      if (kv.isHyper) {
+        for (let k = 0; k < 8; k++) {
+          const fa = (Math.PI * 2 / 8) * k;
+          projs.push({
+            x: player.x, y: player.y, vx: Math.cos(fa) * 11, vy: Math.sin(fa) * 11,
+            r: 17, dmg: kv.blastDmg, color: '#ff1744', life: 24, from: 'player', kind: 'flower'
+          });
+        }
+      }
+      player.kanaeVortex = null;
+    }
+  }
+
   if (player.obanaiDash > 0) { player.obanaiDash--; player.x += Math.cos(player.angle) * 12; player.y += Math.sin(player.angle) * 12; }
   if (player.obanaiShield > 0) player.obanaiShield--;
   if (player.tanjiroFlow > 0) { player.tanjiroFlow--; if (player.tanjiroFlow % 8 === 0) hazards.push({ x: player.x, y: player.y, r: 30, life: 110, dmg: Math.round(player.dmg * 0.15), kind: 'water_trail' }); }
@@ -4796,10 +4932,12 @@ function updateGame() {
   if (!sdSpectating && player.enmuTrain <= 0 && player.enmuCocoonTimer <= 0 && player.tengenSpin <= 0 && player.mitsuriSpin <= 0 && player.obanaiDash <= 0 && player.akazaCompass <= 0) {
     const invisSpd = (player.type === 'yushiro' && player.yushiroInvis > 0 && player.sp === 'sp2') ? 1.25 : 1;
     const mistSpd = (player.type === 'muichiro' && player.muichiroInvis > 0 && player.sp === 'sp1') ? 1.3 : 1;
-    const kanaoSpd = player.kanaoSpeed > 0 ? 1.28 : 1;
+        const kanaoSpd = player.kanaoSpeed > 0 ? 1.28 : 1;
+    const kanaeSpd = (player.type === 'kanae' && player.sp === 'sp2' && player.hp < player.maxHp * 0.45) ? 1.2 : 1;
     const shinobuSpd = player.shinobuUlt > 0 ? (player.sp === 'sp2' ? 1.45 : 1.28) : 1;
     const gyomeiSpd = player.gyomeiSpeed > 0 ? 1.25 : 1;
-    const spdMult = (player.hyperTimer > 0 ? 1.25 : 1) * (player.tanjiroFlow > 0 ? 1.3 : 1) * invisSpd * mistSpd * kanaoSpd * shinobuSpd * gyomeiSpd * (player.gyokkoBuff > 0 ? 1.25 : 1) * (player.akazaSpeed > 0 ? 1.3 : 1);
+    const spdMult = (player.hyperTimer > 0 ? 1.25 : 1) * (player.tanjiroFlow > 0 ? 1.3 : 1) * invisSpd * mistSpd * kanaoSpd * kanaeSpd * shinobuSpd * gyomeiSpd * (player.gyokkoBuff > 0 ? 1.25 : 1) * (player.akazaSpeed > 0 ? 1.3 : 1);
+
     if (player.inosukeBull > 0) {
       player.inosukeBull--; player.x += Math.cos(player.angle) * 8; player.y += Math.sin(player.angle) * 8;
       walls = walls.filter(w => !(player.x > w.x - 25 && player.x < w.x + w.w + 25 && player.y > w.y - 25 && player.y < w.y + w.h + 25));
@@ -4829,7 +4967,7 @@ function updateGame() {
     }
     if (e.isBot && e.botType === 'tengen') { e.shockTimer = 0; e.shockDmg = 0; }
     if (e.shockTimer > 0) { e.shockTimer--; if (e.shockTimer % 30 === 0) e.hp -= e.shockDmg; }
-    if (e.slowTimer > 0) e.slowTimer--; if (e.fearTimer > 0) e.fearTimer--; if (e.rootTimer > 0) e.rootTimer--; if (e.sleepTimer > 0) e.sleepTimer--;
+        if (e.slowTimer > 0) e.slowTimer--; if (e.weakenTimer > 0) e.weakenTimer--; if (e.fearTimer > 0) e.fearTimer--; if (e.rootTimer > 0) e.rootTimer--; if (e.sleepTimer > 0) e.sleepTimer--;
 
     
         
@@ -5213,10 +5351,9 @@ e.botInvis = 0;
     }
 
     if (h.kind === 'mist_slow') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.slowTimer = Math.max(e.slowTimer, 30); });
-    if (h.kind === 'water_trail') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 20); if (h.life % 20 === 0) e.hp -= h.dmg; } });
-    if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (e.respawnDummy <= 0 && e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
-    if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
-    if (h.kind === 'fire_pool') enemies.forEach(e => { if (e.respawnDummy <= 0 && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.hp -= h.dmg; });
+        if (h.kind === 'water_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 25); if (h.life % 15 === 0) e.hp -= h.dmg; } });
+    if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
+    if (h.kind === 'fire_pool') enemies.forEach(e => { if (!(e.respawnDummy > 0) && h.life % 15 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.hp -= h.dmg; });
     if (h.kind === 'rui_web') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
         if (h.kind === 'tengen_bomb' && h.life === 1) {
       trails.push({ x: h.x, y: h.y, r: h.r, life: 16, color: '#ff6d00', giantFlower: true });
@@ -5313,8 +5450,26 @@ function drawGame() {
     hostages.forEach(h => { if (h.hp <= 0) return; ctx.fillStyle = '#ffe0c8'; ctx.beginPath(); ctx.arc(h.x, h.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#4dff6b'; ctx.fillRect(h.x - 18, h.y - 26, 36 * (h.hp / h.maxHp), 5); });
   }
   if (player.kanaoFlower) { const fl = player.kanaoFlower; ctx.fillStyle = 'rgba(255,128,171,0.28)'; ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ff4081'; ctx.lineWidth = 3; ctx.stroke(); }
-  if (player.giyuCalm) { const gc = player.giyuCalm; ctx.fillStyle = 'rgba(2,136,209,0.24)'; ctx.beginPath(); ctx.arc(gc.x, gc.y, gc.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = gc.reflect ? '#00e5ff' : '#4fc3f7'; ctx.lineWidth = 4; ctx.stroke(); }
-    if (player.gyokkoPots && player.gyokkoPots.length === 2) {
+    if (player.giyuCalm) { const gc = player.giyuCalm; ctx.fillStyle = 'rgba(2,136,209,0.24)'; ctx.beginPath(); ctx.arc(gc.x, gc.y, gc.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = gc.reflect ? '#00e5ff' : '#4fc3f7'; ctx.lineWidth = 4; ctx.stroke(); }
+  if (player.kanaeVortex) {
+    const kv = player.kanaeVortex;
+    ctx.save(); ctx.translate(player.x, player.y);
+    ctx.fillStyle = kv.isHyper ? 'rgba(255, 23, 68, 0.16)' : 'rgba(255, 128, 171, 0.18)';
+    ctx.beginPath(); ctx.arc(0, 0, kv.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = kv.isHyper ? '#ff1744' : '#ff80ab'; ctx.lineWidth = 3; ctx.stroke();
+    const rot = performance.now() * 0.008;
+    for (let p = 0; p < 10; p++) {
+      const pa = rot + (Math.PI * 2 / 10) * p;
+      const pr = kv.r * (0.55 + (p % 2) * 0.32);
+      ctx.save(); ctx.translate(Math.cos(pa) * pr, Math.sin(pa) * pr); ctx.rotate(pa + 1.2);
+      ctx.fillStyle = p % 2 === 0 ? '#ff80ab' : '#ff4081';
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  if (player.gyokkoPots && player.gyokkoPots.length === 2) {
     const ready = player.gyokkoTpCd <= 0;
     ctx.save();
     ctx.strokeStyle = ready ? 'rgba(0, 191, 165, 0.45)' : 'rgba(144, 164, 174, 0.25)';
