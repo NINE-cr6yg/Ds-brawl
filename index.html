@@ -241,9 +241,26 @@
       <div class="m-title">☁️ ОБЛАКО И ОНЛАЙН РЕЙТИНГ</div>
       <button class="bs-btn btn-red close-btn" onclick="closeModals()">✕</button>
     </div>
-    <div class="profile-scroll" id="cloud-body"></div>
+        <div class="profile-scroll" id="cloud-body"></div>
+  </div>
+  <div id="duel-modal" class="modal">
+    <div class="m-head">
+      <div class="m-title">⚔️ ДУЭЛИ: ВЫБЕРИ 3 БОЙЦОВ</div>
+      <button class="bs-btn btn-red close-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="p-box" style="text-align:center">
+      <div style="font-size:12px;color:#7ce0ff;margin-bottom:6px">Порядок выхода 3 бойцов (1 → 2 → 3):</div>
+      <div id="duel-slots" style="display:flex;justify-content:center;gap:10px;margin-bottom:8px"></div>
+      <div id="duel-status" style="font-size:12px;color:#ffdf33;font-weight:800;margin-bottom:6px"></div>
+      <div style="display:flex;gap:8px">
+        <button id="duel-offline-btn" class="bs-btn btn-yellow" style="flex:1;padding:10px;font-size:12px" onclick="launchOfflineDuel()">🤖 ОФФЛАЙН (БОТЫ)</button>
+        <button id="duel-online-btn" class="bs-btn btn-green" style="flex:1;padding:10px;font-size:12px" onclick="toggleOnlineDuelQueue()">🌐 ОНЛАЙН (ИГРОК)</button>
+      </div>
+    </div>
+    <div class="grid" id="duel-brawlers-grid"></div>
   </div>
     <div id="chat-modal" class="modal">
+
     <div class="m-head">
       <div class="m-title" id="chat-title">💬 ЛИЧНЫЙ ЧАТ</div>
       <button class="bs-btn btn-red close-btn" onclick="closePrivateChat()">✕</button>
@@ -950,11 +967,10 @@ function makeEmptyBrawlerMap(valFn) {
   Object.keys(BRAWLERS).forEach(k => { m[k] = valFn(k); });
   return m;
 }
-
 let save = {
   trophies: 0, coins: 120, tokens: 100, mode: 'selection', diff: 'normal',
-  selected: 'tanjiro', unlocked: ['tanjiro'], claimedRoad: [],
-  nickname: '', avatar: 'tanjiro', activeTitle: '',
+  selected: 'tanjiro', duelTeam: ['tanjiro', 'zenitsu', 'inosuke'], unlocked: ['tanjiro'], claimedRoad: [],
+ nickname: '', avatar: 'tanjiro', activeTitle: '',
   slayerRank: 0, rankCredits: 0,
   brawlerTrophies: makeEmptyBrawlerMap(() => 0),
   credits: makeEmptyBrawlerMap(() => 0),
@@ -1896,8 +1912,10 @@ function updateMenuUI() {
   if (save.mode === 'showdown' && save.trophies < 250) save.mode = 'selection';
   if (save.mode === 'hashira' && save.trophies < 400) save.mode = 'selection';
 
-  if (save.mode === 'selection') {
+    if (save.mode === 'selection') {
     modeBtn.innerHTML = `⛩️ ФИНАЛЬНЫЙ ОТБОР ▾<br><span style="font-size:9px;color:#7ce0ff">Нажми для смены режима</span>`;
+  } else if (save.mode === 'duel') {
+    modeBtn.innerHTML = `⚔️ ДУЭЛИ (3 НА 3) ▾<br><span style="font-size:9px;color:#ffea00">Оффлайн и Онлайн 1 на 1</span>`;
   } else if (save.mode === 'rescue') {
     modeBtn.innerHTML = `🌲 СПАСЕНИЕ ЗАЛОЖНИКОВ ▾<br><span style="font-size:9px;color:#6eff7a">Нажми для смены режима</span>`;
   } else if (save.mode === 'showdown') {
@@ -1931,14 +1949,14 @@ function toggleDiff() {
 }
 
 function toggleMode() {
-  const avail = ['selection'];
+  const avail = ['selection', 'duel'];
   if (save.trophies >= 120) avail.push('rescue');
   if (save.trophies >= 250) avail.push('showdown');
   if (save.trophies >= 400) avail.push('hashira');
-  if (avail.length === 1) { alert('Новые режимы откроются на 120 🏆 (Спасение), 250 🏆 (Столкновение) и 400 🏆 (Тренировка столпов)!'); return; }
   save.mode = avail[(avail.indexOf(save.mode) + 1) % avail.length];
   saveGame(); updateMenuUI();
 }
+
 
 function openModal(id) {
   closeModals();
@@ -3179,7 +3197,248 @@ let gravity = { x: 0, y: 0, timer: 0 }, telekinesis = { timer: 0, vx: 0, vy: 0 }
 let rescueFrames = 3600, rescueSpawnCd = 0, sunriseAlpha = 0, respawnTimer = 0;
 let sdPoisonR = 950, sdPlayerRank = 0, sdSpectating = false, sdCamTarget = null;
 
+let duelState = {
+  active: false, isOnline: false, myTeam: [], enemyTeam: [],
+  myIdx: 0, enemyIdx: 0, roomId: null, myRole: 'host',
+  enemyName: 'Бот', enemyLevels: {}, pollTimer: null, queueTimer: null,
+  inQueue: false, lastRemoteShotTs: 0
+};
+
+function openDuelSetupModal() {
+  closeModals();
+  if (!Array.isArray(save.duelTeam)) save.duelTeam = [];
+  save.duelTeam = save.duelTeam.filter(id => save.unlocked.includes(id)).slice(0, 3);
+  if (save.duelTeam.length === 0) save.duelTeam.push(save.selected || 'tanjiro');
+  document.getElementById('duel-modal').classList.add('active');
+  document.getElementById('duel-status').innerText = save.duelTeam.length < 3
+    ? `Выбрано бойцов: ${save.duelTeam.length}/3 (выбери ещё ${3 - save.duelTeam.length})`
+    : 'Команда готова! Выбери Оффлайн (с учётом сложности) или Онлайн (без сложности).';
+  renderDuelSetup();
+}
+
+function renderDuelSetup() {
+  const slotsEl = document.getElementById('duel-slots');
+  const gridEl = document.getElementById('duel-brawlers-grid');
+  if (!slotsEl || !gridEl) return;
+
+  slotsEl.innerHTML = [0, 1, 2].map(idx => {
+    const bId = save.duelTeam[idx];
+    const bName = bId ? BRAWLERS[bId].name.split(' ')[0] : 'Пусто';
+    return `<div onclick="removeDuelSlot(${idx})" style="width:92px;background:#1a2654;border:2px solid ${bId ? '#ffdf33' : '#555'};border-radius:10px;padding:6px;text-align:center;cursor:pointer">
+      <div style="font-size:10px;font-weight:900;color:#7ce0ff">БОЕЦ #${idx + 1}</div>
+      ${bId ? `<canvas id="dslot-${idx}" width="46" height="46"></canvas>` : `<div style="height:46px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#666">+</div>`}
+      <div style="font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bName}</div>
+    </div>`;
+  }).join('');
+
+  [0, 1, 2].forEach(idx => {
+    const bId = save.duelTeam[idx];
+    if (bId) {
+      const c = document.getElementById(`dslot-${idx}`);
+      if (c) drawCharacter(c.getContext('2d'), bId, 23, 24, 14, -0.3, 0, false, null);
+    }
+  });
+
+  gridEl.innerHTML = '';
+  save.unlocked.forEach(id => {
+    const st = getStats(id);
+    const slotNum = save.duelTeam.indexOf(id);
+    const bTr = save.brawlerTrophies[id] || 0;
+    const card = document.createElement('div');
+    card.className = `card ${slotNum >= 0 ? 'selected' : ''}`;
+    card.onclick = () => toggleDuelBrawler(id);
+    card.innerHTML = `
+      <div style="font-size:10px;font-weight:900;color:${slotNum >= 0 ? '#ffdf33' : st.rColor}">${slotNum >= 0 ? `✅ СЛОТ #${slotNum + 1}` : st.rarity}</div>
+      <div style="font-size:10px;font-weight:900;color:#ffdf33">🏆 ${bTr}</div>
+      <canvas width="72" height="72" id="dc-${id}"></canvas>
+      <div style="font-weight:900;font-size:13px;text-align:center">${st.name.split(' ')[0]} (Ур.${st.lvl})</div>
+    `;
+    gridEl.appendChild(card);
+    drawCharacter(document.getElementById(`dc-${id}`).getContext('2d'), id, 36, 37, 20, -0.3, 0, false, null);
+  });
+}
+
+function toggleDuelBrawler(id) {
+  if (duelState.inQueue) return;
+  const idx = save.duelTeam.indexOf(id);
+  if (idx >= 0) {
+    save.duelTeam.splice(idx, 1);
+  } else if (save.duelTeam.length < 3) {
+    save.duelTeam.push(id);
+  } else {
+    alert('Уже выбрано 3 бойца! Нажми на слот сверху или на выбранную карточку, чтобы убрать.');
+    return;
+  }
+  saveGame();
+  document.getElementById('duel-status').innerText = save.duelTeam.length < 3
+    ? `Выбрано бойцов: ${save.duelTeam.length}/3`
+    : 'Команда из 3 бойцов готова!';
+  renderDuelSetup();
+}
+
+function removeDuelSlot(idx) {
+  if (duelState.inQueue || !save.duelTeam[idx]) return;
+  save.duelTeam.splice(idx, 1);
+  saveGame();
+  renderDuelSetup();
+}
+
+function launchOfflineDuel() {
+  if (save.duelTeam.length < 3) { alert('Сначала выбери 3 разных бойцов!'); return; }
+  if (typeof stopDuelNetwork === 'function') stopDuelNetwork();
+  const botTeam = [...Object.keys(BRAWLERS)].sort(() => Math.random() - 0.5).slice(0, 3);
+  duelState = {
+    active: true, isOnline: false, myTeam: [...save.duelTeam], enemyTeam: botTeam,
+    myIdx: 0, enemyIdx: 0, roomId: null, myRole: 'host', enemyName: 'Бот',
+    enemyLevels: {}, pollTimer: null, queueTimer: null, inQueue: false, lastRemoteShotTs: 0
+  };
+    closeModals();
+  startMatch(duelState.myTeam[0], 'duel');
+}
+
+function stopDuelNetwork() {
+  clearInterval(duelState.pollTimer);
+  clearInterval(duelState.queueTimer);
+  duelState.pollTimer = null;
+  duelState.queueTimer = null;
+  if (duelState.inQueue && save.cloudUser) {
+    const myKey = cleanLoginKey(save.cloudUser);
+    fbRequest(`/duel_queue/${myKey}`, 'DELETE').catch(() => {});
+  }
+  duelState.inQueue = false;
+  const btn = document.getElementById('duel-online-btn');
+  if (btn) btn.innerText = '🌐 ОНЛАЙН (ИГРОК)';
+}
+
+async function toggleOnlineDuelQueue() {
+  if (save.duelTeam.length < 3) { alert('Сначала выбери 3 разных бойцов!'); return; }
+  if (!save.cloudUser) { alert('Для Онлайн-дуэли нужно войти в облачный аккаунт во вкладке «РЕЙТИНГ»!'); return; }
+  if (duelState.inQueue) {
+    stopDuelNetwork();
+    document.getElementById('duel-status').innerText = 'Поиск соперника отменён.';
+    return;
+  }
+
+  duelState.inQueue = true;
+  const btn = document.getElementById('duel-online-btn');
+  const stEl = document.getElementById('duel-status');
+  if (btn) btn.innerText = '⏳ ОТМЕНИТЬ ПОИСК';
+  if (stEl) stEl.innerText = '🔍 Поиск другого игрока для дуэли (сложности отключены)...';
+
+  const myKey = cleanLoginKey(save.cloudUser);
+  const myNick = (save.nickname && save.nickname.trim()) ? save.nickname.trim() : save.cloudUser;
+  const myLevels = {};
+  save.duelTeam.forEach(id => { myLevels[id] = save.levels[id] || 1; });
+
+  try {
+    await fbRequest(`/duel_queue/${myKey}`, 'PUT', {
+      key: myKey, nick: myNick, team: save.duelTeam, levels: myLevels, ts: Date.now(), matchedRoom: null
+    });
+  } catch (e) {
+    stopDuelNetwork();
+    alert('⚠️ Ошибка подключения к серверу.');
+    return;
+  }
+
+  duelState.queueTimer = setInterval(async () => {
+    if (!duelState.inQueue) return;
+    try {
+      const me = await fbRequest(`/duel_queue/${myKey}`, 'GET');
+      if (me && me.matchedRoom) {
+        const room = await fbRequest(`/duel_rooms/${me.matchedRoom}`, 'GET');
+        if (room && room.host && room.guest) {
+          stopDuelNetwork();
+          duelState = {
+            active: true, isOnline: true, myTeam: [...save.duelTeam], enemyTeam: [...room.host.team],
+            myIdx: 0, enemyIdx: 0, roomId: me.matchedRoom, myRole: 'guest', enemyName: room.host.nick,
+            enemyLevels: room.host.levels || {}, pollTimer: null, queueTimer: null, inQueue: false, lastRemoteShotTs: 0
+          };
+          closeModals();
+          startMatch(duelState.myTeam[0], 'duel');
+          return;
+        }
+      }
+
+      const qAll = await fbRequest('/duel_queue', 'GET');
+      if (!qAll) return;
+      const now = Date.now();
+      const oppKey = Object.keys(qAll).find(k => k !== myKey && qAll[k] && !qAll[k].matchedRoom && (now - (qAll[k].ts || 0) < 25000));
+      if (oppKey && myKey < oppKey) {
+        const opp = qAll[oppKey];
+        const roomId = `duel_${myKey}_${oppKey}_${now}`;
+        const roomObj = {
+          createdAt: now,
+          host: { key: myKey, nick: myNick, team: save.duelTeam, levels: myLevels, idx: 0, x: 550, y: 880, hp: getStats(save.duelTeam[0]).hp, maxHp: getStats(save.duelTeam[0]).hp, angle: -Math.PI / 2 },
+          guest: { key: oppKey, nick: opp.nick || oppKey, team: opp.team, levels: opp.levels || {}, idx: 0, x: 550, y: 220, hp: 6000, maxHp: 6000, angle: Math.PI / 2 }
+        };
+        await fbRequest(`/duel_rooms/${roomId}`, 'PUT', roomObj);
+        await fbRequest(`/duel_queue/${oppKey}/matchedRoom`, 'PUT', roomId);
+        stopDuelNetwork();
+        duelState = {
+          active: true, isOnline: true, myTeam: [...save.duelTeam], enemyTeam: [...opp.team],
+          myIdx: 0, enemyIdx: 0, roomId, myRole: 'host', enemyName: opp.nick || oppKey,
+          enemyLevels: opp.levels || {}, pollTimer: null, queueTimer: null, inQueue: false, lastRemoteShotTs: 0
+        };
+        closeModals();
+        startMatch(duelState.myTeam[0], 'duel');
+      } else {
+        await fbRequest(`/duel_queue/${myKey}/ts`, 'PUT', now);
+      }
+    } catch (e) {}
+  }, 1500);
+}
+
+function startDuelOnlineLoop() {
+  clearInterval(duelState.pollTimer);
+  duelState.pollTimer = setInterval(async () => {
+    if (!duelState.active || !duelState.isOnline || matchOver || !duelState.roomId) return;
+    const mySide = duelState.myRole;
+    const oppSide = mySide === 'host' ? 'guest' : 'host';
+    try {
+      await fbRequest(`/duel_rooms/${duelState.roomId}/${mySide}`, 'PATCH', {
+        idx: duelState.myIdx, bId: player.type,
+        x: Math.round(player.x), y: Math.round(player.y),
+        hp: Math.max(0, Math.round(player.hp)), maxHp: player.maxHp,
+        angle: Number(player.angle.toFixed(2)),
+        hyper: player.hyperTimer > 0,
+        invis: (player.yushiroInvis > 0 || player.muichiroInvis > 0),
+        train: player.enmuTrain > 0,
+        shotTs: player.lastShot || 0, ts: Date.now()
+      });
+
+      const opp = await fbRequest(`/duel_rooms/${duelState.roomId}/${oppSide}`, 'GET');
+      if (!opp) return;
+      const e = enemies[0];
+      if (!e) return;
+
+      if (typeof opp.idx === 'number' && opp.idx !== duelState.enemyIdx && opp.idx < 3) {
+        duelState.enemyIdx = opp.idx;
+        spawnDuelEnemy(duelState.enemyTeam[opp.idx], opp.idx);
+      }
+
+      if (typeof opp.x === 'number') {
+        e.x += (opp.x - e.x) * 0.55;
+        e.y += (opp.y - e.y) * 0.55;
+        e.walkPhase += 0.25;
+      }
+      if (typeof opp.angle === 'number') e.angle = opp.angle;
+      if (typeof opp.hp === 'number') e.hp = opp.hp;
+      if (typeof opp.maxHp === 'number') e.maxHp = opp.maxHp;
+      e.botHyperTimer = opp.hyper ? 10 : 0;
+      e.botInvis = opp.invis ? 10 : 0;
+      e.botTrain = opp.train ? 10 : 0;
+
+      if (opp.shotTs && opp.shotTs !== duelState.lastRemoteShotTs) {
+        duelState.lastRemoteShotTs = opp.shotTs;
+        fireBotAbility(e, e.angle, Math.hypot(player.x - e.x, player.y - e.y), e.dmg, false, player);
+      }
+    } catch (err) {}
+  }, 180);
+}
+
 const sticks = {
+
+
   move:   { active: false, id: null, sx: 0, sy: 0, dx: 0, dy: 0 },
   aim:    { active: false, id: null, sx: 0, sy: 0, dx: 0, dy: 0, moved: false },
   ult:    { active: false, id: null, sx: 0, sy: 0, dx: 0, dy: 0, moved: false },
@@ -3196,7 +3455,52 @@ function startTraining(bId) {
   closeModals();
   startMatch(bId, 'training');
 }
+
+function applyBrawlerToPlayer(bId) {
+  const st = getStats(bId);
+  const owned = save.ownedGear[bId] || [];
+  const eqG = bId === 'genya' ? (save.equippedGadget.genya || 'g1') : save.equippedGadget[bId];
+  const eqSP = save.equippedSP[bId];
+  player.type = bId; player.hp = st.hp; player.maxHp = st.hp; player.baseMaxHp = st.hp;
+  player.dmg = st.dmg; player.speed = st.speed; player.reload = st.reload; player.lvl = st.lvl;
+  player.ultCharge = 0; player.hyperCharge = 0; player.hyperTimer = 0;
+  player.dodgeCd = 0; player.gadgetCd = 0; player.invuln = 45;
+  player.gadget = eqG; player.sp = eqSP; player.hasHyper = owned.includes('hyper');
+  player.yushiroInvis = 0; player.muichiroInvis = 0; player.giyuCalm = null;
+  player.akazaStage = 0; player.akazaCompass = null; player.enmuTrain = 0; player.mitsuriSpin = 0;
+  document.getElementById('gadget-btn').style.display = player.gadget ? 'flex' : 'none';
+  document.getElementById('hyper-btn').style.display = player.hasHyper ? 'flex' : 'none';
+}
+
+function spawnDuelEnemy(bId, idx) {
+  const bst = BRAWLERS[bId];
+  const isOnline = duelState.isOnline;
+  const diffKey = save.diff || 'normal';
+  const df = DIFF_DATA[diffKey];
+  const lvl = isOnline ? ((duelState.enemyLevels && duelState.enemyLevels[bId]) || 1) : 1;
+  const mult = isOnline ? (1 + (lvl - 1) * 0.1) : df.hp;
+  const dmgMult = isOnline ? (1 + (lvl - 1) * 0.1) : df.dmg;
+  const bHp = Math.round(bst.baseHp * mult);
+  const startY = duelState.myRole === 'guest' ? 880 : 220;
+
+  enemies = [{
+    id: 300 + idx, isBot: true, isOnlineRemote: isOnline, botType: bId,
+    name: isOnline ? `${duelState.enemyName} (${bst.name.split(' ')[0]})` : bst.name.split(' ')[0],
+    x: ARENA / 2, y: startY, hp: bHp, maxHp: bHp, dmg: Math.round(bst.baseDmg * dmgMult),
+    speed: bst.speed * (isOnline ? 1 : (1.06 * df.spd)), r: 22,
+    angle: duelState.myRole === 'guest' ? -Math.PI / 2 : Math.PI / 2, walkPhase: 0,
+    cd1: 30, cd2: 150,
+    botHasGadget: !isOnline && diffKey !== 'easy', botGadgetCd: 150,
+    botHasSP: !isOnline && (diffKey === 'hard' || diffKey === 'nightmare'),
+    botHasHyper: !isOnline && diffKey === 'nightmare', botHyperCharge: 0, botHyperTimer: 0,
+    botUltCharge: 0, botTrain: 0, botInvis: 0,
+    dashTimer: 0, phase2: false, shockTimer: 0, shockDmg: 0,
+    slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+  }];
+}
+
 function spawnHashiraBoss(idx) {
+
   const hCfg = HASHIRA_ORDER[idx];
   const bst = BRAWLERS[hCfg.id];
   const diffKey = save.diff || 'normal';
@@ -3224,16 +3528,21 @@ function spawnHashiraBoss(idx) {
     slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0, poisonTick: 0
   });
 }
-
 function startMatch(forceBrawler, forceMode) {
+  const nextMode = forceMode || save.mode;
+  if (nextMode === 'duel' && !forceBrawler) {
+    openDuelSetupModal();
+    return;
+  }
   document.getElementById('menu-screen').classList.remove('active');
-  document.getElementById('game-screen').classList.add('active');
+
+ document.getElementById('game-screen').classList.add('active');
   document.getElementById('result-overlay').classList.remove('active');
   document.getElementById('spec-banner').style.display = 'none';
   resizeGame();
 
-  curMode = forceMode || save.mode;
-  ARENA = curMode === 'showdown' ? 1600 : (curMode === 'training' ? 1050 : (curMode === 'rescue' ? 1100 : (curMode === 'hashira' ? 1250 : 1400)));
+    curMode = forceMode || save.mode;
+  ARENA = curMode === 'showdown' ? 1600 : (curMode === 'duel' ? 1100 : (curMode === 'training' ? 1050 : (curMode === 'rescue' ? 1100 : (curMode === 'hashira' ? 1250 : 1400))));
 
   const id = forceBrawler || save.selected;
   const st = getStats(id), owned = save.ownedGear[id] || [];
@@ -3319,8 +3628,20 @@ function startMatch(forceBrawler, forceMode) {
       { x: ARENA / 2, y: ARENA - 75, hp: 2600, maxHp: 2600 },
       { x: ARENA / 2 + 80, y: ARENA - 75, hp: 2600, maxHp: 2600 }
     ];
-    for (let i = 0; i < 5; i++) spawnMedkit();
+        for (let i = 0; i < 5; i++) spawnMedkit();
+  } else if (curMode === 'duel') {
+    sdPoisonR = ARENA * 0.72;
+    walls = [
+      { x: 240, y: 390, w: 150, h: 32 }, { x: 710, y: 390, w: 150, h: 32 },
+      { x: 240, y: 680, w: 150, h: 32 }, { x: 710, y: 680, w: 150, h: 32 },
+      { x: 480, y: 535, w: 140, h: 30 }
+    ];
+    player.x = ARENA / 2;
+    player.y = duelState.myRole === 'guest' ? 220 : 880;
+    spawnDuelEnemy(duelState.enemyTeam[0], 0);
+    if (duelState.isOnline && typeof startDuelOnlineLoop === 'function') startDuelOnlineLoop();
   } else if (curMode === 'showdown') {
+
     const diffKey = save.diff || 'normal';
     const df = DIFF_DATA[diffKey];
     sdPoisonR = ARENA * 0.78;
@@ -3884,23 +4205,44 @@ function useUltimate(customAng) {
     });
   }
 
-  else if (player.type === 'kaigaku') {
+     else if (player.type === 'kaigaku') {
     player.invuln = Math.max(player.invuln, 18);
-    player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ang) * 145));
-    player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ang) * 145));
+    const sx = player.x, sy = player.y;
+    const dist = getWallClipDist(sx, sy, ang, 145);
+    player.x = Math.max(30, Math.min(ARENA - 30, sx + Math.cos(ang) * Math.max(0, dist - 18)));
+    player.y = Math.max(30, Math.min(ARENA - 30, sy + Math.sin(ang) * Math.max(0, dist - 18)));
+    resolveWalls(player, 22, false);
+    trails.push({ x: sx, y: sy, x2: player.x, y2: player.y, r: 16, life: 14, color: '#ff1744', kind: 'z_god_dash' });
     trails.push({ x: player.x, y: player.y, r: 58, life: 16, color: '#ff1744' });
+
+    // Если автоатака — разворачиваем залп молний точно в ближайшего врага после рывка
+    let fireAng = ang;
+    if (!sticks.ult.moved && customAng === undefined) {
+      let near = null, best = 99999;
+      enemies.forEach(e => {
+        if (e.respawnDummy > 0) return;
+        const d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (d < best) { best = d; near = e; }
+      });
+      if (near) {
+        fireAng = Math.atan2(near.y - player.y, near.x - player.x);
+        player.angle = fireAng;
+      }
+    }
+
     const bolts = hyper ? 9 : 5;
     const pDur = player.sp === 'sp1' ? 210 : 120;
     const pMult = player.sp === 'sp1' ? 1.3 : 1;
     for (let b = 0; b < bolts; b++) {
       const off = (b - (bolts - 1) / 2) * 0.22;
-      const ba = ang + off;
+      const ba = fireAng + off;
       projs.push({
         x: player.x, y: player.y, vx: Math.cos(ba) * 12, vy: Math.sin(ba) * 12,
         r: 15, dmg: Math.round(dmg * 0.65 * pMult), color: '#ff1744', life: 24, from: 'player',
         kind: 'kaigaku_red', poisonDur: pDur, poisonDmg: Math.round(dmg * 0.28 * pMult)
       });
     }
+
   } else if (player.type === 'gyomei') {
     const reach = 270;
     trails.push({ x: player.x, y: player.y, r: reach, life: 22, color: '#ffca28', kind: 'gyomei_spin_ring' });
@@ -3942,21 +4284,38 @@ function useUltimate(customAng) {
   
 
 
-    } else if (player.type === 'zenitsu_god') {
+        } else if (player.type === 'zenitsu_god') {
     player.invuln = Math.max(player.invuln, 22);
     if (player.sp === 'sp2') player.zGodSpeed = 150;
     const sx = player.x, sy = player.y;
-    const dist = getWallClipDist(sx, sy, ang, 145);
-    player.x = Math.max(30, Math.min(ARENA - 30, sx + Math.cos(ang) * Math.max(0, dist - 18)));
-    player.y = Math.max(30, Math.min(ARENA - 30, sy + Math.sin(ang) * Math.max(0, dist - 18)));
-    resolveWalls(player, 22, false);
-    trails.push({ x: sx, y: sy, x2: player.x, y2: player.y, r: 16, life: 16, color: '#ffd600', kind: 'z_god_dash' });
-    projs.push({
-      x: player.x, y: player.y, vx: Math.cos(ang)*11.5, vy: Math.sin(ang)*11.5,
-      r: hyper ? 34 : 26, dmg: Math.round(dmg * 1.38), color: '#ffd600', life: 28,
-      from: 'player', kind: 'thunder_dragon', leaveSparks: hyper,
-      poisonDur: player.sp === 'sp1' ? 140 : 90, poisonDmg: Math.round(dmg * 0.15), slow: player.sp === 'sp1'
+    const dist = getWallClipDist(sx, sy, ang, 175);
+    const nx = Math.max(30, Math.min(ARENA - 30, sx + Math.cos(ang) * Math.max(0, dist - 18)));
+    const ny = Math.max(30, Math.min(ARENA - 30, sy + Math.sin(ang) * Math.max(0, dist - 18)));
+
+    enemies.forEach(e => {
+      if (e.respawnDummy > 0) return;
+      const dx = nx - sx, dy = ny - sy;
+      const lenSq = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((e.x - sx) * dx + (e.y - sy) * dy) / lenSq));
+      const cx = sx + t * dx, cy = sy + t * dy;
+      if (Math.hypot(e.x - cx, e.y - cy) < e.r + 40) {
+        e.hp -= Math.round(dmg * 1.45);
+      }
     });
+
+    player.x = nx;
+    player.y = ny;
+    resolveWalls(player, 22, false);
+    trails.push({ x: sx, y: sy, x2: player.x, y2: player.y, r: 18, life: 16, color: '#ffd600', kind: 'z_god_dash' });
+
+    projs.push({
+      x: sx, y: sy, vx: Math.cos(ang) * 12.5, vy: Math.sin(ang) * 12.5,
+      r: hyper ? 38 : 30, dmg: Math.round(dmg * 1.85), color: '#ffd600', life: 34,
+      from: 'player', kind: 'thunder_dragon', leaveSparks: hyper,
+      poisonDur: player.sp === 'sp1' ? 150 : 90, poisonDmg: Math.round(dmg * 0.22), slow: player.sp === 'sp1'
+    });
+
+
   } else if (player.type === 'zenitsu') {
 
     player.zenitsuSteps = hyper ? 8 : 6;
@@ -4834,9 +5193,53 @@ function updateGame() {
       rescueSpawnCd = df.spawnCd;
       const pool = [DEMONS_DATA[0], DEMONS_DATA[1], DEMONS_DATA[2], DEMONS_DATA[4], DEMONS_DATA[5]];
       const d = pool[Math.floor(Math.random() * pool.length)];
-      enemies.push({ ...d, isClone: false, x: 110 + Math.random()*(ARENA - 220), y: 65, maxHp: Math.round(d.hp * 0.52 * df.hp), hp: Math.round(d.hp * 0.52 * df.hp), dmg: Math.round(d.dmg * df.dmg), speed: d.speed * 0.92 * df.spd, cd1: 75, cd2: 145, dashTimer: 0, phase2: false, shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0 });
+            enemies.push({ ...d, isClone: false, x: 110 + Math.random()*(ARENA - 220), y: 65, maxHp: Math.round(d.hp * 0.52 * df.hp), hp: Math.round(d.hp * 0.52 * df.hp), dmg: Math.round(d.dmg * df.dmg), speed: d.speed * 0.92 * df.spd, cd1: 75, cd2: 145, dashTimer: 0, phase2: false, shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0 });
+    }
+  } else if (curMode === 'duel') {
+    sdPoisonR = Math.max(130, sdPoisonR - 0.28);
+    const myLeft = 3 - duelState.myIdx;
+    const enLeft = 3 - duelState.enemyIdx;
+    const oppName = duelState.isOnline ? duelState.enemyName : `Бот (${df.label})`;
+    document.getElementById('hud-wave').innerText = `Дуэль: ${myLeft} vs ${enLeft}`;
+    document.getElementById('boss-name').innerText = `${oppName} • Боец ${duelState.enemyIdx + 1}/3`;
+
+    const curE = enemies[0];
+    if (curE) {
+      document.getElementById('boss-hp-fill').style.width = Math.max(0, (curE.hp / curE.maxHp) * 100) + '%';
+      document.getElementById('boss-hp-txt').innerText = Math.max(0, curE.hp);
+    }
+
+    if (player.type !== 'tengen' && Math.hypot(player.x - ARENA / 2, player.y - ARENA / 2) > sdPoisonR) {
+      if (Math.floor(performance.now() / 16) % 30 === 0) player.hp -= 480;
+    }
+
+    if (enemies.length === 0) {
+      duelState.enemyIdx++;
+      if (duelState.enemyIdx >= 3) {
+        if (typeof stopDuelNetwork === 'function') stopDuelNetwork();
+        finishMatch(true);
+        return;
+      }
+      sdPoisonR = ARENA * 0.72;
+      projs = []; hazards = [];
+      spawnDuelEnemy(duelState.enemyTeam[duelState.enemyIdx], duelState.enemyIdx);
+    }
+
+    if (player.hp <= 0) {
+      duelState.myIdx++;
+      if (duelState.myIdx >= 3) {
+        if (typeof stopDuelNetwork === 'function') stopDuelNetwork();
+        finishMatch(false);
+        return;
+      }
+      sdPoisonR = ARENA * 0.72;
+      projs = []; hazards = [];
+      player.x = ARENA / 2;
+      player.y = duelState.myRole === 'guest' ? 220 : 880;
+      applyBrawlerToPlayer(duelState.myTeam[duelState.myIdx]);
     }
   } else if (curMode === 'showdown') {
+
     sdPoisonR = Math.max(150, sdPoisonR - 0.35);
     const aliveCount = enemies.length + (sdSpectating ? 0 : 1);
     document.getElementById('hud-wave').innerText = `Осталось: ${aliveCount}/10`;
@@ -5178,41 +5581,73 @@ function updateGame() {
         e.botTrain--; e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(e.angle) * 7.5)); e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(e.angle) * 7.5));
         if (!sdSpectating && Math.hypot(player.x - e.x, player.y - e.y) < 55) damagePlayer(Math.round(e.dmg * 1.5), e);
       }
-      if (e.botType !== 'tengen' && curMode === 'showdown' && Math.hypot(e.x - ARENA / 2, e.y - ARENA / 2) > sdPoisonR) {
+            if (e.botType !== 'tengen' && (curMode === 'showdown' || curMode === 'duel') && Math.hypot(e.x - ARENA / 2, e.y - ARENA / 2) > sdPoisonR) {
         e.poisonTick = (e.poisonTick || 0) + 1; if (e.poisonTick % 30 === 0) e.hp -= 520;
       }
+      if (e.isOnlineRemote) {
+        if (e.hp <= 0) enemies.splice(i, 1);
+        continue;
+      }
       if (e.sleepTimer <= 0) {
+
         let targetEnt = !sdSpectating && !playerHidden ? player : null, bestD = targetEnt ? Math.hypot(player.x - e.x, player.y - e.y) : 99999;
         enemies.forEach(o => { if (o !== e && (!o.botInvis || Math.hypot(o.x - e.x, o.y - e.y) < 95)) { const d = Math.hypot(o.x - e.x, o.y - e.y); if (d < bestD) { bestD = d; targetEnt = o; } } });
         const blocked = targetEnt ? lineBlockedByWall(e.x, e.y, targetEnt.x, targetEnt.y) : false;
 
-        if (e.rootTimer <= 0 && e.botTrain <= 0) {
-          if (!e.strafeDir || Math.random() < 0.025) e.strafeDir = Math.random() < 0.5 ? 1 : -1;
+                if (e.rootTimer <= 0 && e.botTrain <= 0) {
+          if (!e.strafeDir || Math.random() < 0.02) e.strafeDir = Math.random() < 0.5 ? 1 : -1;
           let toT = targetEnt ? Math.atan2(targetEnt.y - e.y, targetEnt.x - e.x) : Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
           const distCenter = Math.hypot(e.x - ARENA / 2, e.y - ARENA / 2);
 
-          if (curMode === 'showdown' && distCenter > sdPoisonR - 85) {
+          if ((curMode === 'showdown' || curMode === 'duel') && distCenter > sdPoisonR - 95) {
             toT = Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
-          } else if (blocked && targetEnt) {
-            if (!e.avoidDir || Math.random() < 0.025) e.avoidDir = Math.random() < 0.5 ? 1 : -1;
-            const testA1 = toT + e.avoidDir * 1.15;
-            const testA2 = toT - e.avoidDir * 1.15;
-            if (!lineBlockedByWall(e.x, e.y, e.x + Math.cos(testA1) * 80, e.y + Math.sin(testA1) * 80)) toT = testA1;
-            else { e.avoidDir *= -1; toT = testA2; }
-          } else if (targetEnt) {
-            const keepD = (e.botType === 'shinobu' || e.botType === 'nezuko' || e.botType === 'akaza') ? 70 : 165;
+          } else if (targetEnt && !blocked) {
+            const keepD = (e.botType === 'shinobu' || e.botType === 'nezuko' || e.botType === 'akaza') ? 68 : 165;
             if (e.hp < e.maxHp * 0.25 && bestD < 260) toT += Math.PI + e.strafeDir * 0.35;
-            else if (bestD > keepD + 45) toT += e.strafeDir * 0.35;
+            else if (bestD > keepD + 45) toT += e.strafeDir * 0.3;
             else if (bestD < keepD - 25) toT += Math.PI * 0.72 * e.strafeDir;
             else toT += (Math.PI / 2) * e.strafeDir;
           }
 
+          // Проверка стен по ширине тела бота и веерный поиск свободного обхода
+          const isPathClear = (ang, distCheck) => {
+            const perp = ang + Math.PI / 2;
+            const pad = e.r + 6;
+            for (const off of [-pad, 0, pad]) {
+              const sx = e.x + Math.cos(perp) * off;
+              const sy = e.y + Math.sin(perp) * off;
+              if (lineBlockedByWall(sx, sy, sx + Math.cos(ang) * distCheck, sy + Math.sin(ang) * distCheck)) return false;
+            }
+            return true;
+          };
+
+          if (!isPathClear(toT, 72)) {
+            if (!e.avoidDir) e.avoidDir = Math.random() < 0.5 ? 1 : -1;
+            let found = false;
+            for (let step = 1; step <= 8; step++) {
+              const delta = step * 0.38;
+              const a1 = toT + e.avoidDir * delta;
+              const a2 = toT - e.avoidDir * delta;
+              if (isPathClear(a1, 68)) { toT = a1; found = true; break; }
+              if (isPathClear(a2, 68)) { toT = a2; e.avoidDir *= -1; found = true; break; }
+            }
+            if (!found) { toT += Math.PI; e.avoidDir *= -1; }
+          }
+
+          const prevX = e.x, prevY = e.y;
           const bSpd = e.speed * (e.slowTimer > 0 ? 0.55 : 1) * (e.botHyperTimer > 0 ? 1.25 : 1);
           e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(toT) * bSpd));
           e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(toT) * bSpd));
           e.walkPhase += 0.25;
           resolveWalls(e, e.r, true);
+
+          // Если всё равно упёрся в угол — сбрасываем направление обхода
+          if (Math.hypot(e.x - prevX, e.y - prevY) < bSpd * 0.25) {
+            e.avoidDir = -(e.avoidDir || 1);
+            e.strafeDir = -(e.strafeDir || 1);
+          }
         }
+
 
         if (e.botHasGadget && e.hp < e.maxHp * 0.65) {
           e.botGadgetCd--;
@@ -5602,10 +6037,26 @@ e.botInvis = 0;
   const gLbl = (player.type === 'genya' && player.gadget === 'g1') ? (player.genyaGun ? 'КАТАНА' : 'ОБРЕЗ') : ((player.type === 'akaza' && player.gadget === 'g2') ? (player.akazaRanged ? 'КУЛАКИ' : 'ШАРЫ') : 'ГАДЖЕТ');
   document.getElementById('gadget-btn').innerText = player.gadgetCd > 0 ? Math.ceil(player.gadgetCd / 60) + 'с' : gLbl;
 
-  if (player.hp <= 0 && !sdSpectating) {
-    if (curMode === 'showdown') { sdSpectating = true; sdPlayerRank = enemies.length + 1; document.getElementById('spec-banner').style.display = 'flex'; }
-    else { finishMatch(false); return; }
+    if (player.hp <= 0 && !sdSpectating) {
+    if (curMode === 'showdown') {
+      sdSpectating = true; sdPlayerRank = enemies.length + 1; document.getElementById('spec-banner').style.display = 'flex';
+    } else if (curMode === 'duel') {
+      duelState.myIdx++;
+      if (duelState.myIdx >= 3) {
+        if (typeof stopDuelNetwork === 'function') stopDuelNetwork();
+        finishMatch(false);
+        return;
+      }
+      sdPoisonR = ARENA * 0.72;
+      projs = []; hazards = [];
+      player.x = ARENA / 2;
+      player.y = duelState.myRole === 'guest' ? 220 : 880;
+      applyBrawlerToPlayer(duelState.myTeam[duelState.myIdx]);
+    } else {
+      finishMatch(false); return;
+    }
   }
+
     if (curMode === 'selection') {
     const boss = enemies.at(0);
     if (boss) { document.getElementById('boss-hp-fill').style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%'; document.getElementById('boss-hp-txt').innerText = Math.max(0, boss.hp); }
@@ -5654,10 +6105,9 @@ function drawGame() {
   ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 2;
   for (let x = 0; x <= ARENA; x += 90) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ARENA); ctx.stroke(); }
   for (let y = 0; y <= ARENA; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(ARENA, y); ctx.stroke(); }
-
-  if (curMode === 'showdown') {
+  if (curMode === 'showdown' || curMode === 'duel') {
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ARENA, ARENA); ctx.arc(ARENA / 2, ARENA / 2, sdPoisonR, 0, Math.PI * 2, true);
-    ctx.fillStyle = 'rgba(76, 175, 80, 0.35)'; ctx.fill();
+     ctx.fillStyle = 'rgba(76, 175, 80, 0.35)'; ctx.fill();
     ctx.strokeStyle = '#69f0ae'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(ARENA / 2, ARENA / 2, sdPoisonR, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
   if (curMode === 'rescue') {
@@ -6130,7 +6580,14 @@ function finishMatch(win) {
     const survivedSec = win ? 60 : Math.max(0, 60 - Math.ceil(rescueFrames / 60)); ratio = survivedSec / 60;
     progressText = `Продержался: <b>${survivedSec}/60 сек</b>`;
     tr = win ? Math.max(12, Math.round(22 * df.rew)) : (survivedSec < 20 ? -3 : (survivedSec < 35 ? -1 : 2));
-      } else {
+  } else if (curMode === 'duel') {
+    const killed = win ? 3 : duelState.enemyIdx;
+    ratio = win ? 1 : (killed / 3);
+    progressText = `Побеждено бойцов соперника: <b>${killed}/3</b> (${duelState.isOnline ? 'Онлайн' : df.label})`;
+    const multDiff = duelState.isOnline ? 1 : df.rew;
+    tr = win ? Math.max(9, Math.round(12 * multDiff)) : (killed === 2 ? -1 : -3);
+  } else {
+
     const rank = win ? 1 : (sdPlayerRank || 10); ratio = (11 - rank) / 10;
     progressText = `Занятое место: <b>#${rank} из 10</b>`;
     const baseSd = [10, 8, 6, 4, 2, 0, -1, -2, -3, -4][rank - 1] ?? 0;
@@ -6140,9 +6597,28 @@ function finishMatch(win) {
     
 
 
-  tr = Math.max(-4, tr);
-  const mult = ratio * df.rew, co = Math.max(win ? 12 : 3, Math.round(48 * mult)), tk = Math.max(win ? 10 : 3, Math.round(32 * mult));
-    const bId = player.type;
+    tr = Math.max(-4, tr);
+  const mult = ratio * (curMode === 'duel' && duelState.isOnline ? 1 : df.rew);
+  const co = Math.max(win ? 12 : 3, Math.round(48 * mult)), tk = Math.max(win ? 10 : 3, Math.round(32 * mult));
+
+  if (curMode === 'duel' && duelState.myTeam.length === 3) {
+    const perBrawler = tr >= 0 ? Math.max(1, Math.round(tr / 3)) : Math.min(-1, Math.round(tr / 3));
+    duelState.myTeam.forEach(tId => {
+      save.brawlerTrophies[tId] = Math.max(0, (save.brawlerTrophies[tId] || 0) + perBrawler);
+    });
+    recalcTotalTrophies();
+    save.coins += co; save.tokens += tk; saveGame();
+    progressQuests('matches', 1, player.type);
+    if (win) progressQuests('wins', 1, player.type);
+    const sign = perBrawler >= 0 ? `+${perBrawler}` : `${perBrawler}`;
+    document.getElementById('res-title').innerText = win ? 'ПОБЕДА В ДУЭЛИ!' : 'ПОРАЖЕНИЕ В ДУЭЛИ';
+    document.getElementById('res-info').innerHTML = `${progressText}<br>🏆 Кубки каждому из 3 бойцов: <b style="color:${perBrawler >= 0 ? '#ffdf33' : '#ff5252'}">${sign}</b><br>🪙 Монеты: <b>+${co}</b> • 🎟️ Жетоны: <b>+${tk}</b>`;
+    document.getElementById('result-overlay').classList.add('active');
+    return;
+  }
+
+  const bId = player.type;
+
   const prevBTr = save.brawlerTrophies[bId] || 0;
   const newBTr = Math.max(0, prevBTr + tr);
   const actualDelta = newBTr - prevBTr;
@@ -6164,10 +6640,10 @@ function finishMatch(win) {
   document.getElementById('res-info').innerHTML = `${progressText}<br>Сложность: <b>${df.label}</b><br>🏆 Общие кубки: <b style="color:${trColor}">${trSign}</b><br>⚔️ Кубки (${BRAWLERS[bId].name.split(' ').at(0)}): <b style="color:${trColor}">${trSign}</b> (Всего: ${newBTr})${primeAlert}<br>🪙 Монеты: <b>+${co}</b><br>🎟️ Жетоны: <b>+${tk}</b>`;
   document.getElementById('result-overlay').classList.add('active');
 }
-
 function exitToMenu() {
+  stopDuelNetwork(); duelState.active = false;
   matchOver = true; if (loopId) cancelAnimationFrame(loopId);
-  document.getElementById('game-screen').classList.remove('active');
+document.getElementById('game-screen').classList.remove('active');
   document.getElementById('menu-screen').classList.add('active');
   saveGame(); updateMenuUI();
 }
