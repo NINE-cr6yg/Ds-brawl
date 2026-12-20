@@ -5246,13 +5246,16 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
     if (player.rengokuShield > 0) mult *= 0.7;
   if (player.sunUlt > 0 && player.sp === 'sp2') mult *= 0.7;
 
-  if (player.obanaiShield > 0) mult *= 0.65;
+    if (player.obanaiShield > 0) mult *= 0.65;
   if (player.mitsuriSpin > 0 && player.sp === 'sp1') mult *= 0.6;
-    if (player.gyomeiArmor > 0) player.gyomeiArmor--;
-  if (player.gyomeiSpeed > 0) player.gyomeiSpeed--;
-  if (player.hantenguTiny > 0) player.hantenguTiny--;
-    if (player.gyokkoTpCd > 0) player.gyokkoTpCd--;
-                                     }
+  if (player.gyomeiArmor > 0) mult *= 0.5;
+  if (player.gyokkoShell > 0) mult *= 0.4;
+  if (player.hantenguTiny > 0) mult *= 0.45;
+  if (player.type === 'hantengu' && player.hantenguZohaku && player.sp === 'sp1') mult *= 0.8;
+  player.hp -= Math.round(amt * mult);
+  player.invuln = 30;
+}
+
   
     
   function fireBotAbility(e, ang, bestD, bDmg, useUlt, targetEnt) {
