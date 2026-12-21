@@ -315,7 +315,7 @@
 
 <script>
 const SAVE_KEY = 'ds_brawl_full_v11';
-    const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'tanjiro_sun', 'zenitsu_god', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'sanemi', 'gyomei', 'hantengu', 'akaza'];
+    const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'tanjiro_sun', 'zenitsu_god', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'nakime', 'sanemi', 'gyomei', 'hantengu', 'akaza'];
   const SLAYER_RANKS = [
   { rank: 1, name: 'Мидзуното', req: 600, icon: '⚔️1', color: '#90a4ae' },
   { rank: 2, name: 'Мидзуноэ', req: 1100, icon: '⚔️2', color: '#b0bec5' },
@@ -849,6 +849,26 @@ tamayo: {
     starPowers: [
       { id: 'sp1', name: 'Искусство перемещения', price: 650, desc: 'После телепорта через вазу скорость и урон Гёкко выше на 25% на 2.5 сек.' },
       { id: 'sp2', name: 'Осколки фарфора', price: 650, desc: 'Разбиваясь, ваза обычной атаки разлетается на 3 острых осколка.' }
+    ],
+    hyperPrice: 1100
+  },
+  nakime: {
+    id: 'nakime', name: 'НАКИМЕ (4-Я ВЫСШАЯ ЛУНА)', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
+    primeTitle: 'Хозяйка Замка', primeTitle2: 'Звук Бивы',
+    role: 'Магия крови • Пространство', baseHp: 5850, baseDmg: 990, speed: 4.0, range: 245, reload: 740,
+    quote: '«Один удар по струнам — и весь замок перестроится по моей воле.»',
+    hobby: 'Игра на биве и наблюдение за залами Бесконечного Замка.',
+    rumor: 'Может переместить любого на сотни шагов одним щипком струны.',
+    attackDesc: 'Аккорд бивы: звуковая волна, отталкивающая врага назад.',
+    ultDesc: 'Дверь Замка: телепорт в выбранную точку и временная стена на 4 сек.',
+    hyperDesc: 'Ускорение, +25% к урону, взрывы в точках входа/выхода и широкая стена.',
+    gadgets: [
+      { id: 'g1', name: 'Сдвиг комнат', cd: 4.5, price: 350, desc: 'Отбрасывает врагов вокруг звуковым импульсом.' },
+      { id: 'g2', name: 'Фантомный глаз', cd: 5, price: 350, desc: 'Летающий глаз наносит урон и замедляет врага.' }
+    ],
+    starPowers: [
+      { id: 'sp1', name: 'Струны контроля', price: 650, desc: 'Атака отталкивает сильнее и замедляет на 1 сек.' },
+      { id: 'sp2', name: 'Крепость Музана', price: 650, desc: 'После ульты щит -35% урона на 2.5 сек.' }
     ],
     hyperPrice: 1100
   },
@@ -1738,7 +1758,23 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
     ctx.arc(r * 0.28, -r * 0.2, 4, 0.2, Math.PI - 0.2);
     ctx.stroke();
   }
-
+  
+  else if (type === 'nakime') {
+    ctx.fillStyle = hyperOn ? '#4a148c' : '#14121d';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = '#2d1b36'; ctx.fillRect(-r, r * 0.12, r * 2, r);
+    ctx.fillStyle = '#f3e5f5'; ctx.beginPath(); ctx.arc(0, -r * 0.22, r * 0.72, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0d0c12'; ctx.beginPath(); ctx.arc(0, -r * 0.52, r * 0.84, Math.PI * 0.78, Math.PI * 2.22); ctx.fill();
+    ctx.fillRect(-r * 0.76, -r * 0.55, r * 0.78, r * 0.72);
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ff4081'; ctx.beginPath(); ctx.arc(r * 0.22, -r * 0.14, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.rotate(angle);
+    ctx.fillStyle = '#6d4c41'; ctx.beginPath(); ctx.ellipse(r * 0.85, 2, 11, 8, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillRect(r * 0.9, -11, 4, 12);
+    ctx.restore();
+}
   else if (type === 'kaigaku') {
     ctx.fillStyle = hyperOn ? '#311b92' : '#141824';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
@@ -4313,13 +4349,16 @@ function fireAttack() {
 
   
 
-    else if (player.type === 'gyokko') {
+        else if (player.type === 'gyokko') {
     projs.push({
       x: player.x, y: player.y, vx: Math.cos(ang) * 10.5, vy: Math.sin(ang) * 10.5,
       r: 18, dmg, color: '#eceff1', life: 25, from: 'player', kind: 'gyokko_vase', splitShards: player.sp === 'sp2'
     });
+  } else if (player.type === 'nakime') {
+    projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 22, dmg, color: '#e040fb', life: 23, from: 'player', kind: 'slash', knock: true, slow: player.sp === 'sp1' });
   }
 }
+
 
 function useUltimate(customAng) {
   if (player.ultCharge < 100 || respawnTimer > 0 || sdSpectating) return;
@@ -4762,12 +4801,27 @@ function useUltimate(customAng) {
         { x: player.x, y: player.y, r: 28 },
         { x: p2x, y: p2y, r: 28 }
       ];
-      player.gyokkoTpCd = 45;
+            player.gyokkoTpCd = 45;
       trails.push({ x: player.x, y: player.y, r: 44, life: 16, color: '#80cbc4' });
       trails.push({ x: p2x, y: p2y, r: 44, life: 16, color: '#80cbc4' });
     }
-  }
+  } else if (player.type === 'nakime') {
+    const sx = player.x, sy = player.y;
+    const dist = sticks.ult.moved ? Math.min(260, Math.max(90, Math.hypot(sticks.ult.dx, sticks.ult.dy) * 6)) : 195;
+    const clip = getWallClipDist(sx, sy, ang, dist);
+    const nx = Math.max(35, Math.min(ARENA - 35, sx + Math.cos(ang) * Math.max(0, clip - 24)));
+    const ny = Math.max(35, Math.min(ARENA - 35, sy + Math.sin(ang) * Math.max(0, clip - 24)));
+    player.x = nx; player.y = ny; resolveWalls(player, 22, false); player.invuln = Math.max(player.invuln, 18);
+    if (player.sp === 'sp2') player.obanaiShield = 150;
+    trails.push({ x: sx, y: sy, r: 52, life: 18, color: '#e040fb' }, { x: nx, y: ny, r: 52, life: 18, color: '#e040fb' });
+    if (hyper) enemies.forEach(e => { if (e.respawnDummy <= 0 && (Math.hypot(e.x - sx, e.y - sy) < e.r + 95 || Math.hypot(e.x - nx, e.y - ny) < e.r + 95)) e.hp -= Math.round(dmg * 1.25); });
+          const wLen = hyper ? 150 : 95, wx = nx + Math.cos(ang) * 44, wy = ny + Math.sin(ang) * 44, isH = Math.abs(Math.cos(ang)) < 0.7;
+    const nw = { x: wx - (isH ? wLen / 2 : 14), y: wy - (isH ? 14 : wLen / 2), w: isH ? wLen : 28, h: isH ? 28 : wLen, nakimeWall: true };
+    walls.push(nw); setTimeout(() => { const wi = walls.indexOf(nw); if (wi >= 0) walls.splice(wi, 1); }, 4000);
+
+     }
 }
+
 function useDodge() {
   if (player.dodgeCd > 0 || respawnTimer > 0 || sdSpectating || player.mitsuriSpin > 0) return;
   player.dodgeCd = 95; player.invuln = Math.max(player.invuln, 22);
@@ -5119,14 +5173,29 @@ function useGadget(customAng) {
           kind: 'gyokko_needle', poisonDur: 120, poisonDmg: Math.round(player.dmg * 0.16)
         });
       });
-    } else {
+         } else {
       player.gyokkoShell = 90;
       player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.18));
       trails.push({ x: player.x, y: player.y, r: 48, life: 18, color: '#eceff1' });
     }
+  } else if (player.type === 'nakime') {
+    if (player.gadget === 'g1') {
+      trails.push({ x: player.x, y: player.y, r: 150, life: 20, color: '#e040fb' });
+      enemies.forEach(e => {
+        if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 155) {
+          e.hp -= Math.round(player.dmg * 0.7);
+          const pa = Math.atan2(e.y - player.y, e.x - player.x);
+          e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(pa) * 145));
+          e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(pa) * 145)); resolveWalls(e, e.r, true);
+        }
+      });
+    } else {
+      projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*9.5, vy: Math.sin(ang)*9.5, r: 15, dmg: Math.round(player.dmg * 0.85), color: '#ff4081', life: 32, from: 'player', kind: 'akaza_homing', slow: true });
+    }
   }
 
 }
+
   
 function useHyper() {
   if (!player.hasHyper || player.hyperCharge < 100 || respawnTimer > 0 || sdSpectating) return;
@@ -5442,15 +5511,25 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
         } else {
       projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11.5, vy: Math.sin(ang) * 11.5, r: 17, dmg: bDmg, color: '#00e5ff', life: 24, from: 'bot', owner: e });
     }
-  } else if (bt === 'hantengu') {
+    } else if (bt === 'hantengu') {
     if (useUlt) {
       trails.push({ x: e.x, y: e.y, r: 135, life: 20, color: '#ff1744' });
       if (bestD < 145) hitPlayer(1.25);
     } else {
       projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, r: 16, dmg: bDmg, color: '#e6ccb2', life: 24, from: 'bot', owner: e, kind: 'hantengu_spear' });
     }
+  } else if (bt === 'nakime') {
+    if (useUlt) {
+      const distW = getWallClipDist(e.x, e.y, ang, 140);
+      e.x = Math.max(30, Math.min(ARENA - 30, e.x + Math.cos(ang) * Math.max(0, distW - e.r)));
+      e.y = Math.max(30, Math.min(ARENA - 30, e.y + Math.sin(ang) * Math.max(0, distW - e.r)));
+      trails.push({ x: e.x, y: e.y, r: 52, life: 16, color: '#e040fb' });
+    } else {
+      projs.push({ x: e.x, y: e.y, vx: Math.cos(ang)*10.5, vy: Math.sin(ang)*10.5, r: 20, dmg: bDmg, color: '#e040fb', life: 23, from: 'bot', owner: e, kind: 'slash' });
+    }
   }
   }
+
 
 
 function updateGame() {
@@ -6231,13 +6310,15 @@ e.botInvis = 0;
         let hitWall = false;
     if (!['fire_tornado', 'shinobu_bug', 'obi_weave', 'blood_spiral', 'giant_snake', 'zohaku_dragon', 'wood_dragon_shot', 'hantengu_cry'].includes(p.kind)) {
 
-    walls.forEach(w => {
+        walls.forEach(w => {
+        if (w.nakimeWall && p.from === 'player' && player.type === 'nakime') return;
         if (p.x > w.x && p.x < w.x + w.w && p.y > w.y && p.y < w.y + w.h) {
           if (p.bounce) { p.vx = -p.vx; p.vy = -p.vy; }
           else if (p.kind === 'blood_sickle' && p.from === 'player' && !p.ret) { p.ret = true; p.hitList = []; p.life = Math.min(p.life, 24); }
           else hitWall = true;
         }
       });
+
     }
 
     if (p.from !== 'player') genyaTrees.forEach(tr => { if (Math.hypot(p.x - tr.x, p.y - tr.y) < p.r + tr.r) hitWall = true; });
