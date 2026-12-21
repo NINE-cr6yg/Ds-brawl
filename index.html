@@ -897,7 +897,8 @@ tamayo: {
   },
   
 
-      hantengu: {
+      
+          hantengu: {
     id: 'hantengu', name: 'ХАНТЕНГУ (4-Я ВЫСШАЯ ЛУНА)', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
     primeTitle: 'Четыре Эмоции',
     primeTitle2: 'Зохакутен',
@@ -905,7 +906,7 @@ tamayo: {
     quote: '«И-и-и! Не обижайте слабого старика!.. ГНЕВ И НЕНАВИСТЬ ПОГЛОТЯТ ВАС!»',
     hobby: 'Причитания в облике старика и пробуждение демонов эмоций.',
     rumor: 'Внутри его сердца прячется истинное крошечное тело, которое охраняет непобедимый Зохакутен.',
-    attackDesc: 'Хантенгу: бежевое копьё. Зохакутен (после 4-й ульты): вырывается деревянный дракон по направлению атаки.',
+    attackDesc: 'Хантенгу: расширяющаяся звуковая волна страха (пробивает врагов и пугает их на миг). Зохакутен: вырывается деревянный дракон.',
     ultDesc: '1: Молнии Секидо (шок). 2: Ветряные вееры (сильное отталкивание). 3: Энергетический рёв (яд + паралич 1.5с). 4: Превращение в Зохакутена навсегда (залп копий вокруг); ульта Зохакутена — 2 деревянных дракона с возвратом!',
     hyperDesc: 'Ускорение и +25% урона. Хантенгу: все 3 эмоции сразу! Зохакутен: 4 дракона кружат вокруг него и возвращаются обратно.',
     gadgets: [
@@ -953,14 +954,15 @@ const TROPHY_ROAD = [
 (function buildLongTrophyRoad() {
   let stepIdx = 7;
   const pattern = [
+    { type: 'pp', amount: 65, label: '65 Очков силы ⚡' },
     { type: 'coins', amount: 220, label: '220 Монет 🪙' },
     { type: 'credits', amount: 60, label: '60 Кредитов 🔷' },
+    { type: 'pp', amount: 95, label: '95 Очков силы ⚡' },
     { type: 'tokens', amount: 50, label: 'Маленький ящик 📦' },
     { type: 'coins', amount: 340, label: '340 Монет 🪙' },
+    { type: 'pp', amount: 130, label: '130 Очков силы ⚡' },
     { type: 'credits', amount: 95, label: '95 Кредитов 🔷' },
-    { type: 'tokens', amount: 100, label: 'Большой ящик 🧰' },
-    { type: 'coins', amount: 480, label: '480 Монет 🪙' },
-    { type: 'credits', amount: 130, label: '130 Кредитов 🔷' }
+    { type: 'tokens', amount: 100, label: 'Большой ящик 🧰' }
   ];
   for (let tr = 450; tr <= 20000; tr += 110) {
     const p = pattern[(stepIdx - 7) % pattern.length];
@@ -975,6 +977,7 @@ const TROPHY_ROAD = [
     stepIdx++;
   }
 })();
+
 
 var DIFF_DATA = {
   easy:      { label: 'ЛЁГКИЙ',  hp: 0.90, dmg: 0.90, spd: 1.00, rew: 0.55, spawnCd: 155, maxE: 5, botSkill: 0.95 },
@@ -2356,7 +2359,14 @@ function claimRoad(id) {
   save.claimedRoad.push(id);
   if (item.type === 'coins') save.coins += item.amount;
   if (item.type === 'tokens') save.tokens += item.amount;
+  if (item.type === 'pp') {
+    const upg = save.unlocked.filter(b => (save.levels[b] || 1) < 11);
+    const targetB = upg.includes(save.selected) ? save.selected : (upg[0] || save.selected);
+    save.pp[targetB] = (save.pp[targetB] || 0) + item.amount;
+    alert(`Получено: +${item.amount} Очков силы (${BRAWLERS[targetB].name.split(' ')[0]}) ⚡!`);
+  }
   if (item.type === 'credits') {
+
     const res = addCredits(item.amount);
     if (res && res.maxRank) {
       alert(`Вы достигли высшего ранга СТОЛП (Хашира)! Кредиты больше не требуются.`);
@@ -4103,16 +4113,19 @@ function fireAttack() {
         });
       }
     }
-    } else if (player.type === 'zenitsu_god') {
+        } else if (player.type === 'zenitsu_god') {
     const chain = player.zGodChain; player.zGodChain = false;
     const pDur = player.sp === 'sp1' ? 120 : 75;
+    const spd = chain ? 14 : 12;
     projs.push({
-      x: player.x, y: player.y, vx: Math.cos(ang)*(chain?14:12), vy: Math.sin(ang)*(chain?14:12),
-      r: 17, dmg, color: '#ffd600', life: 24, from: 'player', kind: 'z_god_bolt',
+      x: player.x, y: player.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      baseAng: ang, baseSpd: spd, zigTimer: 3, zigDir: Math.random() < 0.5 ? 1 : -1, canSplit: true,
+      r: 17, dmg, color: '#ffd600', life: 25, from: 'player', kind: 'z_god_bolt',
       poisonDur: pDur, poisonDmg: Math.round(dmg * 0.12), slow: player.sp === 'sp1',
       bouncesLeft: chain ? 1 : 0, hitTargets: [], bounceRange: 190
     });
   } else if (player.type === 'zenitsu') {
+
 
     const dist = player.sp === 'sp2' ? 145 : 95;
     player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ang) * dist));
@@ -4281,21 +4294,25 @@ function fireAttack() {
   } else if (player.type === 'rengoku') {
     projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 18, dmg, color: '#ff5722', life: 25, from: 'player', kind: 'flame_orb' });
   }
-        else if (player.type === 'hantengu') {
+                                else if (player.type === 'hantengu') {
     if (player.hantenguZohaku) {
       const sp2 = player.sp === 'sp2';
       projs.push({
-        x: player.x, y: player.y, vx: Math.cos(ang) * 11.5, vy: Math.sin(ang) * 11.5,
-        r: sp2 ? 28 : 22, dmg: Math.round(dmg * (sp2 ? 1.32 : 1.1)), color: '#6d4c41',
-        life: sp2 ? 28 : 23, from: 'player', kind: 'wood_dragon_shot'
+        x: player.x, y: player.y, vx: Math.cos(ang) * 10.5, vy: Math.sin(ang) * 10.5,
+        r: sp2 ? 28 : 22, dmg: Math.round(dmg * (sp2 ? 0.70 : 0.55)), color: '#4e342e',
+        life: 95, from: 'player', kind: 'zohaku_dragon',
+        phase: 'out', phaseTimer: sp2 ? 22 : 18, spinTimer: 36, hitList: []
       });
     } else {
       projs.push({
-        x: player.x, y: player.y, vx: Math.cos(ang) * 11.5, vy: Math.sin(ang) * 11.5,
-        r: 16, dmg, color: '#e6ccb2', life: 24, from: 'player', kind: 'hantengu_spear'
+        x: player.x, y: player.y, vx: Math.cos(ang) * 9.8, vy: Math.sin(ang) * 9.8,
+        ang, r: 16, maxR: 48, dmg, color: '#ffca28', life: 26, from: 'player', kind: 'hantengu_cry', hitList: []
       });
     }
   }
+
+  
+
     else if (player.type === 'gyokko') {
     projs.push({
       x: player.x, y: player.y, vx: Math.cos(ang) * 10.5, vy: Math.sin(ang) * 10.5,
@@ -6063,7 +6080,7 @@ e.botInvis = 0;
     }
     if (e.hp <= 0) { if (!e.isDummy && curMode !== 'training') progressQuests('kills', 1, player.type); enemies.splice(i, 1); }
   }
-  for (let i = projs.length - 1; i >= 0; i--) {
+    for (let i = projs.length - 1; i >= 0; i--) {
     const p = projs[i];
     if ((p.kind === 'arrow' || p.kind === 'akaza_homing' || p.kind === 'homing_sickle') && !(p.kind === 'arrow' && (sdSpectating || playerHidden))) {
       let tx = player.x, ty = player.y, hasT = p.kind === 'arrow';
@@ -6097,12 +6114,92 @@ e.botInvis = 0;
         p.vx = p.vx * 0.85 + Math.cos(ta) * spd * 0.15; p.vy = p.vy * 0.85 + Math.sin(ta) * spd * 0.15;
       }
     }
-    if (p.kind === 'sanemi_shard') {
+        if (p.kind === 'sanemi_shard') {
       const sp = Math.hypot(p.vx, p.vy), na = Math.atan2(p.vy, p.vx) + (p.spinRate || 0.14);
       p.vx = Math.cos(na) * sp; p.vy = Math.sin(na) * sp;
     }
+    if (p.kind === 'z_god_bolt') {
+      p.zigTimer = (p.zigTimer || 0) - 1;
+      if (p.zigTimer <= 0) {
+        p.zigTimer = 2;
+        p.zigDir = -(p.zigDir || 1);
+        const turnAng = (p.baseAng || Math.atan2(p.vy, p.vx)) + p.zigDir * 0.78;
+        const sp = p.baseSpd || Math.hypot(p.vx, p.vy);
+        p.vx = Math.cos(turnAng) * sp;
+        p.vy = Math.sin(turnAng) * sp;
+      }
+      if (p.canSplit && p.life === 16) {
+        p.canSplit = false;
+        const bAng = p.baseAng || Math.atan2(p.vy, p.vx);
+        p.baseAng = bAng - 0.32;
+        projs.push({
+          x: p.x, y: p.y, vx: p.vx, vy: p.vy,
+          baseAng: bAng + 0.32, baseSpd: p.baseSpd, zigTimer: 2, zigDir: -(p.zigDir || 1), canSplit: false,
+          r: 15, dmg: Math.round(p.dmg * 0.65), color: p.color, life: p.life, from: p.from, kind: 'z_god_bolt',
+          poisonDur: p.poisonDur, poisonDmg: p.poisonDmg, slow: p.slow, bouncesLeft: 0, hitTargets: []
+        });
+        p.dmg = Math.round(p.dmg * 0.65);
+      }
+    }
+    if (p.kind === 'hantengu_cry') {
+      p.r = Math.min(p.maxR || 48, p.r + 1.3);
+    }
+    
+    if (p.kind === 'z_god_bolt') {
+      p.zigTimer = (p.zigTimer || 0) - 1;
+      if (p.zigTimer <= 0) {
+        p.zigTimer = 2;
+        p.zigDir = -(p.zigDir || 1);
+        const turnAng = (p.baseAng || Math.atan2(p.vy, p.vx)) + p.zigDir * 0.78;
+        const sp = p.baseSpd || Math.hypot(p.vx, p.vy);
+        p.vx = Math.cos(turnAng) * sp;
+        p.vy = Math.sin(turnAng) * sp;
+      }
+      if (p.canSplit && p.life === 16) {
+        p.canSplit = false;
+        const bAng = p.baseAng || Math.atan2(p.vy, p.vx);
+        p.baseAng = bAng - 0.32;
+        projs.push({
+          x: p.x, y: p.y, vx: p.vx, vy: p.vy,
+          baseAng: bAng + 0.32, baseSpd: p.baseSpd, zigTimer: 2, zigDir: -(p.zigDir || 1), canSplit: false,
+          r: 15, dmg: Math.round(p.dmg * 0.65), color: p.color, life: p.life, from: p.from, kind: 'z_god_bolt',
+          poisonDur: p.poisonDur, poisonDmg: p.poisonDmg, slow: p.slow, bouncesLeft: 0, hitTargets: []
+        });
+        p.dmg = Math.round(p.dmg * 0.65);
+      }
+    }
+    if (p.kind === 'hantengu_cry') {
+      p.r = Math.min(p.maxR || 48, p.r + 1.3);
+    }
+    
+    if (p.kind === 'z_god_bolt') {
+      p.zigTimer = (p.zigTimer || 0) - 1;
+      if (p.zigTimer <= 0) {
+        p.zigTimer = 3 + Math.floor(Math.random() * 2);
+        p.zigDir = -(p.zigDir || 1);
+        const turnAng = (p.baseAng || Math.atan2(p.vy, p.vx)) + p.zigDir * (0.62 + Math.random() * 0.22);
+        const sp = p.baseSpd || Math.hypot(p.vx, p.vy);
+        p.vx = Math.cos(turnAng) * sp;
+        p.vy = Math.sin(turnAng) * sp;
+      }
+      if (p.canSplit && p.life === 14) {
+        p.canSplit = false;
+        const bAng = p.baseAng || Math.atan2(p.vy, p.vx);
+        const sp = p.baseSpd || Math.hypot(p.vx, p.vy);
+        p.baseAng = bAng - 0.24;
+        projs.push({
+          ...p, baseAng: bAng + 0.24, zigTimer: 2, zigDir: -(p.zigDir || 1), canSplit: false,
+          dmg: Math.round(p.dmg * 0.65), r: 14, hitTargets: [...(p.hitTargets || [])]
+        });
+        p.dmg = Math.round(p.dmg * 0.65);
+      }
+    }
+    if (p.kind === 'hantengu_cry') {
+      p.r = Math.min(p.maxR || 48, p.r + 1.3);
+    }
             p.x += p.vx; p.y += p.vy; p.life--;
-    if (p.kind === 'thunder_dragon' && p.leaveSparks && p.life % 5 === 0) hazards.push({ x: p.x, y: p.y, r: 30, life: 85, dmg: Math.round(p.dmg * 0.14), kind: 'fire_pool' });
+    
+        if (p.kind === 'thunder_dragon' && p.leaveSparks && p.life % 5 === 0) hazards.push({ x: p.x, y: p.y, r: 30, life: 85, dmg: Math.round(p.dmg * 0.14), kind: 'fire_pool' });
     if (p.kind === 'zohaku_dragon') {
       if (p.phase === 'out') {
         p.phaseTimer--;
@@ -6131,8 +6228,8 @@ e.botInvis = 0;
       if ((p.kind === 'blood_sickle' || p.kind === 'zohaku_dragon') && Math.hypot(player.x - p.x, player.y - p.y) < 28) p.life = 0;
     }
 
-    let hitWall = false;
-    if (!['fire_tornado', 'shinobu_bug', 'obi_weave', 'blood_spiral', 'giant_snake', 'zohaku_dragon', 'wood_dragon_shot'].includes(p.kind)) {
+        let hitWall = false;
+    if (!['fire_tornado', 'shinobu_bug', 'obi_weave', 'blood_spiral', 'giant_snake', 'zohaku_dragon', 'wood_dragon_shot', 'hantengu_cry'].includes(p.kind)) {
 
     walls.forEach(w => {
         if (p.x > w.x && p.x < w.x + w.w && p.y > w.y && p.y < w.y + w.h) {
@@ -6164,15 +6261,16 @@ e.botInvis = 0;
     if (p.from === 'player') {
       enemies.forEach(e => {
         if (e.respawnDummy > 0 || p.life <= 0) return;
-        if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
+                if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
           if (p.kind === 'fire_tornado') { if (p.life % 15 === 0) e.hp -= p.dmg; return; }
-                                        if (p.kind === 'obi_weave' || p.kind === 'blood_spiral' || p.kind === 'giant_snake' || p.kind === 'thunder_dragon' || p.kind === 'zohaku_dragon' || p.kind === 'wood_dragon_shot' || p.kind === 'hantengu_roar') {
-
-          p.hitList = p.hitList || []; if (p.hitList.includes(e)) return; p.hitList.push(e); e.hp -= p.dmg;
+          if (['obi_weave', 'blood_spiral', 'giant_snake', 'thunder_dragon', 'zohaku_dragon', 'wood_dragon_shot', 'hantengu_roar', 'hantengu_cry'].includes(p.kind)) {
+            p.hitList = p.hitList || []; if (p.hitList.includes(e)) return; p.hitList.push(e); e.hp -= p.dmg;
             if (p.kind === 'hantengu_roar') e.sleepTimer = Math.max(e.sleepTimer, 90);
+            if (p.kind === 'hantengu_cry') e.fearTimer = Math.max(e.fearTimer, 22);
             if ((p.poison || p.poisonDur) && e.botType !== 'tengen') { e.shockTimer = p.poisonDur || 120; e.shockDmg = p.poisonDmg; }
             if (p.onHitHeal) p.onHitHeal(); addCharge(16); return;
           }
+
                     if (p.kind === 'kaigaku_orb' || p.kind === 'z_god_bolt') {
 
             p.hitTargets = p.hitTargets || []; if (p.hitTargets.includes(e)) return;
@@ -6818,12 +6916,21 @@ function drawGame() {
       ctx.fillStyle = '#a7ffeb';
       ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(36, -10); ctx.lineTo(32, 0); ctx.lineTo(36, 10); ctx.closePath(); ctx.fill();
 
-        } else if (p.kind === 'hantengu_spear') {
+              } else if (p.kind === 'hantengu_cry') {
+      ctx.rotate(p.ang !== undefined ? p.ang : ang);
+      ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(-4, 0, p.r, -0.85, 0.85); ctx.stroke();
+      ctx.strokeStyle = '#ff7043'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(-14, 0, p.r * 0.72, -0.75, 0.75); ctx.stroke();
+      ctx.strokeStyle = '#fff59d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-22, 0, p.r * 0.45, -0.65, 0.65); ctx.stroke();
+    } else if (p.kind === 'hantengu_spear') {
       ctx.rotate(ang);
       ctx.fillStyle = '#d7ccc8'; ctx.fillRect(-20, -2.5, 32, 5);
       ctx.fillStyle = '#f5ebe0'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(8, -7); ctx.lineTo(11, 0); ctx.lineTo(8, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (p.kind === 'hantengu_roar') {
+
+          } else if (p.kind === 'hantengu_roar') {
       ctx.rotate(ang);
       ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(-6, 0, p.r, -0.9, 0.9); ctx.stroke();
