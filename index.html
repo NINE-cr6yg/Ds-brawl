@@ -2947,23 +2947,44 @@ function claimQuest(idx) {
   renderQuestsModal();
   updateMenuUI();
 }
-function pickWeightedBrawler(lockedList) {
-  const weights = lockedList.map(id => {
-    const req = BRAWLERS[id].creditsReq;
-    if (req <= 160) return 45;   // Редкий (45)
-    if (req <= 430) return 30;   // Сверхредкий (30)
-    if (req <= 925) return 17;   // Эпический (17)
-    if (req <= 1900) return 6;   // Мифический (6)
-    return 2;                    // Легендарный (2)
-  });
-  const total = weights.reduce((a, b) => a + b, 0);
-  let r = Math.random() * total;
-  for (let i = 0; i < lockedList.length; i++) {
-    r -= weights[i];
-    if (r <= 0) return lockedList[i];
+function pickWeightedBrawler(lockedList, boxSize) {
+  let pool = lockedList;
+  if (boxSize === 'small') {
+    pool = lockedList.filter(id => BRAWLERS[id].creditsReq <= 925);
+    if (pool.length === 0) return null;
   }
-  return lockedList[lockedList.length - 1];
+
+  const rarityWeights = boxSize === 'small'
+    ? { rare: 65, super: 30, epic: 5, mythic: 0, leg: 0 }
+    : { rare: 48, super: 32, epic: 15, mythic: 4.99, leg: 0.01 };
+
+  const getTier = id => {
+    const req = BRAWLERS[id].creditsReq;
+    if (req <= 160) return 'rare';
+    if (req <= 430) return 'super';
+    if (req <= 925) return 'epic';
+    if (req <= 1900) return 'mythic';
+    return 'leg';
+  };
+
+  const counts = { rare: 0, super: 0, epic: 0, mythic: 0, leg: 0 };
+  pool.forEach(id => { counts[getTier(id)]++; });
+
+  const weights = pool.map(id => {
+    const t = getTier(id);
+    return counts[t] > 0 ? rarityWeights[t] / counts[t] : 0;
+  });
+
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total <= 0) return null;
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
 }
+
 
 function buyBox(size) {
   const cost = size === 'small' ? 50 : 100;
@@ -3008,14 +3029,16 @@ function buyBox(size) {
       lines.push(`+${c} Монет 🪙`);
     }
   }
-  const stillLocked = UNLOCK_ORDER.filter(id => !save.unlocked.includes(id) && id !== 'kokushibo');
+    const stillLocked = UNLOCK_ORDER.filter(id => !save.unlocked.includes(id) && id !== 'kokushibo');
   if (stillLocked.length > 0 && Math.random() < brawlerChance) {
-
-  const won = pickWeightedBrawler(stillLocked);
-    save.unlocked.push(won);
-    checkSlayerRankState();
-    lines.push(`🌟 ВЫПАЛ БОЕЦ (${BRAWLERS[won].rarity}): ${BRAWLERS[won].name}!`);
+    const won = pickWeightedBrawler(stillLocked, size);
+    if (won) {
+      save.unlocked.push(won);
+      checkSlayerRankState();
+      lines.push(`🌟 ВЫПАЛ БОЕЦ (${BRAWLERS[won].rarity}): ${BRAWLERS[won].name}!`);
+    }
   }
+
 
   saveGame(); updateMenuUI();
   document.getElementById('box-title').innerText = size === 'small' ? 'МАЛЕНЬКИЙ ЯЩИК' : 'БОЛЬШОЙ ЯЩИК';
@@ -6718,12 +6741,22 @@ e.botInvis = 0;
         enemies.forEach(e => { if (e !== p.owner) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bestD) { bestD = d; nearT = e; } } });
         if (nearT) { tx = nearT.x; ty = nearT.y; hasT = true; }
       }
-      if (hasT) {
+            if (hasT) {
         const ha = Math.atan2(ty - p.y, tx - p.x);
-        const turn = p.kind === 'arrow' ? 0.48 : 1.15;
-        p.vx = p.vx * 0.88 + Math.cos(ha) * turn;
-        p.vy = p.vy * 0.88 + Math.sin(ha) * turn;
+        if (p.kind === 'homing_sickle') {
+          const curA = Math.atan2(p.vy, p.vx);
+          const diff = Math.atan2(Math.sin(ha - curA), Math.cos(ha - curA));
+          const newA = curA + Math.max(-0.22, Math.min(0.22, diff));
+          const spd = 9.5;
+          p.vx = Math.cos(newA) * spd;
+          p.vy = Math.sin(newA) * spd;
+        } else {
+          const turn = p.kind === 'arrow' ? 0.48 : 1.15;
+          p.vx = p.vx * 0.88 + Math.cos(ha) * turn;
+          p.vy = p.vy * 0.88 + Math.sin(ha) * turn;
+        }
       }
+
     }
     if ((p.kind === 'fire_tornado' || p.kind === 'shinobu_bug') && p.from === 'player') {
       let nearE = null, bestD = 99999;
