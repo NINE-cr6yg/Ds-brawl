@@ -2948,15 +2948,9 @@ function claimQuest(idx) {
   updateMenuUI();
 }
 function pickWeightedBrawler(lockedList, boxSize) {
-  let pool = lockedList;
-  if (boxSize === 'small') {
-    pool = lockedList.filter(id => BRAWLERS[id].creditsReq <= 925);
-    if (pool.length === 0) return null;
-  }
-
   const rarityWeights = boxSize === 'small'
     ? { rare: 65, super: 30, epic: 5, mythic: 0, leg: 0 }
-    : { rare: 48, super: 32, epic: 15, mythic: 4.99, leg: 0.01 };
+    : { rare: 48, super: 32, epic: 15, mythic: 4.96, leg: 0.04 };
 
   const getTier = id => {
     const req = BRAWLERS[id].creditsReq;
@@ -2967,23 +2961,21 @@ function pickWeightedBrawler(lockedList, boxSize) {
     return 'leg';
   };
 
-  const counts = { rare: 0, super: 0, epic: 0, mythic: 0, leg: 0 };
-  pool.forEach(id => { counts[getTier(id)]++; });
-
-  const weights = pool.map(id => {
-    const t = getTier(id);
-    return counts[t] > 0 ? rarityWeights[t] / counts[t] : 0;
-  });
-
-  const total = weights.reduce((a, b) => a + b, 0);
-  if (total <= 0) return null;
-  let r = Math.random() * total;
-  for (let i = 0; i < pool.length; i++) {
-    r -= weights[i];
-    if (r <= 0) return pool[i];
+  let roll = Math.random() * 100;
+  let chosenTier = 'rare';
+  for (const tier of ['rare', 'super', 'epic', 'mythic', 'leg']) {
+    roll -= rarityWeights[tier];
+    if (roll <= 0) {
+      chosenTier = tier;
+      break;
+    }
   }
-  return pool[pool.length - 1];
+
+  const tierPool = lockedList.filter(id => getTier(id) === chosenTier);
+  if (tierPool.length === 0) return null;
+  return tierPool[Math.floor(Math.random() * tierPool.length)];
 }
+
 
 
 function buyBox(size) {
