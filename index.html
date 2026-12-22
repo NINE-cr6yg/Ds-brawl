@@ -123,10 +123,10 @@
 
 </style>
 </head>
-<body>
+  <body>
 <div id="app">
   <div id="menu-screen" class="screen active">
-    <div>
+<div>
       <div class="top-bar">
         <div class="trophy-bar" onclick="openModal('road-modal')">
           <div class="tr-fill" id="tr-fill" style="width:0%"></div>
@@ -309,7 +309,13 @@
     <div id="gadget-btn" class="act-circle">ГАДЖЕТ</div>
     <div id="dodge-btn" class="act-circle">РЫВОК</div>
 
-    <div id="result-overlay">
+        <div id="story-banner" style="position:absolute;bottom:14px;left:12px;right:12px;background:rgba(10,14,28,0.94);border:3px solid #ffdf33;border-radius:12px;padding:10px 14px;z-index:22;display:none;flex-direction:column;gap:6px;box-shadow:0 4px 18px #000">
+      <div id="story-speaker" style="font-size:12px;font-weight:900;color:#ff80bf">🌲 ГОРА НАТАГУМО</div>
+      <div id="story-text" style="font-size:13px;line-height:1.35;color:#fff"></div>
+      <button id="story-next-btn" class="bs-btn btn-yellow" style="align-self:flex-end;padding:5px 14px;font-size:11px" onclick="advanceStory()">ДАЛЕЕ ▸</button>
+    </div>
+
+        <div id="result-overlay">
       <h1 id="res-title" style="font-size:30px;color:#ffdf33;text-shadow:0 3px 0 #000">ПОБЕДА!</h1>
       <div id="res-info" style="font-size:15px;line-height:1.6"></div>
       <button class="bs-btn btn-blue" style="padding:12px 28px;font-size:17px" onclick="exitToMenu()">В МЕНЮ</button>
@@ -317,8 +323,10 @@
   </div>
 </div>
 
+
 <script>
 const SAVE_KEY = 'ds_brawl_full_v11';
+
   const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'tanjiro_sun', 'zenitsu_god', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'nakime', 'sanemi', 'gyomei', 'hantengu', 'douma', 'tyulenek', 'akaza', 'kokushibo'];
       const SLAYER_RANKS = [
   { rank: 1, name: 'Мидзуното', req: 600, icon: '⚔️1', color: '#90a4ae' },
@@ -1035,8 +1043,11 @@ const TROPHY_ROAD = [
   { id: 'r3', trophies: 120, type: 'mode', label: 'Режим: СПАСЕНИЕ ЗАЛОЖНИКОВ 🌲' },
   { id: 'r4', trophies: 180, type: 'credits', amount: 65, label: '65 Кредитов 🔷' },
   { id: 'r5', trophies: 250, type: 'mode_sd', label: 'Режим: СТОЛКНОВЕНИЕ (10 БОЙЦОВ) ☠️' },
-  { id: 'r_hashira', trophies: 400, type: 'mode_hashira', label: 'Режим: ТРЕНИРОВКА СТОЛПОВ ⛩️' }
+  { id: 'r_hashira', trophies: 400, type: 'mode_hashira', label: 'Режим: ТРЕНИРОВКА СТОЛПОВ ⛩️' },
+  { id: 'r_natagumo', trophies: 420, type: 'mode_natagumo', label: 'Сюжет RPG: ГОРА НАТАГУМО 🕷️' }
 ];
+
+
 
 (function buildLongTrophyRoad() {
   let stepIdx = 7;
@@ -1064,6 +1075,8 @@ const TROPHY_ROAD = [
     stepIdx++;
   }
 })();
+TROPHY_ROAD.sort((a, b) => a.trophies - b.trophies);
+
 
 
 var DIFF_DATA = {
@@ -2362,13 +2375,13 @@ function updateMenuUI() {
   const dInfo = DIFF_DATA[save.diff || 'normal'];
   document.getElementById('diff-btn').innerText = `💀 СЛОЖНОСТЬ: ${dInfo.label} ▾`;
 
-  const modeBtn = document.getElementById('mode-btn');
+    const modeBtn = document.getElementById('mode-btn');
   if (save.trophies < 120) save.mode = 'selection';
   if (save.mode === 'rescue' && save.trophies < 120) save.mode = 'selection';
   if (save.mode === 'showdown' && save.trophies < 250) save.mode = 'selection';
   if (save.mode === 'hashira' && save.trophies < 400) save.mode = 'selection';
-
-    if (save.mode === 'selection') {
+  if (save.mode === 'natagumo' && save.trophies < 420) save.mode = 'selection';
+  if (save.mode === 'selection') {
     modeBtn.innerHTML = `⛩️ ФИНАЛЬНЫЙ ОТБОР ▾<br><span style="font-size:9px;color:#7ce0ff">Нажми для смены режима</span>`;
   } else if (save.mode === 'duel') {
     modeBtn.innerHTML = `⚔️ ДУЭЛИ (3 НА 3) ▾<br><span style="font-size:9px;color:#ffea00">Оффлайн и Онлайн 1 на 1</span>`;
@@ -2378,9 +2391,12 @@ function updateMenuUI() {
     modeBtn.innerHTML = `☠️ СТОЛКНОВЕНИЕ (10) ▾<br><span style="font-size:9px;color:#ffea00">Нажми для смены режима</span>`;
   } else if (save.mode === 'boss') {
     modeBtn.innerHTML = `👹 БОЙ С БОССОМ (УР. ${save.bossStage || 1}) ▾<br><span style="font-size:9px;color:#ff5252">Музан • Жетоны и Кредиты</span>`;
+  } else if (save.mode === 'natagumo') {
+    modeBtn.innerHTML = `🕷️ ГОРА НАТАГУМО (RPG) ▾<br><span style="font-size:9px;color:#ff80ab">Сюжет • 6 глав и Руи</span>`;
   } else {
     modeBtn.innerHTML = `⚔️ ТРЕНИРОВКА СТОЛПОВ (9) ▾<br><span style="font-size:9px;color:#ff80ab">Нажми для смены режима</span>`;
   }
+
 
 
     const boxes = Math.floor(save.tokens / 50);
@@ -2420,9 +2436,12 @@ function toggleMode() {
   if (save.trophies >= 120) avail.push('rescue');
   if (save.trophies >= 250) avail.push('showdown');
   if (save.trophies >= 400) avail.push('hashira');
+  if (save.trophies >= 420) avail.push('natagumo');
   save.mode = avail[(avail.indexOf(save.mode) + 1) % avail.length];
   saveGame(); updateMenuUI();
 }
+
+
 
 
 
@@ -2709,10 +2728,12 @@ function claimRoad(id) {
       alert(`Получено: +${item.amount} кредитов (${res.name}) 🔷` + (res.unlocked ? `\n🎉 Разблокирован боец: ${res.name}!` : ''));
     }
   }
-  if (item.type === 'mode') save.mode = 'rescue';
+    if (item.type === 'mode') save.mode = 'rescue';
   if (item.type === 'mode_sd') save.mode = 'showdown';
   if (item.type === 'mode_hashira') save.mode = 'hashira';
-  saveGame(); renderRoadModal();
+  if (item.type === 'mode_natagumo') save.mode = 'natagumo';
+
+    saveGame(); renderRoadModal();
 }
 
 function getTodayKey() {
@@ -3695,6 +3716,155 @@ let player = null, enemies = [], projs = [], medkits = [], hazards = [], trails 
 let gravity = { x: 0, y: 0, timer: 0 }, telekinesis = { timer: 0, vx: 0, vy: 0 };
 let rescueFrames = 3600, rescueSpawnCd = 0, sunriseAlpha = 0, respawnTimer = 0;
 let sdPoisonR = 950, sdPlayerRank = 0, sdSpectating = false, sdCamTarget = null;
+  
+let nata = {
+  stage: 0, inCombat: false, cutscene: null,
+  arena: null, trees: [], landmarks: {},
+  swordCd: 0, cocoonTrap: 0, spiderPoison: 0, riverFallAnim: 0
+};
+
+function showStoryDialog(speaker, text, onDone) {
+  nata.cutscene = { speaker, text, onDone: onDone || null };
+  const box = document.getElementById('story-banner');
+  document.getElementById('story-speaker').innerText = speaker;
+  document.getElementById('story-text').innerText = text;
+  box.style.display = 'flex';
+}
+
+function advanceStory() {
+  const box = document.getElementById('story-banner');
+  box.style.display = 'none';
+  const cb = nata.cutscene && nata.cutscene.onDone;
+  nata.cutscene = null;
+  if (cb) cb();
+}
+
+function initNatagumoMode() {
+  ARENA = 2200;
+  player.x = 320; player.y = 1860;
+  const df = DIFF_DATA[save.diff || 'normal'];
+  nata = {
+    stage: 1, inCombat: false, cutscene: null, arena: null,
+    swordCd: 0, cocoonTrap: 0, spiderPoison: 0, riverFallAnim: 0,
+    trees: [],
+    landmarks: {
+      pebble: { x: 420, y: 1220, r: 22, label: 'Камушек на тропе' },
+      motherRock: { x: 1100, y: 1100, r: 46, label: 'Скала Матери-паука' },
+      house: { x: 1840, y: 1740, r: 62, label: 'Деревянный домик с паутиной' },
+      river: { x: 1780, y: 420, r: 78, label: 'Горная речка' },
+      ruiGlade: { x: 860, y: 380, r: 55, label: 'Поляна Руи' }
+    }
+  };
+  for (let i = 0; i < 68; i++) {
+    const tx = 90 + ((i * 317) % (ARENA - 180));
+    const ty = 90 + ((i * 491) % (ARENA - 180));
+    const nearLm = Object.values(nata.landmarks).some(lm => Math.hypot(tx - lm.x, ty - lm.y) < 190);
+    if (!nearLm && Math.hypot(tx - player.x, ty - player.y) > 130) {
+      nata.trees.push({ x: tx, y: ty, r: 26 + (i % 3) * 7 });
+    }
+  }
+  document.getElementById('hud-wave').innerText = 'Глава 1/6';
+  document.getElementById('boss-name').innerText = `ГОРА НАТАГУМО (${df.label}) • Найди камушек на тропе`;
+  document.getElementById('boss-hp-fill').style.width = '100%';
+  document.getElementById('boss-hp-txt').innerText = 'ИССЛЕДОВАНИЕ';
+  showStoryDialog('🌲 ГОРА НАТАГУМО', 'На этой горе было убито немало людей. Найдите и убейте демонов.');
+}
+
+function startNatagumoStage(st) {
+  const df = DIFF_DATA[save.diff || 'normal'];
+  nata.inCombat = true;
+  projs = []; hazards = [];
+  if (st === 1) {
+    const lm = nata.landmarks.pebble;
+    nata.arena = { x: lm.x, y: lm.y, r: 275 };
+    player.x = lm.x; player.y = lm.y;
+    document.getElementById('hud-wave').innerText = 'Глава 1/6';
+    document.getElementById('boss-name').innerText = 'МЕЧНИКИ НА НИТЯХ ПАУТИНЫ (4)';
+    const dirs = [[-220, 0], [220, 0], [0, -220], [0, 220]];
+    dirs.forEach(([ox, oy], idx) => {
+      const hp = Math.round(4600 * df.hp);
+      enemies.push({
+        id: 501 + idx, isNata: true, nataType: 'puppet_swordsman',
+        name: 'Мечник в паутине', x: lm.x + ox, y: lm.y + oy,
+        hp, maxHp: hp, dmg: Math.round(680 * df.dmg), speed: 3.1 * df.spd, r: 22,
+        color: '#2c3e50', angle: 0, walkPhase: 0, strafeDir: idx % 2 === 0 ? 1 : -1,
+        cd1: 55 + idx * 14, dashTimer: 0, dashAng: 0,
+        shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+      });
+    });
+  } else if (st === 2) {
+    const lm = nata.landmarks.motherRock;
+    nata.arena = { x: lm.x, y: lm.y, r: 300 };
+    player.x = lm.x; player.y = lm.y + 180;
+    document.getElementById('hud-wave').innerText = 'Глава 2/6';
+    document.getElementById('boss-name').innerText = 'МАТЬ РУИ (КУКЛОВОД)';
+    const mHp = Math.round(15500 * df.hp);
+    enemies.push({
+      id: 510, isNata: true, isNataBoss: true, nataType: 'mother_rui',
+      name: 'Мать Руи', x: lm.x, y: lm.y - 120,
+      hp: mHp, maxHp: mHp, dmg: Math.round(780 * df.dmg), speed: 1.9 * df.spd, r: 27,
+      color: '#f5f5f5', cd1: 75, cd2: 180,
+      shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+    });
+  } else if (st === 3) {
+    const lm = nata.landmarks.house;
+    nata.arena = { x: lm.x, y: lm.y, r: 290 };
+    player.x = lm.x - 160; player.y = lm.y;
+    document.getElementById('hud-wave').innerText = 'Глава 3/6';
+    document.getElementById('boss-name').innerText = 'БРАТ-ПАУК (ЯД И ПАУТИНА)';
+    const bHp = Math.round(17500 * df.hp);
+    enemies.push({
+      id: 520, isNata: true, isNataBoss: true, nataType: 'brother_spider',
+      name: 'Брат-паук', x: lm.x + 120, y: lm.y,
+      hp: bHp, maxHp: bHp, dmg: Math.round(860 * df.dmg), speed: 2.6 * df.spd, r: 32,
+      color: '#3e2723', cd1: 65, cd2: 170,
+      shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+    });
+    for (let w = 0; w < 4; w++) {
+      const wa = (Math.PI / 2) * w + 0.4;
+      hazards.push({ x: lm.x + Math.cos(wa) * 125, y: lm.y + Math.sin(wa) * 125, r: 68, life: 99999, dmg: 0, kind: 'nata_web_slow' });
+    }
+  } else if (st === 4) {
+    const lm = nata.landmarks.river;
+    nata.arena = { x: lm.x, y: lm.y, r: 300 };
+    document.getElementById('hud-wave').innerText = 'Глава 4/6';
+    document.getElementById('boss-name').innerText = 'ОТЕЦ РУИ (ЗВЕРЬ РЕКИ)';
+    const fHp = Math.round(23000 * df.hp);
+    enemies.push({
+      id: 530, isNata: true, isNataBoss: true, nataType: 'father_rui',
+      name: 'Отец Руи', x: lm.x + 110, y: lm.y - 60,
+      hp: fHp, maxHp: fHp, dmg: Math.round(1220 * df.dmg), speed: 3.85 * df.spd, r: 34,
+      color: '#d7ccc8', phase2: false, cd1: 45, cd2: 130, dashTimer: 0,
+      shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+    });
+  } else if (st === 5) {
+    const lm = nata.landmarks.ruiGlade;
+    nata.arena = { x: lm.x, y: lm.y, r: 315 };
+    player.x = lm.x; player.y = lm.y + 195;
+    document.getElementById('hud-wave').innerText = 'Глава 5/6';
+    document.getElementById('boss-name').innerText = 'РУИ (5-Я НИЗШАЯ ЛУНА) • ФАЗА 1';
+    const rHp = Math.round(26500 * df.hp);
+    enemies.push({
+      id: 540, isNata: true, isNataBoss: true, nataType: 'boss_rui',
+      name: 'Руи (Фаза 1)', x: lm.x, y: lm.y - 135,
+      hp: rHp, maxHp: rHp, dmg: Math.round(980 * df.dmg), speed: 3.25 * df.spd, r: 26,
+      ruiPhase: 1, cd1: 52, cd2: 140, strafeDir: 1,
+      shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+    });
+  } else if (st === 6) {
+    nata.arena = null;
+    document.getElementById('hud-wave').innerText = 'Глава 6/6';
+    document.getElementById('boss-name').innerText = 'ДОГОНИ СЕСТРУ РУИ! (Осторожно: коконы)';
+    const sHp = Math.round(6200 * df.hp);
+    enemies.push({
+      id: 550, isNata: true, isNataBoss: true, nataType: 'sister_rui',
+      name: 'Сестра Руи', x: player.x + 240, y: player.y - 140,
+      hp: sHp, maxHp: sHp, dmg: Math.round(450 * df.dmg), speed: 4.55 * Math.min(1.12, df.spd), r: 22,
+      color: '#fce4ec', cd1: 42, fleeAng: 0,
+      shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+    });
+  }
+}
 
 let duelState = {
   active: false, isOnline: false, myTeam: [], enemyTeam: [],
@@ -4041,8 +4211,8 @@ function startMatch(forceBrawler, forceMode) {
   document.getElementById('spec-banner').style.display = 'none';
   resizeGame();
 
-    curMode = forceMode || save.mode;
-  ARENA = curMode === 'showdown' ? 1600 : (curMode === 'duel' ? 1100 : (curMode === 'training' ? 1050 : (curMode === 'rescue' ? 1100 : (curMode === 'hashira' ? 1250 : 1400))));
+      curMode = forceMode || save.mode;
+  ARENA = curMode === 'natagumo' ? 2200 : (curMode === 'showdown' ? 1600 : (curMode === 'duel' ? 1100 : (curMode === 'training' ? 1050 : (curMode === 'rescue' ? 1100 : (curMode === 'hashira' ? 1250 : 1400)))));
 
   const id = forceBrawler || save.selected;
   const st = getStats(id), owned = save.ownedGear[id] || [];
@@ -4182,17 +4352,21 @@ function startMatch(forceBrawler, forceMode) {
     const spChance = diffKey === 'nightmare' ? 0.95 : (diffKey === 'hard' ? 0.65 : (diffKey === 'normal' ? 0.35 : 0.15));
     const hyperChance = diffKey === 'nightmare' ? 0.85 : (diffKey === 'hard' ? 0.45 : 0.15);
 
+            const sdDmgMult = diffKey === 'nightmare' ? 1.85 : (diffKey === 'hard' ? 1.38 : (diffKey === 'normal' ? 1.08 : 0.88));
+    const sdHpMult = diffKey === 'nightmare' ? 1.55 : (diffKey === 'hard' ? 1.28 : 1.12);
+
     for (let b = 1; b <= 9; b++) {
       const bType = allIds[Math.floor(Math.random() * allIds.length)];
       const bst = BRAWLERS[bType];
-      const bHp = Math.round(bst.baseHp * df.hp);
+      const bHp = Math.round(bst.baseHp * sdHpMult);
       enemies.push({
         id: 100 + b, isBot: true, botType: bType,
         name: bst.name.split(' ').at(0), x: spawns[b].at(0), y: spawns[b].at(1),
-        hp: bHp, maxHp: bHp, dmg: Math.round(bst.baseDmg * df.dmg),
-        speed: bst.speed * 1.05 * df.spd, r: 22, angle: 0, walkPhase: 0,
-        cd1: 28 + Math.floor(Math.random() * 22), cd2: 180,
-        botHasGadget: Math.random() < gadChance, botGadgetCd: 150 + Math.floor(Math.random() * 120),
+        hp: bHp, maxHp: bHp, dmg: Math.round(bst.baseDmg * sdDmgMult),
+        speed: bst.speed, baseReloadFrames: Math.max(36, Math.round(bst.reload / 16.6)),
+        r: 22, angle: 0, walkPhase: 0,
+        cd1: 35 + Math.floor(Math.random() * 25), cd2: 180,
+        botHasGadget: Math.random() < gadChance, botGadgetCd: 200 + Math.floor(Math.random() * 120),
         botHasSP: Math.random() < spChance,
         botHasHyper: Math.random() < hyperChance, botHyperCharge: 0, botHyperTimer: 0,
         botUltCharge: 0, botTrain: 0, botInvis: 0,
@@ -4201,11 +4375,17 @@ function startMatch(forceBrawler, forceMode) {
         slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0, poisonTick: 0
       });
     }
+
+
+
   }
 
+      if (curMode === 'natagumo') initNatagumoMode();
   if (loopId) cancelAnimationFrame(loopId);
   loopId = requestAnimationFrame(gameLoop);
 }
+
+
 function spawnMedkit() {
   if (curMode === 'showdown') return;
   medkits.push({ x: 180 + Math.random() * (ARENA - 360), y: 180 + Math.random() * (ARENA - 360) });
@@ -4305,7 +4485,7 @@ function addCharge(amt) {
     if (player.type === 'mitsuri') mult = 0.34;
       if (player.type === 'kanae') mult = 0.68;
   if (player.type === 'zenitsu_god') mult = 0.82;
-  if (player.type === 'kokushibo') mult = 0.58;
+  if (player.type === 'kokushibo') mult = 0.88;
   if (player.type === 'sanemi') mult = 0.52;
   if (player.type === 'akaza' && !player.akazaRanged) mult = 0.65;
   player.ultCharge = Math.min(100, player.ultCharge + amt * mult);
@@ -4740,9 +4920,9 @@ function fireAttack() {
           r: 32, dmg: Math.round(dmg * 0.85), color: '#aa00ff', life: 26, from: 'player', kind: 'moon_crescent'
         });
       }
-    } else {
+        } else {
       const sx = player.x, sy = player.y;
-      const dist = getWallClipDist(sx, sy, ang, 145);
+      const dist = getWallClipDist(sx, sy, ang, 115);
       const stepD = Math.max(0, dist - 14);
       const trailLife = player.sp === 'sp2' ? 95 : 58;
       for (let s = 1; s <= 3; s++) {
@@ -4754,16 +4934,21 @@ function fireAttack() {
       player.x = Math.max(30, Math.min(ARENA - 30, sx + Math.cos(ang) * stepD));
       player.y = Math.max(30, Math.min(ARENA - 30, sy + Math.sin(ang) * stepD));
       resolveWalls(player, 22, false);
-      trails.push({ x: player.x, y: player.y, r: 48, life: 14, color: '#d500f9' });
+      trails.push({ x: player.x, y: player.y, r: 52, life: 14, color: '#d500f9' });
+      projs.push({
+        x: player.x, y: player.y, vx: Math.cos(ang) * 11.5, vy: Math.sin(ang) * 11.5,
+        r: 26, dmg: Math.round(dmg * 0.78), color: '#e040fb', life: 17, from: 'player', kind: 'moon_crescent'
+      });
       enemies.forEach(e => {
-        if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 64) {
-          e.hp -= dmg; addCharge(22);
+        if (!(e.respawnDummy > 0) && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 68) {
+          e.hp -= Math.round(dmg * 0.55); addCharge(26);
         }
       });
       if (isThird) {
         player.kokuQuickCuts = 2; player.kokuQuickTimer = 4;
       }
     }
+
   }
 }
 
@@ -4820,15 +5005,16 @@ function useUltimate(customAng) {
         kind: 'giant_snake', poison: player.sp === 'sp1', poisonDmg: Math.round(dmg * 0.22)
       });
     });
-  } else if (player.type === 'sanemi') {
+    } else if (player.type === 'sanemi') {
     const tLife = player.sp === 'sp2' ? 222 : 180;
     hazards.push({
-      x: player.x, y: player.y, r: 165, life: tLife,
-      dmg: Math.round(dmg * 0.36), kind: 'sanemi_tornado',
-      pullForce: player.sp === 'sp2' ? 2.45 : 1.55,
+      x: player.x, y: player.y, r: 175, life: tLife,
+      dmg: Math.round(dmg * 0.58), kind: 'sanemi_tornado',
+      pullForce: player.sp === 'sp2' ? 2.6 : 1.75,
       hyperSpit: hyper, baseDmg: dmg
     });
   }
+
 
      else if (player.type === 'kaigaku') {
     player.invuln = Math.max(player.invuln, 18);
@@ -6072,6 +6258,54 @@ function updateGame() {
   if (matchOver) return;
   const df = DIFF_DATA[save.diff || 'normal'];
 
+  if (curMode === 'natagumo') {
+    if (nata.cutscene) return;
+    if (nata.cocoonTrap > 0) {
+      nata.cocoonTrap--;
+      if (nata.cocoonTrap % 20 === 0) player.hp -= Math.round(240 * df.dmg);
+    }
+    if (nata.spiderPoison > 0) {
+      nata.spiderPoison--;
+      if (nata.spiderPoison % 30 === 0 && player.type !== 'tengen' && player.type !== 'douma') {
+        player.hp -= Math.round(210 * df.dmg);
+      }
+    }
+    if (!nata.inCombat && enemies.length === 0) {
+      if (nata.stage === 1) {
+        const lm = nata.landmarks.pebble;
+        if (Math.hypot(player.x - lm.x, player.y - lm.y) < lm.r + 26) {
+          showStoryDialog('🕷️ ЗАСАДА В ЛЕСУ', 'Из темноты на нитях паутины с четырёх сторон выходят мечники-марионетки!', () => startNatagumoStage(1));
+          return;
+        }
+      } else if (nata.stage === 2) {
+        const lm = nata.landmarks.motherRock;
+        if (Math.hypot(player.x - lm.x, player.y - lm.y) < lm.r + 55) {
+          showStoryDialog('🕸️ МАТЬ РУИ', '«Не приближайтесь! Мои марионетки разорвут вас на куски!»', () => startNatagumoStage(2));
+          return;
+        }
+      } else if (nata.stage === 3) {
+        const lm = nata.landmarks.house;
+        if (Math.hypot(player.x - lm.x, player.y - lm.y) < lm.r + 55) {
+          showStoryDialog('🕷️ БРАТ-ПАУК', '«Хе-хе... Скоро ты превратишься в такого же паука, как и мои слуги!»', () => startNatagumoStage(3));
+          return;
+        }
+      } else if (nata.stage === 4) {
+        const lm = nata.landmarks.river;
+        if (Math.hypot(player.x - lm.x, player.y - lm.y) < lm.r + 60) {
+          player.x = lm.x - 95; player.y = lm.y + 40;
+          showStoryDialog('🌊 КАТСЦЕНА У РЕКИ', 'Вы замираете перед горной рекой... С грохотом в воду падает гигантский Отец Руи и оглушительно рычит!', () => startNatagumoStage(4));
+          return;
+        }
+      } else if (nata.stage === 5) {
+        const lm = nata.landmarks.ruiGlade;
+        if (Math.hypot(player.x - lm.x, player.y - lm.y) < lm.r + 65) {
+          showStoryDialog('🕸️ РУИ (5-Я НИЗШАЯ ЛУНА)', '«Вы посмели разрушить узы моей семьи... Никто не уйдёт с этой горы живым.»', () => startNatagumoStage(5));
+          return;
+        }
+      }
+    }
+  }
+
   if (curMode === 'rescue') {
     if (player.inosukeVision <= 0) { rescueFrames--; rescueSpawnCd--; }
     sunriseAlpha = Math.max(0, 1 - rescueFrames / 3600);
@@ -6502,8 +6736,20 @@ function updateGame() {
   }
   if (gravity.timer > 0) { gravity.timer--; player.x += gravity.x; player.y += gravity.y; }
   if (telekinesis.timer > 0) { telekinesis.timer--; player.x += telekinesis.vx; player.y += telekinesis.vy; }
+    if (curMode === 'natagumo' && nata.cocoonTrap > 0) {
+    // Игрок обездвижен в паутинном коконе Сестры Руи
+  }
+  if (curMode === 'natagumo' && nata.inCombat && nata.arena) {
+    const dxA = player.x - nata.arena.x, dyA = player.y - nata.arena.y;
+    const dA = Math.hypot(dxA, dyA);
+    if (dA > nata.arena.r - 22) {
+      player.x = nata.arena.x + (dxA / dA) * (nata.arena.r - 22);
+      player.y = nata.arena.y + (dyA / dA) * (nata.arena.r - 22);
+    }
+  }
   player.x = Math.max(26, Math.min(ARENA - 26, player.x)); player.y = Math.max(26, Math.min(ARENA - 26, player.y));
   resolveWalls(player, 22, false);
+
   for (let i = medkits.length - 1; i >= 0; i--) if (!sdSpectating && Math.hypot(player.x - medkits[i].x, player.y - medkits[i].y) < 36) { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35)); medkits.splice(i, 1); setTimeout(spawnMedkit, 4500); }
   const playerHidden = player.yushiroInvis > 0 || player.muichiroInvis > 0;
   for (let i = enemies.length - 1; i >= 0; i--) {
@@ -6517,13 +6763,198 @@ function updateGame() {
     }
         if (e.isBot && (e.botType === 'tengen' || e.botType === 'douma')) { e.shockTimer = 0; e.shockDmg = 0; }
      if (e.shockTimer > 0) { e.shockTimer--; if (e.shockTimer % 30 === 0) e.hp -= e.shockDmg; }
-        if (e.slowTimer > 0) e.slowTimer--; if (e.weakenTimer > 0) e.weakenTimer--; if (e.fearTimer > 0) e.fearTimer--; if (e.rootTimer > 0) e.rootTimer--; if (e.sleepTimer > 0) e.sleepTimer--;
+                if (e.slowTimer > 0) e.slowTimer--; if (e.weakenTimer > 0) e.weakenTimer--; if (e.fearTimer > 0) e.fearTimer--; if (e.rootTimer > 0) e.rootTimer--; if (e.sleepTimer > 0) e.sleepTimer--;
 
-    
+    if (e.isNata) {
+      const toP = Math.atan2(player.y - e.y, player.x - e.x);
+      const distP = Math.hypot(player.x - e.x, player.y - e.y);
+      const slowM = e.slowTimer > 0 ? 0.55 : 1;
+      e.angle = toP;
+
+      if (e.sleepTimer <= 0 && e.rootTimer <= 0 && e.fearTimer <= 0) {
+        if (e.nataType === 'puppet_swordsman') {
+          if (e.dashTimer > 0) {
+            e.dashTimer--;
+            e.x += Math.cos(e.dashAng) * (e.speed * 3.1);
+            e.y += Math.sin(e.dashAng) * (e.speed * 3.1);
+            if (distP < e.r + 24) damagePlayer(e.dmg, e);
+          } else {
+            let moveA = toP + (Math.PI / 2) * e.strafeDir;
+            if (distP > 175) moveA = toP + 0.35 * e.strafeDir;
+            for (const pr of projs) {
+              if (pr.from === 'player' && Math.hypot(pr.x - e.x, pr.y - e.y) < 130) {
+                moveA = Math.atan2(pr.vy, pr.vx) + (Math.PI / 2) * e.strafeDir;
+                break;
+              }
+            }
+            e.x += Math.cos(moveA) * e.speed * slowM;
+            e.y += Math.sin(moveA) * e.speed * slowM;
+            e.cd1--;
+            if (e.cd1 <= 0 && distP < 250) {
+              e.cd1 = 65 + Math.floor(Math.random() * 55);
+              e.dashTimer = 14; e.dashAng = toP;
+              trails.push({ x: e.x, y: e.y, r: 34, life: 10, color: '#ffffff' });
+            }
+          }
+        } else if (e.nataType === 'mother_rui') {
+          e.x += Math.cos(toP + Math.PI * 0.65) * e.speed * 0.6 * slowM;
+          e.y += Math.sin(toP + Math.PI * 0.65) * e.speed * 0.6 * slowM;
+          e.cd1--; e.cd2--;
+          if (e.cd1 <= 0) {
+            e.cd1 = 78;
+            [-0.22, 0, 0.22].forEach(off => {
+              projs.push({ x: e.x, y: e.y, vx: Math.cos(toP + off) * 8.2, vy: Math.sin(toP + off) * 8.2, r: 14, dmg: e.dmg, color: '#ffffff', life: 55, from: 'enemy', owner: e });
+            });
+          }
+          if (e.cd2 <= 0 && enemies.length < 4) {
+            e.cd2 = 220;
+            const pHp = Math.round(3400 * df.hp);
+            enemies.push({
+              id: 590 + Math.random(), isNata: true, nataType: 'puppet_swordsman',
+              name: 'Марионетка', x: e.x + (Math.random() - 0.5) * 140, y: e.y + 70,
+              hp: pHp, maxHp: pHp, dmg: Math.round(580 * df.dmg), speed: 3.0 * df.spd, r: 21,
+              color: '#37474f', strafeDir: 1, cd1: 50, dashTimer: 0, dashAng: 0,
+              shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+            });
+          }
+        } else if (e.nataType === 'brother_spider') {
+          e.x += Math.cos(toP) * e.speed * 0.75 * slowM;
+          e.y += Math.sin(toP) * e.speed * 0.75 * slowM;
+          e.cd1--; e.cd2--;
+          if (e.cd1 <= 0) {
+            e.cd1 = 72;
+            projs.push({ x: e.x, y: e.y, vx: Math.cos(toP) * 8.8, vy: Math.sin(toP) * 8.8, r: 16, dmg: e.dmg, color: '#76ff03', life: 55, from: 'enemy', kind: 'spider_acid', owner: e });
+          }
+          if (e.cd2 <= 0 && enemies.length < 5) {
+            e.cd2 = 195;
+            const sHp = Math.round(2400 * df.hp);
+            for (let k = -1; k <= 1; k += 2) {
+              enemies.push({
+                id: 595 + Math.random(), isNata: true, nataType: 'human_spider',
+                name: 'Паук с лицом', x: e.x + k * 55, y: e.y + 40,
+                hp: sHp, maxHp: sHp, dmg: Math.round(480 * df.dmg), speed: 3.55 * df.spd, r: 16,
+                color: '#5d4037', shockTimer: 0, shockDmg: 0, slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+              });
+            }
+          }
+        } else if (e.nataType === 'human_spider') {
+          e.x += Math.cos(toP) * e.speed * slowM;
+          e.y += Math.sin(toP) * e.speed * slowM;
+          if (distP < e.r + 22) {
+            damagePlayer(e.dmg, e);
+            nata.spiderPoison = Math.max(nata.spiderPoison, 120);
+          }
+        } else if (e.nataType === 'father_rui') {
+          if (!e.phase2 && e.hp <= e.maxHp * 0.5) {
+            e.phase2 = true;
+            e.r = 46;
+            e.speed *= 1.22;
+            e.dmg = Math.round(e.dmg * 1.32);
+            e.color = '#8d6e63';
+            document.getElementById('boss-name').innerText = 'ОТЕЦ РУИ — ЛИНЬКА (ФАЗА 2!)';
+            trails.push({ x: e.x, y: e.y, r: 160, life: 24, color: '#ff5252' });
+          }
+          if (e.dashTimer > 0) {
+            e.dashTimer--;
+            e.x += Math.cos(e.dashAng) * (e.speed * 2.5);
+            e.y += Math.sin(e.dashAng) * (e.speed * 2.5);
+          } else {
+            e.x += Math.cos(toP) * e.speed * slowM;
+            e.y += Math.sin(toP) * e.speed * slowM;
+          }
+          e.cd1--; e.cd2--;
+          if (e.cd2 <= 0) {
+            e.cd2 = e.phase2 ? 110 : 155;
+            e.dashTimer = 16; e.dashAng = toP;
+          }
+          if (distP < e.r + 24 && e.cd1 <= 0) {
+            e.cd1 = e.phase2 ? 32 : 44;
+            damagePlayer(e.dmg, e);
+            player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(toP) * (e.phase2 ? 145 : 105)));
+            player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(toP) * (e.phase2 ? 145 : 105)));
+            trails.push({ x: player.x, y: player.y, r: 52, life: 14, color: '#ffab40' });
+          }
+        } else if (e.nataType === 'boss_rui') {
+          if (e.ruiPhase === 1 && e.hp <= e.maxHp * 0.66) {
+            e.ruiPhase = 2;
+            e.dmg = Math.round(e.dmg * 1.25);
+            e.speed *= 1.15;
+            e.name = 'Руи (Фаза 2: Злость)';
+            document.getElementById('boss-name').innerText = 'РУИ — ФАЗА 2: ЗЛОСТЬ';
+            trails.push({ x: e.x, y: e.y, r: 140, life: 20, color: '#ffffff' });
+          } else if (e.ruiPhase === 2 && e.hp <= e.maxHp * 0.33) {
+            e.ruiPhase = 3;
+            e.dmg = Math.round(e.dmg * 1.3);
+            e.speed *= 1.15;
+            e.color = '#b71c1c';
+            e.name = 'Руи (Фаза 3: ЯРОСТЬ)';
+            document.getElementById('boss-name').innerText = 'РУИ — ФАЗА 3: КРОВАВАЯ ЯРОСТЬ';
+            trails.push({ x: e.x, y: e.y, r: 170, life: 26, color: '#ff1744' });
+          }
+          let moveA = toP + (Math.PI * 0.55) * e.strafeDir;
+          if (distP > 210) moveA = toP + 0.3 * e.strafeDir;
+          if (e.ruiPhase >= 2) {
+            for (const pr of projs) {
+              if (pr.from === 'player' && Math.hypot(pr.x - e.x, pr.y - e.y) < 165) {
+                moveA = Math.atan2(pr.vy, pr.vx) + (Math.PI / 2) * e.strafeDir;
+                e.strafeDir *= -1;
+                break;
+              }
+            }
+          }
+          e.x += Math.cos(moveA) * e.speed * slowM;
+          e.y += Math.sin(moveA) * e.speed * slowM;
+          e.cd1--; e.cd2--;
+          if (e.cd1 <= 0) {
+            e.cd1 = e.ruiPhase === 3 ? 38 : (e.ruiPhase === 2 ? 48 : 62);
+            const cnt = e.ruiPhase === 3 ? 5 : (e.ruiPhase === 2 ? 3 : 2);
+            const col = e.ruiPhase === 3 ? '#ff1744' : '#ffffff';
+            for (let k = 0; k < cnt; k++) {
+              const off = (k - (cnt - 1) / 2) * 0.2;
+              projs.push({ x: e.x, y: e.y, vx: Math.cos(toP + off) * 10.2, vy: Math.sin(toP + off) * 10.2, r: 15, dmg: e.dmg, color: col, life: 55, from: 'enemy', owner: e });
+            }
+          }
+          if (e.ruiPhase === 3 && e.cd2 <= 0) {
+            e.cd2 = 135;
+            for (let rIdx = 0; rIdx < 10; rIdx++) {
+              const ra = (Math.PI * 2 / 10) * rIdx;
+              projs.push({ x: e.x, y: e.y, vx: Math.cos(ra) * 8.5, vy: Math.sin(ra) * 8.5, r: 14, dmg: Math.round(e.dmg * 0.8), color: '#ff1744', life: 55, from: 'enemy', owner: e });
+            }
+          }
+        } else if (e.nataType === 'sister_rui') {
+          let runA = Math.atan2(e.y - player.y, e.x - player.x);
+          if (e.x < 140 || e.x > ARENA - 140 || e.y < 140 || e.y > ARENA - 140) {
+            runA = Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
+          }
+          e.x = Math.max(40, Math.min(ARENA - 40, e.x + Math.cos(runA) * e.speed * slowM));
+          e.y = Math.max(40, Math.min(ARENA - 40, e.y + Math.sin(runA) * e.speed * slowM));
+          e.cd1--;
+          if (e.cd1 <= 0) {
+            e.cd1 = 46;
+            hazards.push({ x: e.x, y: e.y, r: 22, life: 360, dmg: 0, kind: 'sister_cocoon_dot' });
+          }
+        }
+      }
+
+      if (nata.arena) {
+        const dxB = e.x - nata.arena.x, dyB = e.y - nata.arena.y;
+        const dB = Math.hypot(dxB, dyB);
+        if (dB > nata.arena.r - e.r) {
+          e.x = nata.arena.x + (dxB / dB) * (nata.arena.r - e.r);
+          e.y = nata.arena.y + (dyB / dB) * (nata.arena.r - e.r);
+        }
+      }
+      e.walkPhase = (e.walkPhase || 0) + 0.25;
+      if (e.hp <= 0) enemies.splice(i, 1);
+      continue;
+    }
+
+             if (e.isBot) {
+
         
           
           
-             if (e.isBot) {
+          
       if (e.botHyperTimer > 0) e.botHyperTimer--;
       if (e.botCalm > 0) e.botCalm--;
       if (e.botInvis > 0) e.botInvis--;
@@ -6549,20 +6980,15 @@ function updateGame() {
           let toT = targetEnt ? Math.atan2(targetEnt.y - e.y, targetEnt.x - e.x) : Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
           const distCenter = Math.hypot(e.x - ARENA / 2, e.y - ARENA / 2);
 
-          if ((curMode === 'showdown' || curMode === 'duel') && distCenter > sdPoisonR - 95) {
-            toT = Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
-          } else if (targetEnt && !blocked) {
-            const keepD = (e.botType === 'shinobu' || e.botType === 'nezuko' || e.botType === 'akaza') ? 68 : 165;
-            if (e.hp < e.maxHp * 0.25 && bestD < 260) toT += Math.PI + e.strafeDir * 0.35;
-            else if (bestD > keepD + 45) toT += e.strafeDir * 0.3;
-            else if (bestD < keepD - 25) toT += Math.PI * 0.72 * e.strafeDir;
-            else toT += (Math.PI / 2) * e.strafeDir;
-          }
+                    
+                    const dKey = save.diff || 'normal';
+          const isSmart = (dKey === 'hard' || dKey === 'nightmare');
+          const isNightmare = (dKey === 'nightmare');
+          const lowHpThreshold = isNightmare ? 0.48 : (isSmart ? 0.38 : 0.25);
 
-          // Проверка стен по ширине тела бота и веерный поиск свободного обхода
           const isPathClear = (ang, distCheck) => {
             const perp = ang + Math.PI / 2;
-            const pad = e.r + 6;
+            const pad = e.r + 8;
             for (const off of [-pad, 0, pad]) {
               const sx = e.x + Math.cos(perp) * off;
               const sy = e.y + Math.sin(perp) * off;
@@ -6571,23 +6997,138 @@ function updateGame() {
             return true;
           };
 
-          if (!isPathClear(toT, 72)) {
+          
+                    // 1. Уклонение "Санс": чтение прицела игрока + расчёт траектории снарядов + рывок в сторону
+          if (e.sansDodgeCd > 0) e.sansDodgeCd--;
+          if (e.sansDashFrames > 0) e.sansDashFrames--;
+          let dodged = false;
+
+          const triggerSansDodge = (dangerAng, preferSign) => {
+            const s1 = dangerAng + (Math.PI * 0.56) * preferSign;
+            const s2 = dangerAng - (Math.PI * 0.56) * preferSign;
+            const chosen = isPathClear(s1, 82) ? s1 : (isPathClear(s2, 82) ? s2 : dangerAng + Math.PI);
+            toT = chosen;
+            dodged = true;
+            if (isNightmare && e.sansDodgeCd <= 0 && !e.isOnlineRemote) {
+              e.sansDodgeCd = 42;
+              e.sansDashFrames = 7;
+              e.sansDashAng = chosen;
+              trails.push({ x: e.x, y: e.y, r: 24, life: 8, color: 'rgba(124,224,255,0.45)' });
+            }
+          };
+
+          // А) На Кошмаре бот читает, когда ты целишься в него или готов выстрелить
+          if (isNightmare && !sdSpectating && targetEnt === player && bestD < 340 && !blocked) {
+            const playerAim = getAimAngle(sticks.aim);
+            const toBotFromP = Math.atan2(e.y - player.y, e.x - player.x);
+            const aimDiff = Math.atan2(Math.sin(toBotFromP - playerAim), Math.cos(toBotFromP - playerAim));
+            const playerAimingAtBot = sticks.aim.active || (Math.abs(aimDiff) < 0.34 && (performance.now() - player.lastShot > player.reload * 0.72));
+            if (playerAimingAtBot && Math.abs(aimDiff) < 0.42) {
+              triggerSansDodge(playerAim, aimDiff >= 0 ? 1 : -1);
+            }
+          }
+
+          // Б) Уклонение от уже выпущенных снарядов (проверка перпендикуляра к линии полёта пули)
+          if (!dodged && dKey !== 'easy') {
+            const detectR = isNightmare ? 275 : (isSmart ? 200 : 125);
+            for (const pr of projs) {
+              if ((pr.from === 'player') || (curMode === 'showdown' && pr.owner !== e)) {
+                const distP = Math.hypot(pr.x - e.x, pr.y - e.y);
+                if (distP < detectR) {
+                  const pAng = Math.atan2(pr.vy, pr.vx);
+                  const toBot = Math.atan2(e.y - pr.y, e.x - pr.x);
+                  const diffA = Math.atan2(Math.sin(toBot - pAng), Math.cos(toBot - pAng));
+                  const perpDist = Math.abs(Math.sin(diffA)) * distP;
+                  if (Math.cos(diffA) > 0 && perpDist < (e.r + (pr.r || 16) + (isNightmare ? 44 : 26))) {
+                    triggerSansDodge(pAng, diffA >= 0 ? 1 : -1);
+                    break;
+                  }
+                }
+              }
+            }
+          }
+
+
+
+          // 2. Выбор цели движения: зона яда -> побег за стену при малом HP -> обход стены к врагу -> позиционка
+          if (!dodged) {
+            if ((curMode === 'showdown' || curMode === 'duel') && distCenter > sdPoisonR - 115) {
+              toT = Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
+            } else if (targetEnt && e.hp < e.maxHp * lowHpThreshold) {
+              let coverWall = null, bestW = 420;
+              walls.forEach(w => {
+                const wx = w.x + w.w / 2, wy = w.y + w.h / 2;
+                const d = Math.hypot(wx - e.x, wy - e.y);
+                if (d < bestW && Math.hypot(wx - ARENA / 2, wy - ARENA / 2) < sdPoisonR - 80) {
+                  bestW = d; coverWall = { x: wx, y: wy };
+                }
+              });
+              if (coverWall && dKey !== 'easy') {
+                const awayFromT = Math.atan2(coverWall.y - targetEnt.y, coverWall.x - targetEnt.x);
+                const hideX = coverWall.x + Math.cos(awayFromT) * 58;
+                const hideY = coverWall.y + Math.sin(awayFromT) * 58;
+                toT = Math.atan2(hideY - e.y, hideX - e.x);
+              } else {
+                toT = Math.atan2(e.y - targetEnt.y, e.x - targetEnt.x) + e.strafeDir * 0.35;
+              }
+            } else if (targetEnt && blocked) {
+              // Враг за стеной: ищем ближайший угол стены, откуда открыт прострел
+              let bestCorner = null, bestScore = 99999;
+              walls.forEach(w => {
+                const padC = e.r + 22;
+                const corners = [
+                  { x: w.x - padC, y: w.y - padC },
+                  { x: w.x + w.w + padC, y: w.y - padC },
+                  { x: w.x - padC, y: w.y + w.h + padC },
+                  { x: w.x + w.w + padC, y: w.y + w.h + padC }
+                ];
+                corners.forEach(c => {
+                  if (c.x < 40 || c.x > ARENA - 40 || c.y < 40 || c.y > ARENA - 40) return;
+                  if (!lineBlockedByWall(e.x, e.y, c.x, c.y)) {
+                    const score = Math.hypot(c.x - e.x, c.y - e.y) + Math.hypot(targetEnt.x - c.x, targetEnt.y - c.y) * 0.85;
+                    if (score < bestScore) { bestScore = score; bestCorner = c; }
+                  }
+                });
+              });
+              if (bestCorner) toT = Math.atan2(bestCorner.y - e.y, bestCorner.x - e.x);
+            } else if (targetEnt && !blocked) {
+              const keepD = (e.botType === 'shinobu' || e.botType === 'nezuko' || e.botType === 'akaza') ? 72 : 185;
+              if (isSmart && e.cd1 > 16 && bestD < keepD + 45) {
+                toT += (Math.PI * 0.68) * e.strafeDir;
+              } else if (bestD > keepD + 45) {
+                toT += e.strafeDir * (isSmart ? 0.36 : 0.16);
+              } else if (bestD < keepD - 25) {
+                toT += Math.PI * 0.78 * e.strafeDir;
+              } else {
+                toT += (Math.PI / 2) * e.strafeDir;
+              }
+            } else if (!targetEnt) {
+              if (distCenter > sdPoisonR * 0.5) toT = Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
+              else toT += e.strafeDir * 0.05;
+            }
+          }
+
+          // 3. Веерный обход препятствий, чтобы не цепляться за края
+          if (!isPathClear(toT, 78)) {
             if (!e.avoidDir) e.avoidDir = Math.random() < 0.5 ? 1 : -1;
             let found = false;
-            for (let step = 1; step <= 8; step++) {
-              const delta = step * 0.38;
+            for (let step = 1; step <= 10; step++) {
+              const delta = step * 0.31;
               const a1 = toT + e.avoidDir * delta;
               const a2 = toT - e.avoidDir * delta;
-              if (isPathClear(a1, 68)) { toT = a1; found = true; break; }
-              if (isPathClear(a2, 68)) { toT = a2; e.avoidDir *= -1; found = true; break; }
+              if (isPathClear(a1, 74)) { toT = a1; found = true; break; }
+              if (isPathClear(a2, 74)) { toT = a2; e.avoidDir *= -1; found = true; break; }
             }
             if (!found) { toT += Math.PI; e.avoidDir *= -1; }
           }
 
+
           const prevX = e.x, prevY = e.y;
-          const bSpd = e.speed * (e.slowTimer > 0 ? 0.55 : 1) * (e.botHyperTimer > 0 ? 1.25 : 1);
-          e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(toT) * bSpd));
-          e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(toT) * bSpd));
+          const moveAngFinal = e.sansDashFrames > 0 ? e.sansDashAng : toT;
+          const dashBoost = e.sansDashFrames > 0 ? 2.15 : 1;
+          const bSpd = e.speed * dashBoost * (e.slowTimer > 0 ? 0.55 : 1) * (e.botHyperTimer > 0 ? 1.25 : 1);
+          e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(moveAngFinal) * bSpd));
+          e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(moveAngFinal) * bSpd));
           e.walkPhase += 0.25;
           resolveWalls(e, e.r, true);
 
@@ -6604,20 +7145,56 @@ function updateGame() {
           if (e.botGadgetCd <= 0) { e.botGadgetCd = save.diff === 'nightmare' ? 120 : 220; e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * 0.18)); trails.push({ x: e.x, y: e.y, r: 44, life: 16, color: '#4dff6b' }); }
         }
 
-        if (targetEnt) {
-          e.angle = Math.atan2(targetEnt.y - e.y, targetEnt.x - e.x); e.cd1--;
+                        if (targetEnt) {
+          const dKey = save.diff || 'normal';
+          const isEndgame = curMode === 'showdown' && (enemies.length + (sdSpectating ? 0 : 1)) <= 3;
+
+          // В финале катки боты на Сложном/Кошмаре активируют накопленный Гипер и Ульту для решающего боя
+          if (isEndgame && (dKey === 'hard' || dKey === 'nightmare') && !e.endgameBoosted) {
+            e.endgameBoosted = true;
+            e.botUltCharge = 100;
+            if (e.botHasHyper) e.botHyperCharge = 100;
+          }
+
+                    // Идеальное упреждение по вектору джойстика движения игрока
+          let aimX = targetEnt.x, aimY = targetEnt.y;
+          if ((dKey === 'hard' || dKey === 'nightmare') && targetEnt === player && sticks.move.active) {
+            const mLen = Math.hypot(sticks.move.dx, sticks.move.dy);
+            if (mLen > 4) {
+              const vx = (sticks.move.dx / mLen) * player.speed;
+              const vy = (sticks.move.dy / mLen) * player.speed;
+              const flightFrames = bestD / 11;
+              const mult = dKey === 'nightmare' ? 1.05 : 0.65;
+              aimX += vx * flightFrames * mult;
+              aimY += vy * flightFrames * mult;
+            }
+          }
+
+
+          const aimSpread = dKey === 'easy' ? (Math.random() - 0.5) * 0.34 : (dKey === 'normal' ? (Math.random() - 0.5) * 0.14 : 0);
+          e.angle = Math.atan2(aimY - e.y, aimX - e.x) + aimSpread;
+          e.cd1--;
+
           if (e.cd1 <= 0 && bestD < 340 && !blocked) {
-            e.cd1 = Math.max(18, Math.round(42 / df.botSkill));
-            e.botUltCharge = (e.botUltCharge || 0) + (save.diff === 'nightmare' ? 36 : 26);
-            if (e.botHasHyper) e.botHyperCharge = (e.botHyperCharge || 0) + (save.diff === 'nightmare' ? 28 : 16);
-            if (e.botHasHyper && e.botHyperCharge >= 100) { e.botHyperCharge = 0; e.botHyperTimer = 220; }
+            const humanDelay = dKey === 'easy' ? 24 : (dKey === 'normal' ? 12 : (dKey === 'hard' ? 3 : 0));
+            e.cd1 = (e.baseReloadFrames || 46) + humanDelay;
+            e.botUltCharge = (e.botUltCharge || 0) + (isEndgame ? 34 : 20);
+            if (e.botHasHyper) e.botHyperCharge = (e.botHyperCharge || 0) + (isEndgame ? 25 : 13);
+
+            if (e.botHasHyper && e.botHyperCharge >= 100 && bestD < 280) {
+              e.botHyperCharge = 0;
+              e.botHyperTimer = 240;
+            }
             const bDmg = Math.round(e.dmg * (e.botHyperTimer > 0 ? 1.25 : 1));
             const useUlt = e.botUltCharge >= 100;
             if (useUlt) e.botUltCharge = 0;
             fireBotAbility(e, e.angle, bestD, bDmg, useUlt, targetEnt);
-e.botInvis = 0;
+            e.botInvis = 0;
           }
         }
+
+
+
       }
       if (e.hp <= 0) { if (!e.isDummy && curMode !== 'training' && typeof progressQuests === 'function') progressQuests('kills', 1, player.type); enemies.splice(i, 1); }
       continue;
@@ -6794,24 +7371,24 @@ e.botInvis = 0;
   }
     for (let i = projs.length - 1; i >= 0; i--) {
     const p = projs[i];
-    if ((p.kind === 'arrow' || p.kind === 'akaza_homing' || p.kind === 'homing_sickle') && !(p.kind === 'arrow' && (sdSpectating || playerHidden))) {
+        if ((p.kind === 'arrow' || p.kind === 'akaza_homing' || p.kind === 'homing_sickle') && !(p.kind === 'arrow' && (sdSpectating || playerHidden))) {
       let tx = player.x, ty = player.y, hasT = p.kind === 'arrow';
       if (p.from === 'player') {
         let nearE = null, bestD = 99999;
-        enemies.forEach(e => { if (e.respawnDummy <= 0) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bestD) { bestD = d; nearE = e; } } });
+        enemies.forEach(e => { if (!(e.respawnDummy > 0)) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bestD) { bestD = d; nearE = e; } } });
         if (nearE) { tx = nearE.x; ty = nearE.y; hasT = true; }
-      } else if (p.kind === 'akaza_homing') {
+      } else if (p.kind === 'akaza_homing' || p.kind === 'homing_sickle') {
         let nearT = !sdSpectating && !playerHidden ? player : null, bestD = nearT ? Math.hypot(player.x - p.x, player.y - p.y) : 99999;
         enemies.forEach(e => { if (e !== p.owner) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bestD) { bestD = d; nearT = e; } } });
         if (nearT) { tx = nearT.x; ty = nearT.y; hasT = true; }
       }
-            if (hasT) {
+      if (hasT) {
         const ha = Math.atan2(ty - p.y, tx - p.x);
         if (p.kind === 'homing_sickle') {
           const curA = Math.atan2(p.vy, p.vx);
           const diff = Math.atan2(Math.sin(ha - curA), Math.cos(ha - curA));
-          const newA = curA + Math.max(-0.22, Math.min(0.22, diff));
-          const spd = 9.5;
+          const newA = curA + Math.max(-0.42, Math.min(0.42, diff));
+          const spd = 10.5;
           p.vx = Math.cos(newA) * spd;
           p.vy = Math.sin(newA) * spd;
         } else {
@@ -6820,8 +7397,8 @@ e.botInvis = 0;
           p.vy = p.vy * 0.88 + Math.sin(ha) * turn;
         }
       }
-
     }
+
     if ((p.kind === 'fire_tornado' || p.kind === 'shinobu_bug') && p.from === 'player') {
       let nearE = null, bestD = 99999;
       enemies.forEach(e => {
@@ -6840,61 +7417,7 @@ e.botInvis = 0;
       const sp = Math.hypot(p.vx, p.vy), na = Math.atan2(p.vy, p.vx) + (p.spinRate || 0.14);
       p.vx = Math.cos(na) * sp; p.vy = Math.sin(na) * sp;
     }
-    if (p.kind === 'z_god_bolt') {
-      p.zigTimer = (p.zigTimer || 0) - 1;
-      if (p.zigTimer <= 0) {
-        p.zigTimer = 2;
-        p.zigDir = -(p.zigDir || 1);
-        const turnAng = (p.baseAng || Math.atan2(p.vy, p.vx)) + p.zigDir * 0.78;
-        const sp = p.baseSpd || Math.hypot(p.vx, p.vy);
-        p.vx = Math.cos(turnAng) * sp;
-        p.vy = Math.sin(turnAng) * sp;
-      }
-      if (p.canSplit && p.life === 16) {
-        p.canSplit = false;
-        const bAng = p.baseAng || Math.atan2(p.vy, p.vx);
-        p.baseAng = bAng - 0.32;
-        projs.push({
-          x: p.x, y: p.y, vx: p.vx, vy: p.vy,
-          baseAng: bAng + 0.32, baseSpd: p.baseSpd, zigTimer: 2, zigDir: -(p.zigDir || 1), canSplit: false,
-          r: 15, dmg: Math.round(p.dmg * 0.65), color: p.color, life: p.life, from: p.from, kind: 'z_god_bolt',
-          poisonDur: p.poisonDur, poisonDmg: p.poisonDmg, slow: p.slow, bouncesLeft: 0, hitTargets: []
-        });
-        p.dmg = Math.round(p.dmg * 0.65);
-      }
-    }
-    if (p.kind === 'hantengu_cry') {
-      p.r = Math.min(p.maxR || 48, p.r + 1.3);
-    }
-    
-    if (p.kind === 'z_god_bolt') {
-      p.zigTimer = (p.zigTimer || 0) - 1;
-      if (p.zigTimer <= 0) {
-        p.zigTimer = 2;
-        p.zigDir = -(p.zigDir || 1);
-        const turnAng = (p.baseAng || Math.atan2(p.vy, p.vx)) + p.zigDir * 0.78;
-        const sp = p.baseSpd || Math.hypot(p.vx, p.vy);
-        p.vx = Math.cos(turnAng) * sp;
-        p.vy = Math.sin(turnAng) * sp;
-      }
-      if (p.canSplit && p.life === 16) {
-        p.canSplit = false;
-        const bAng = p.baseAng || Math.atan2(p.vy, p.vx);
-        p.baseAng = bAng - 0.32;
-        projs.push({
-          x: p.x, y: p.y, vx: p.vx, vy: p.vy,
-          baseAng: bAng + 0.32, baseSpd: p.baseSpd, zigTimer: 2, zigDir: -(p.zigDir || 1), canSplit: false,
-          r: 15, dmg: Math.round(p.dmg * 0.65), color: p.color, life: p.life, from: p.from, kind: 'z_god_bolt',
-          poisonDur: p.poisonDur, poisonDmg: p.poisonDmg, slow: p.slow, bouncesLeft: 0, hitTargets: []
-        });
-        p.dmg = Math.round(p.dmg * 0.65);
-      }
-    }
-    if (p.kind === 'hantengu_cry') {
-      p.r = Math.min(p.maxR || 48, p.r + 1.3);
-    }
-    
-    if (p.kind === 'z_god_bolt') {
+        if (p.kind === 'z_god_bolt') {
       p.zigTimer = (p.zigTimer || 0) - 1;
       if (p.zigTimer <= 0) {
         p.zigTimer = 3 + Math.floor(Math.random() * 2);
@@ -6907,7 +7430,6 @@ e.botInvis = 0;
       if (p.canSplit && p.life === 14) {
         p.canSplit = false;
         const bAng = p.baseAng || Math.atan2(p.vy, p.vx);
-        const sp = p.baseSpd || Math.hypot(p.vx, p.vy);
         p.baseAng = bAng - 0.24;
         projs.push({
           ...p, baseAng: bAng + 0.24, zigTimer: 2, zigDir: -(p.zigDir || 1), canSplit: false,
@@ -6916,9 +7438,10 @@ e.botInvis = 0;
         p.dmg = Math.round(p.dmg * 0.65);
       }
     }
-        if (p.kind === 'hantengu_cry') {
+    if (p.kind === 'hantengu_cry') {
       p.r = Math.min(p.maxR || 48, p.r + 1.3);
     }
+
     if (p.kind === 'tyul_snowball' && p.life % 4 === 0) {
       hazards.push({ x: p.x, y: p.y, r: 42, life: 150, dmg: Math.round(p.dmg * 0.16), kind: 'water_trail' });
     }
@@ -7070,10 +7593,12 @@ e.botInvis = 0;
 
     } else {
       if (curMode === 'rescue') hostages.forEach(h => { if (h.hp > 0 && p.life > 0 && Math.hypot(p.x - h.x, p.y - h.y) < p.r + 18) { h.hp -= Math.round(p.dmg * 0.25); p.life = 0; } });
-      if (p.life > 0 && !sdSpectating && Math.hypot(p.x - player.x, p.y - player.y) < p.r + 20) {
+            if (p.life > 0 && !sdSpectating && Math.hypot(p.x - player.x, p.y - player.y) < p.r + 20) {
         damagePlayer(p.dmg, p.owner);
+        if (p.kind === 'spider_acid') nata.spiderPoison = Math.max(nata.spiderPoison, 150);
         if (p.kind === 'arrow') { const ga = Math.atan2(p.vy, p.vx); gravity = { x: Math.cos(ga) * 4.5, y: Math.sin(ga) * 4.5, timer: 42 }; }
-        if (p.pullArm) { const pa = Math.atan2(p.oy - player.y, p.ox - player.x); player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(pa) * 95)); player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(pa) * 95)); }
+
+      if (p.pullArm) { const pa = Math.atan2(p.oy - player.y, p.ox - player.x); player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(pa) * 95)); player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(pa) * 95)); }
         p.life = 0;
       }
     }
@@ -7106,34 +7631,50 @@ e.botInvis = 0;
         });
       }
     }
-    if (h.kind === 'muichiro_mist') {
+        if (h.kind === 'muichiro_mist') {
       if (h.owner === 'bot') {
         if (h.bot && h.bot.hp > 0 && Math.hypot(h.bot.x - h.x, h.bot.y - h.y) <= h.r) h.bot.botInvis = 6;
         if (!sdSpectating && h.life % 20 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 20) damagePlayer(h.dmg, h.bot);
       } else if (h.hyperDmg && h.life % 20 === 0) {
-        enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r + 75) e.hp -= h.dmg; });
+        enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r + 75) e.hp -= h.dmg; });
       }
     }
 
-    if (h.kind === 'mist_slow') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.slowTimer = Math.max(e.slowTimer, 30); });
-            if (h.kind === 'water_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 25); if (h.dmg > 0 && h.life % 15 === 0) e.hp -= h.dmg; } });
-            if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
+    if (h.kind === 'mist_slow') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) e.slowTimer = Math.max(e.slowTimer, 30); });
+    if (h.kind === 'water_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 25); if (h.dmg > 0 && h.life % 15 === 0) e.hp -= h.dmg; } });
+    if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
     if (h.kind === 'koku_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { if (h.slow) e.slowTimer = Math.max(e.slowTimer, 20); if (h.life % 15 === 0) e.hp -= h.dmg; } });
 
-         if (h.kind === 'fire_pool') enemies.forEach(e => { if (!(e.respawnDummy > 0) && h.life % 15 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; addCharge(5); } });
-    if (h.kind === 'rui_web') enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen' && e.botType !== 'douma') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
+    if (h.kind === 'fire_pool') enemies.forEach(e => { if (!(e.respawnDummy > 0) && h.life % 15 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; addCharge(5); } });
+    if (h.kind === 'rui_web') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen' && e.botType !== 'douma') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
     if (h.kind === 'douma_ice') {
-      if (h.life % 45 === 0 && h.from !== 'bot') {
+      if (h.life % 36 === 0 && h.from !== 'bot') {
         const ia = Math.random() * Math.PI * 2;
-        projs.push({ x: h.x, y: h.y, vx: Math.cos(ia)*9.5, vy: Math.sin(ia)*9.5, r: 13, dmg: Math.round(h.dmg * 1.1), color: '#80ffff', life: 22, from: 'player', kind: 'ice_shard', slow: true });
+        projs.push({ x: h.x, y: h.y, vx: Math.cos(ia)*10.5, vy: Math.sin(ia)*10.5, r: 14, dmg: Math.round(h.dmg * 1.25), color: '#80ffff', life: 24, from: 'player', kind: 'ice_shard', slow: true });
       }
-      enemies.forEach(e => {
-        if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
-          e.slowTimer = Math.max(e.slowTimer, 25);
-          if (h.life % 20 === 0) { e.hp -= h.dmg; if (Math.hypot(e.x - h.x, e.y - h.y) < h.r * 0.55) e.sleepTimer = Math.max(e.sleepTimer, 24); }
+      if (h.from === 'bot') {
+        if (!sdSpectating && h.life % 15 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 20) {
+          damagePlayer(h.dmg, h.owner);
         }
-      });
+        enemies.forEach(e => {
+          if (e !== h.owner && !(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+            e.slowTimer = Math.max(e.slowTimer, 25);
+            if (h.life % 15 === 0) e.hp -= h.dmg;
+          }
+        });
+      } else {
+        enemies.forEach(e => {
+          if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+            e.slowTimer = Math.max(e.slowTimer, 25);
+            if (h.life % 12 === 0) {
+              e.hp -= h.dmg;
+              if (Math.hypot(e.x - h.x, e.y - h.y) < h.r * 0.65) e.sleepTimer = Math.max(e.sleepTimer, 24);
+            }
+          }
+        });
+      }
     }
+
 
     if (h.kind === 'tengen_bomb' && h.life === 1) {
       trails.push({ x: h.x, y: h.y, r: h.r, life: 16, color: '#ff6d00', giantFlower: true });
@@ -7150,9 +7691,18 @@ e.botInvis = 0;
         });
       }
     }
+    if (h.kind === 'nata_web_slow' && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 16) {
+      player.x -= (sticks.move.active ? (sticks.move.dx / (Math.hypot(sticks.move.dx, sticks.move.dy) || 1)) * player.speed * 0.48 : 0);
+      player.y -= (sticks.move.active ? (sticks.move.dy / (Math.hypot(sticks.move.dx, sticks.move.dy) || 1)) * player.speed * 0.48 : 0);
+    }
+    if (h.kind === 'sister_cocoon_dot' && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 18) {
+      nata.cocoonTrap = 108;
+      hazards.splice(i, 1);
+      continue;
+    }
+    if (h.kind === 'puddle' && !sdSpectating && h.life % 20 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
 
-        if (h.kind === 'puddle' && !sdSpectating && h.life % 20 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
-        if (h.kind === 'tyul_geyser' && h.life === 1) {
+         if (h.kind === 'tyul_geyser' && h.life === 1) {
       trails.push({ x: h.x, y: h.y, r: h.r, life: 14, color: '#4fc3f7', giantFlower: true });
       enemies.forEach(e => {
         if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
@@ -7212,12 +7762,54 @@ e.botInvis = 0;
       finishMatch(true);
     }
   }
-  if (curMode === 'hashira') {
+    if (curMode === 'hashira') {
     const hBoss = enemies.at(0);
     if (hBoss) { document.getElementById('boss-hp-fill').style.width = Math.max(0, (hBoss.hp / hBoss.maxHp) * 100) + '%'; document.getElementById('boss-hp-txt').innerText = Math.max(0, hBoss.hp); }
     else if (enemies.length === 0) { hashiraIdx++; if (hashiraIdx >= HASHIRA_ORDER.length) finishMatch(true); else { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35)); spawnHashiraBoss(hashiraIdx); } }
   }
+  if (curMode === 'natagumo' && nata.inCombat) {
+    const boss = enemies.find(x => x.isNataBoss) || enemies[0];
+    if (boss) {
+      document.getElementById('boss-hp-fill').style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%';
+      document.getElementById('boss-hp-txt').innerText = Math.max(0, boss.hp);
+    } else if (enemies.length === 0) {
+      nata.inCombat = false;
+      nata.arena = null;
+      hazards = hazards.filter(h => h.kind !== 'nata_web_slow');
+      if (nata.stage === 1) {
+        nata.stage = 2;
+        document.getElementById('hud-wave').innerText = 'Глава 2/6';
+        document.getElementById('boss-name').innerText = 'Иди в центр леса к поляне со скалой';
+        document.getElementById('boss-hp-txt').innerText = 'ПОИСК';
+        showStoryDialog('🌲 ПУТЬ ВГЛУБЬ ЛЕСА', 'Мечники повержены. Продвигайтесь в центр горы к большой скале на поляне.');
+      } else if (nata.stage === 2) {
+        nata.stage = 3;
+        document.getElementById('hud-wave').innerText = 'Глава 3/6';
+        document.getElementById('boss-name').innerText = 'Найди деревянный домик в паутине на краю карты';
+        document.getElementById('boss-hp-txt').innerText = 'ПОИСК';
+        showStoryDialog('🕸️ ДАЛЬШЕ ПО ТРОПЕ', 'Мать Руи пала. Ищите деревянный домик, опутанный паутиной, на юго-востоке леса.');
+      } else if (nata.stage === 3) {
+        nata.stage = 4;
+        document.getElementById('hud-wave').innerText = 'Глава 4/6';
+        document.getElementById('boss-name').innerText = 'Найди горную реку на севере карты';
+        document.getElementById('boss-hp-txt').innerText = 'ПОИСК';
+        showStoryDialog('🌊 К ГОРНОЙ РЕКЕ', 'Брат-паук уничтожен. Отправляйтесь к речке в северной части горы.');
+      } else if (nata.stage === 4) {
+        nata.stage = 5;
+        document.getElementById('hud-wave').innerText = 'Глава 5/6';
+        document.getElementById('boss-name').innerText = 'Найди поляну Руи (северо-запад)';
+        document.getElementById('boss-hp-txt').innerText = 'ПОИСК';
+        showStoryDialog('🕸️ ЛОГОВО 5-Й НИЗШЕЙ ЛУНЫ', 'Отец Руи повержен! Остался сам Руи на поляне в глубине горы.');
+      } else if (nata.stage === 5) {
+        nata.stage = 6;
+        showStoryDialog('🏃‍♀️ БЕГСТВО СЕСТРЫ РУИ', 'Руи повержен! Его старшая сестра в ужасе убегает по лесу — догоните её и не наступайте на белые точки паутины!', () => startNatagumoStage(6));
+      } else if (nata.stage === 6) {
+        finishMatch(true);
+      }
+    }
+  }
 }
+
 
   
 function drawAimOverlay() {
@@ -7251,8 +7843,37 @@ function drawGame() {
   if (player.inosukeVision > 0) ctx.filter = 'grayscale(100%) contrast(130%)';
   ctx.translate(-camX, -camY);
 
-  ctx.fillStyle = curMode === 'rescue' ? '#0e1d14' : (curMode === 'training' ? '#2c3554' : (curMode === 'showdown' ? '#3d3422' : (curMode === 'hashira' ? '#2b2440' : '#264d24')));
+    ctx.fillStyle = curMode === 'natagumo' ? '#0b1412' : (curMode === 'rescue' ? '#0e1d14' : (curMode === 'training' ? '#2c3554' : (curMode === 'showdown' ? '#3d3422' : (curMode === 'hashira' ? '#2b2440' : '#264d24'))));
   ctx.fillRect(0, 0, ARENA, ARENA);
+
+  if (curMode === 'natagumo') {
+    const lms = nata.landmarks;
+    ctx.fillStyle = '#1565c0'; ctx.beginPath(); ctx.ellipse(lms.river.x, lms.river.y, 175, 65, -0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#80d8ff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#78909c'; ctx.beginPath(); ctx.arc(lms.pebble.x, lms.pebble.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#455a64'; ctx.beginPath(); ctx.ellipse(lms.motherRock.x, lms.motherRock.y, 52, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4e342e'; ctx.fillRect(lms.house.x - 45, lms.house.y - 38, 90, 76); ctx.strokeRect(lms.house.x - 45, lms.house.y - 38, 90, 76);
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(lms.house.x, lms.house.y, 56, 0, Math.PI * 2); ctx.stroke();
+    nata.trees.forEach(tr => {
+      ctx.fillStyle = '#060c0a'; ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#162924'; ctx.lineWidth = 2; ctx.stroke();
+    });
+    if (nata.inCombat && nata.arena) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'; ctx.lineWidth = 5; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.arc(nata.arena.x, nata.arena.y, nata.arena.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (!nata.inCombat) {
+      const targetLm = [null, lms.pebble, lms.motherRock, lms.house, lms.river, lms.ruiGlade][nata.stage];
+      if (targetLm) {
+        const pa = Math.atan2(targetLm.y - player.y, targetLm.x - player.x);
+        ctx.fillStyle = '#ffdf33'; ctx.beginPath();
+        ctx.arc(player.x + Math.cos(pa) * 44, player.y + Math.sin(pa) * 44, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
   ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 2;
   for (let x = 0; x <= ARENA; x += 90) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ARENA); ctx.stroke(); }
   for (let y = 0; y <= ARENA; y += 90) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(ARENA, y); ctx.stroke(); }
@@ -7376,7 +7997,18 @@ function drawGame() {
       ctx.strokeStyle = h.life < 20 ? '#ff1744' : '#ffca28'; ctx.lineWidth = 2.5; ctx.stroke();
       return;
     }
+            if (h.kind === 'nata_web_slow') {
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      return;
+    }
+    if (h.kind === 'sister_cocoon_dot') {
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ff80ab'; ctx.lineWidth = 3; ctx.stroke();
+      return;
+    }
         if (h.kind === 'rui_web') {
+
       ctx.fillStyle = h.isRed ? 'rgba(255, 23, 68, 0.24)' : 'rgba(255, 255, 255, 0.22)';
       ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = h.isRed ? '#ff1744' : '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
@@ -7491,14 +8123,18 @@ function drawGame() {
     ctx.restore();
   });
   drawAimOverlay();
-
     enemies.forEach(e => {
     if (e.respawnDummy > 0) return;
           if (e.isBot && e.botInvis > 0 && Math.hypot(e.x - player.x, e.y - player.y) > 95) return;
-        if (e.isBot) {
+        if (e.isNata && e.nataType === 'boss_rui') {
+      drawCharacter(ctx, 'rui', e.x, e.y, e.r, e.angle || 0, e.walkPhase || 0, e.ruiPhase === 3, null);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(e.name, e.x, e.y - e.r - 16);
+    } else if (e.isBot) {
       drawCharacter(ctx, e.botType, e.x, e.y, e.r, e.angle, e.walkPhase, e.botHyperTimer > 0, { enmuTrain: e.botTrain });
       ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(e.name + (e.botHasHyper ? ' 🟣' : ''), e.x, e.y - e.r - 16);
+
     } else if (e.isMuzanBoss) {
       ctx.save(); ctx.translate(e.x, e.y);
       const r = e.r;
@@ -7586,8 +8222,14 @@ function drawGame() {
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 118, whipA + 0.2, whipA + Math.PI * 1.15); ctx.stroke();
       ctx.restore();
     }
-    if (player.invuln <= 0 || Math.floor(player.invuln / 3) % 2 === 0) drawCharacter(ctx, player.type, player.x, player.y, 22, player.angle, player.walkPhase, player.hyperTimer > 0, player);
-                if (player.type === 'akaza' && (player.akazaStage || 0) > 0) {
+        if (player.invuln <= 0 || Math.floor(player.invuln / 3) % 2 === 0) drawCharacter(ctx, player.type, player.x, player.y, 22, player.angle, player.walkPhase, player.hyperTimer > 0, player);
+    if (curMode === 'natagumo' && nata.cocoonTrap > 0) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(player.x, player.y, 26, 32, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
+    }
+
+    if (player.type === 'akaza' && (player.akazaStage || 0) > 0) {
       const labels = ['', 'I • УРОН', 'II • СКОРОСТЬ', 'III • ДАЛЬНОСТЬ', 'IV • МАКС'];
       ctx.fillStyle = '#00e5ff';
       ctx.font = 'bold 11px sans-serif';
@@ -7886,7 +8528,14 @@ function finishMatch(win) {
     progressText = `Побеждено бойцов соперника: <b>${killed}/3</b> (${duelState.isOnline ? 'Онлайн' : df.label})`;
     const multDiff = duelState.isOnline ? 1 : df.rew;
     tr = win ? Math.max(9, Math.round(12 * multDiff)) : (killed === 2 ? -1 : -3);
+  } else if (curMode === 'natagumo') {
+    const cleared = win ? 6 : Math.max(0, nata.stage - 1);
+    ratio = win ? 1.85 : (cleared / 12);
+    progressText = `Гора Натагумо — пройдено глав: <b>${cleared}/6</b>`;
+    const losePenalty = save.diff === 'nightmare' ? -4 : (save.diff === 'hard' ? -3 : (save.diff === 'normal' ? -2 : -1));
+    tr = win ? Math.max(18, Math.round(28 * df.rew)) : losePenalty;
   } else {
+
 
 
     const rank = win ? 1 : (sdPlayerRank || 10); ratio = (11 - rank) / 10;
@@ -7941,18 +8590,23 @@ function finishMatch(win) {
   document.getElementById('res-info').innerHTML = `${progressText}<br>Сложность: <b>${df.label}</b><br>🏆 Общие кубки: <b style="color:${trColor}">${trSign}</b><br>⚔️ Кубки (${BRAWLERS[bId].name.split(' ').at(0)}): <b style="color:${trColor}">${trSign}</b> (Всего: ${newBTr})${primeAlert}<br>🪙 Монеты: <b>+${co}</b><br>🎟️ Жетоны: <b>+${tk}</b>`;
   document.getElementById('result-overlay').classList.add('active');
 }
-function exitToMenu() {
+  function exitToMenu() {
   stopDuelNetwork(); duelState.active = false;
+  const sb = document.getElementById('story-banner'); if (sb) sb.style.display = 'none';
   matchOver = true; if (loopId) cancelAnimationFrame(loopId);
+
 document.getElementById('game-screen').classList.remove('active');
   document.getElementById('menu-screen').classList.add('active');
   saveGame(); updateMenuUI();
 }
-  if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').then(reg => {
-    reg.update(); // Проверяет обновления при каждом входе
-  }).catch(() => {});
-}
+    if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => r.unregister());
+    });
+  }
+  if ('caches' in window) {
+    caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+  }
 </script>
 </body>
 </html>
