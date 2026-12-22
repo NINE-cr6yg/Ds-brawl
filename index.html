@@ -319,8 +319,8 @@
 
 <script>
 const SAVE_KEY = 'ds_brawl_full_v11';
-    const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'tanjiro_sun', 'zenitsu_god', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'nakime', 'sanemi', 'gyomei', 'hantengu', 'douma', 'akaza', 'kokushibo'];
-  const SLAYER_RANKS = [
+  const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'tanjiro_sun', 'zenitsu_god', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'nakime', 'sanemi', 'gyomei', 'hantengu', 'douma', 'tyulenek', 'akaza', 'kokushibo'];
+      const SLAYER_RANKS = [
   { rank: 1, name: 'Мидзуното', req: 600, icon: '⚔️1', color: '#90a4ae' },
   { rank: 2, name: 'Мидзуноэ', req: 1100, icon: '⚔️2', color: '#b0bec5' },
   { rank: 3, name: 'Каното', req: 1800, icon: '⚔️3', color: '#81d4fa' },
@@ -730,7 +730,7 @@ tamayo: {
   },
   gyutaro: {
     id: 'gyutaro', name: 'ГЮТАРО (6-Я ВЫСШАЯ ЛУНА)', rarity: 'Мифический', rColor: '#ff2a55', creditsReq: 1900,
-    primeTitle: 'Безужержная ярость',
+    primeTitle: 'Безудержная ярость',
     primeTitle2: 'Кровавый Жнец',
     role: 'Магия крови • Кровавые серпы', baseHp: 6300, baseDmg: 1050, speed: 4.05, range: 245, reload: 740,
     quote: '«Мы с сестрой всегда вместе... В аду или где угодно, мы неразлучны!»',
@@ -963,6 +963,27 @@ tamayo: {
     ],
     hyperPrice: 1100
   },
+  tyulenek: {
+    id: 'tyulenek', name: 'ТЮЛЕНЕК', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
+    primeTitle: 'Король Проруби', primeTitle2: 'Пушистая Легенда',
+    role: 'Дыхание Арктики • Сюрприз', baseHp: 6900, baseDmg: 1050, speed: 3.95, range: 230, reload: 740,
+    quote: '«Уи-и-и! Хлоп-хлоп ластами и плюх в прорубь!»',
+    hobby: 'Катание на пузике и ловля рыбки.',
+    rumor: 'Забрёл на Финальный отбор прямо с северной льдины.',
+        attackDesc: 'Ледяные гейзеры: пускает линию из 3 фонтанчиков воды, бьющих из-под земли по очереди.',
+    ultDesc: '3 ульты по очереди: 💦 Бомбочка (всплеск + лужа), 🛷 Турбо-пузико (рывок с оглушением), ❄️ Снежный ком (пробивает врагов, сильно отбрасывает и оставляет ледяной след с уроном).',
+    hyperDesc: 'Запускает ВСЕ 3 ульты одновременно!',
+    gadgets: [
+      { id: 'g1', name: 'Запасной фокус', cd: 4.5, price: 350, desc: 'Меняет текущую ульту на другую и даёт щит на 1.5 сек.' },
+      { id: 'g2', name: 'Вкусная рыбёшка', cd: 5.5, price: 350, desc: 'Лечит 22% HP и заряжает +20% ульты.' }
+    ],
+    starPowers: [
+      { id: 'sp1', name: 'Толстый жирок', price: 650, desc: 'Получает на 35% меньше урона при активации ульты.' },
+      { id: 'sp2', name: 'Мыльная пена', price: 650, desc: 'Пузыри замедляют врагов, а ульты бьют на 20% сильнее.' }
+    ],
+    hyperPrice: 1100
+  },
+
     akaza: {
 
     id: 'akaza', name: 'АКАЗА (3-Я ВЫСШАЯ ЛУНА)', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
@@ -2259,13 +2280,25 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
         ctx.fillStyle = '#d50000'; ctx.beginPath(); ctx.arc(r * pos, 0, 0.9, 0, Math.PI * 2); ctx.fill();
       });
       // Резная фиолетово-золотая гарда (цуба)
-      ctx.fillStyle = '#7b1fa2'; ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 1.4;
+            ctx.fillStyle = '#7b1fa2'; ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.ellipse(r * 0.74, 0, 3.5, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
+  } else if (type === 'tyulenek') {
+    ctx.fillStyle = hyperOn ? '#ce93d8' : '#eceff1'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(-r * 0.9, 4, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(r * 0.9, 4, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = hyperOn ? '#f3e5f5' : '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-r * 0.27, -4, 4, 0, Math.PI * 2); ctx.arc(r * 0.27, -4, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * 0.3, -5.5, 1.5, 0, Math.PI * 2); ctx.arc(r * 0.24, -5.5, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.ellipse(0, 1, 4, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#37474f'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-7, 2); ctx.lineTo(-14, 1); ctx.moveTo(7, 2); ctx.lineTo(14, 1); ctx.stroke();
   }
     ctx.restore();
 }
+
 function updateMenuUI() {
 
   checkSlayerRankState();
@@ -4671,7 +4704,15 @@ function fireAttack() {
     });
     } else if (player.type === 'nakime') {
     projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 22, dmg, color: '#e040fb', life: 23, from: 'player', kind: 'slash', knock: true, slow: player.sp === 'sp1' });
-      } else if (player.type === 'douma') {
+          } else if (player.type === 'tyulenek') {
+    for (let g = 1; g <= 3; g++) {
+      const dist = g * 74;
+      const gx = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ang) * dist));
+      const gy = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ang) * dist));
+      hazards.push({ x: gx, y: gy, r: 34 + g * 5, life: g * 5, dmg: Math.round(dmg * 0.62), kind: 'tyul_geyser', slow: player.sp === 'sp2' });
+    }
+  } else if (player.type === 'douma') {
+
     [-0.18, 0, 0.18].forEach(off => {
       projs.push({ x: player.x, y: player.y, vx: Math.cos(ang + off)*11.5, vy: Math.sin(ang + off)*11.5, r: 15, dmg: Math.round(dmg * 0.48), color: '#80ffff', life: 24, from: 'player', kind: 'ice_shard', slow: true });
     });
@@ -5187,7 +5228,31 @@ function useUltimate(customAng) {
           const wLen = hyper ? 150 : 95, wx = nx + Math.cos(ang) * 44, wy = ny + Math.sin(ang) * 44, isH = Math.abs(Math.cos(ang)) < 0.7;
         const nw = { x: wx - (isH ? wLen / 2 : 14), y: wy - (isH ? 14 : wLen / 2), w: isH ? wLen : 28, h: isH ? 28 : wLen, nakimeWall: true };
     walls.push(nw); setTimeout(() => { const wi = walls.indexOf(nw); if (wi >= 0) walls.splice(wi, 1); }, 4000);
-        } else if (player.type === 'douma') {
+          } else if (player.type === 'tyulenek') {
+    const uDmg = Math.round(dmg * (player.sp === 'sp2' ? 1.2 : 1));
+    if (player.sp === 'sp1') player.obanaiShield = 90;
+    const u = player.tyulUlt || 0;
+    const doBomb = () => {
+      const d = getWallClipDist(player.x, player.y, ang, 155);
+      player.x = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ang)*Math.max(0, d - 15)));
+      player.y = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ang)*Math.max(0, d - 15)));
+      trails.push({ x: player.x, y: player.y, r: 140, life: 20, color: '#4fc3f7', giantFlower: true });
+      hazards.push({ x: player.x, y: player.y, r: 140, life: 170, dmg: Math.round(uDmg * 0.2), kind: 'water_trail' });
+      enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 145) e.hp -= Math.round(uDmg * 1.4); });
+    };
+    const doSlide = () => {
+      player.obanaiDash = 16; player.invuln = Math.max(player.invuln, 24);
+      trails.push({ x: player.x, y: player.y, r: 55, life: 16, color: '#e1f5fe' });
+      enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 130) { e.hp -= Math.round(uDmg * 1.3); e.sleepTimer = Math.max(e.sleepTimer, 60); } });
+    };
+        const doSnow = () => {
+      projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*9.5, vy: Math.sin(ang)*9.5, r: 34, dmg: Math.round(uDmg * 2.2), color: '#e1f5fe', life: 34, from: 'player', kind: 'tyul_snowball', hitList: [] });
+    };
+
+    if (hyper) { doSnow(); doSlide(); doBomb(); }
+    else { if (u === 0) doBomb(); else if (u === 1) doSlide(); else doSnow(); player.tyulUlt = (u + 1) % 3; }
+  } else if (player.type === 'douma') {
+
     if (player.sp === 'sp2') player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.16));
     const uDmg = Math.round(dmg * (player.sp === 'sp1' ? 0.54 : 0.40));
     hazards.push({ x: player.x, y: player.y, r: hyper ? 215 : 160, life: 240, dmg: uDmg, kind: 'douma_ice', isHyper: hyper });
@@ -5592,7 +5657,11 @@ function useGadget(customAng) {
         } else {
       projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*9.5, vy: Math.sin(ang)*9.5, r: 15, dmg: Math.round(player.dmg * 0.85), color: '#ff4081', life: 32, from: 'player', kind: 'akaza_homing', slow: true });
     }
-        } else if (player.type === 'douma') {
+          } else if (player.type === 'tyulenek') {
+    if (player.gadget === 'g1') { player.tyulUlt = ((player.tyulUlt || 0) + 1) % 3; player.obanaiShield = 90; trails.push({ x: player.x, y: player.y, r: 48, life: 16, color: '#81d4fa' }); }
+    else { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.22)); if (curMode !== 'training') player.ultCharge = Math.min(100, player.ultCharge + 20); trails.push({ x: player.x, y: player.y, r: 50, life: 16, color: '#4fc3f7' }); }
+  } else if (player.type === 'douma') {
+
     if (player.gadget === 'g1') {
       trails.push({ x: player.x, y: player.y, r: 140, life: 22, color: '#80ffff', kind: 'gyomei_spin_ring' });
       enemies.forEach(e => { if (e.respawnDummy <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 145) { e.hp -= Math.round(player.dmg * 0.85); e.sleepTimer = Math.max(e.sleepTimer, 72); } });
@@ -5956,7 +6025,10 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
         } else {
       projs.push({ x: e.x, y: e.y, vx: Math.cos(ang)*10.5, vy: Math.sin(ang)*10.5, r: 20, dmg: bDmg, color: '#e040fb', life: 23, from: 'bot', owner: e, kind: 'slash' });
     }
-        } else if (bt === 'douma') {
+          } else if (bt === 'tyulenek') {
+    [-0.22, 0, 0.22].forEach(off => projs.push({ x: e.x, y: e.y, vx: Math.cos(ang + off)*10.5, vy: Math.sin(ang + off)*10.5, r: 12, dmg: Math.round(bDmg * 0.35), color: '#80ffff', life: 23, from: 'bot', owner: e, kind: 'ice_shard' }));
+  } else if (bt === 'douma') {
+
     if (useUlt) hazards.push({ x: e.x, y: e.y, r: 150, life: 180, dmg: Math.round(bDmg * 0.28), kind: 'douma_ice', from: 'bot', owner: e });
     else [-0.18, 0, 0.18].forEach(off => projs.push({ x: e.x, y: e.y, vx: Math.cos(ang+off)*11.5, vy: Math.sin(ang+off)*11.5, r: 15, dmg: Math.round(bDmg * 0.45), color: '#80ffff', life: 24, from: 'bot', owner: e, kind: 'ice_shard' }));
   } else if (bt === 'tanjiro_sun') {
@@ -6844,11 +6916,14 @@ e.botInvis = 0;
         p.dmg = Math.round(p.dmg * 0.65);
       }
     }
-    if (p.kind === 'hantengu_cry') {
+        if (p.kind === 'hantengu_cry') {
       p.r = Math.min(p.maxR || 48, p.r + 1.3);
     }
+    if (p.kind === 'tyul_snowball' && p.life % 4 === 0) {
+      hazards.push({ x: p.x, y: p.y, r: 42, life: 150, dmg: Math.round(p.dmg * 0.16), kind: 'water_trail' });
+    }
             p.x += p.vx; p.y += p.vy; p.life--;
-    
+
         if (p.kind === 'thunder_dragon' && p.leaveSparks && p.life % 5 === 0) hazards.push({ x: p.x, y: p.y, r: 30, life: 85, dmg: Math.round(p.dmg * 0.14), kind: 'fire_pool' });
     if (p.kind === 'zohaku_dragon') {
       if (p.phase === 'out') {
@@ -6917,13 +6992,15 @@ e.botInvis = 0;
         if (e.respawnDummy > 0 || p.life <= 0) return;
                 if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
           if (p.kind === 'fire_tornado') { if (p.life % 15 === 0) e.hp -= p.dmg; return; }
-          if (['obi_weave', 'blood_spiral', 'giant_snake', 'thunder_dragon', 'zohaku_dragon', 'wood_dragon_shot', 'hantengu_roar', 'hantengu_cry'].includes(p.kind)) {
+                    if (['obi_weave', 'blood_spiral', 'giant_snake', 'thunder_dragon', 'zohaku_dragon', 'wood_dragon_shot', 'hantengu_roar', 'hantengu_cry', 'tyul_snowball'].includes(p.kind)) {
             p.hitList = p.hitList || []; if (p.hitList.includes(e)) return; p.hitList.push(e); e.hp -= p.dmg;
+            if (p.kind === 'tyul_snowball') { const ka = Math.atan2(p.vy, p.vx); e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(ka) * 125)); e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(ka) * 125)); resolveWalls(e, e.r, true); e.slowTimer = 120; }
             if (p.kind === 'hantengu_roar') e.sleepTimer = Math.max(e.sleepTimer, 90);
             if (p.kind === 'hantengu_cry') e.fearTimer = Math.max(e.fearTimer, 22);
             if ((p.poison || p.poisonDur) && e.botType !== 'tengen') { e.shockTimer = p.poisonDur || 120; e.shockDmg = p.poisonDmg; }
             if (p.onHitHeal) p.onHitHeal(); addCharge(16); return;
           }
+
 
                     if (p.kind === 'kaigaku_orb' || p.kind === 'z_god_bolt') {
 
@@ -7075,9 +7152,20 @@ e.botInvis = 0;
     }
 
         if (h.kind === 'puddle' && !sdSpectating && h.life % 20 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
+        if (h.kind === 'tyul_geyser' && h.life === 1) {
+      trails.push({ x: h.x, y: h.y, r: h.r, life: 14, color: '#4fc3f7', giantFlower: true });
+      enemies.forEach(e => {
+        if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+          e.hp -= h.dmg;
+          if (h.slow) e.slowTimer = Math.max(e.slowTimer, 65);
+          addCharge(11);
+        }
+      });
+    }
     if ((h.kind === 'slam' || h.kind === 'ground_hand') && h.life === 1) {
-      if (!sdSpectating && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
-      if (curMode === 'rescue') hostages.forEach(ho => { if (ho.hp > 0 && Math.hypot(ho.x - h.x, ho.y - h.y) < h.r) ho.hp -= Math.round(h.dmg * 0.35); });
+
+     if (!sdSpectating && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
+      if (curMode === 'rescue') hostages.forEach(ho => { if (ho.hp > 0 && Math.hypot(ho.x - h.x, ho.y - h.y) < h.r) ho.hp -= Math.round(h.dmg * 2.4); });
     }
     if (h.life <= 0) hazards.splice(i, 1);
   }
@@ -7499,13 +7587,18 @@ function drawGame() {
       ctx.restore();
     }
     if (player.invuln <= 0 || Math.floor(player.invuln / 3) % 2 === 0) drawCharacter(ctx, player.type, player.x, player.y, 22, player.angle, player.walkPhase, player.hyperTimer > 0, player);
-        if (player.type === 'akaza' && (player.akazaStage || 0) > 0) {
+                if (player.type === 'akaza' && (player.akazaStage || 0) > 0) {
       const labels = ['', 'I • УРОН', 'II • СКОРОСТЬ', 'III • ДАЛЬНОСТЬ', 'IV • МАКС'];
       ctx.fillStyle = '#00e5ff';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(labels[player.akazaStage] || 'MAX', player.x, player.y - 32);
     }
+    if (player.type === 'tyulenek') {
+      ctx.fillStyle = '#80ffff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(['💦 БОМБОЧКА', '🛷 ПУЗИКО', '❄️ КОМ'][player.tyulUlt || 0], player.x, player.y - 32);
+    }
+
 
   }
   projs.forEach(p => {
