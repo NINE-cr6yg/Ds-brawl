@@ -4483,10 +4483,11 @@ function addCharge(amt) {
   if (player.type === 'enmu') mult = 0.52;
   if (player.type === 'muichiro') mult = 0.26;
     if (player.type === 'mitsuri') mult = 0.34;
-      if (player.type === 'kanae') mult = 0.68;
+    if (player.type === 'kanae') mult = 0.68;
+  if (player.type === 'douma') mult = 0.63;
   if (player.type === 'zenitsu_god') mult = 0.82;
   if (player.type === 'kokushibo') mult = 0.88;
-  if (player.type === 'sanemi') mult = 0.52;
+      if (player.type === 'sanemi') mult = 0.52;
   if (player.type === 'akaza' && !player.akazaRanged) mult = 0.65;
   player.ultCharge = Math.min(100, player.ultCharge + amt * mult);
   if (player.hasHyper && player.hyperTimer <= 0) player.hyperCharge = Math.min(100, player.hyperCharge + amt * 0.65 * mult);
