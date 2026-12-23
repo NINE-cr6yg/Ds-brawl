@@ -7140,10 +7140,12 @@ function updateGame() {
         }
 
 
-        if (e.botHasGadget && e.hp < e.maxHp * 0.65) {
+                const healGadgetBots = ['nezuko', 'yushiro', 'kanao', 'tamayo', 'shinobu', 'mitsuri', 'giyu', 'gyomei', 'gyokko', 'hantengu', 'tyulenek', 'kokushibo'];
+        if (e.botHasGadget && healGadgetBots.includes(e.botType) && e.hp < e.maxHp * 0.65) {
           e.botGadgetCd--;
           if (e.botGadgetCd <= 0) { e.botGadgetCd = save.diff === 'nightmare' ? 120 : 220; e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * 0.18)); trails.push({ x: e.x, y: e.y, r: 44, life: 16, color: '#4dff6b' }); }
         }
+
 
                         if (targetEnt) {
           const dKey = save.diff || 'normal';
@@ -7702,16 +7704,17 @@ function updateGame() {
     }
     if (h.kind === 'puddle' && !sdSpectating && h.life % 20 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
 
-         if (h.kind === 'tyul_geyser' && h.life === 1) {
+             if (h.kind === 'tyul_geyser' && h.life === 1) {
       trails.push({ x: h.x, y: h.y, r: h.r, life: 14, color: '#4fc3f7', giantFlower: true });
       enemies.forEach(e => {
-        if (e.respawnDummy <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+        if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
           e.hp -= h.dmg;
           if (h.slow) e.slowTimer = Math.max(e.slowTimer, 65);
           addCharge(11);
         }
       });
     }
+
     if ((h.kind === 'slam' || h.kind === 'ground_hand') && h.life === 1) {
 
      if (!sdSpectating && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
