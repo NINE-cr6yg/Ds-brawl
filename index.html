@@ -900,7 +900,7 @@ tamayo: {
     quote: '«Мои дорогие дети... Семья истребителей будет жить вечно!»',
     hobby: 'Написание писем Столпам и уход за садом глицинии.',
     rumor: 'Его мягкий голос настолько умиротворяет, что даже самый яростный мечник обретает покой.',
-    attackDesc: 'Целебный яд глицинии: выпускает зелёную сферу, отравляющую врага на 2.5 сек.',
+        attackDesc: 'Целебный яд глицинии: выпускает 2 зелёные сферы, отравляющие врага на 2.5 сек.',
     ultDesc: 'Отряд Какуши: призывает 2 бойцов Какуши, которые бегут и стреляют во врагов (или сопровождают Кагаю).',
     hyperDesc: 'Призывает 5 ускоренных Какуши с быстрой стрельбой, которые постепенно теряют своё HP и исчезают.',
     gadgets: [
@@ -2438,8 +2438,11 @@ function updateMenuUI() {
     modeBtn.innerHTML = `⛩️ ФИНАЛЬНЫЙ ОТБОР ▾<br><span style="font-size:9px;color:#7ce0ff">Нажми для смены режима</span>`;
       } else if (save.mode === 'duel') {
     modeBtn.innerHTML = `⚔️ ДУЭЛИ (3 НА 3) ▾<br><span style="font-size:9px;color:#ffea00">Оффлайн и Онлайн 1 на 1</span>`;
-  } else if (save.mode === 'knockout') {
+    } else if (save.mode === 'knockout') {
     modeBtn.innerHTML = `💥 НОКАУТ (3 НА 3) ▾<br><span style="font-size:9px;color:#ff5252">С союзниками • До 2 побед</span>`;
+  } else if (save.mode === 'bloodgrab') {
+    modeBtn.innerHTML = `🩸 БИТВА ЗА КРОВЬ (3 НА 3) ▾<br><span style="font-size:9px;color:#ff1744">Собери 10 флаконов крови</span>`;
+
 
 } else if (save.mode === 'rescue') {
     modeBtn.innerHTML = `🌲 СПАСЕНИЕ ЗАЛОЖНИКОВ ▾<br><span style="font-size:9px;color:#6eff7a">Нажми для смены режима</span>`;
@@ -2490,7 +2493,9 @@ function toggleDiff() {
 const GAME_MODES_LIST = [
   { id: 'selection', title: 'ФИНАЛЬНЫЙ ОТБОР', sub: '10 волн демонов и босс', req: 0, color: '#ff80bf', bg: '#1e1035' },
   { id: 'duel', title: 'ДУЭЛИ (3 НА 3)', sub: 'Оффлайн и Онлайн 1 на 1', req: 0, color: '#ffea00', bg: '#2e2208' },
-  { id: 'knockout', title: 'НОКАУТ (3 НА 3)', sub: 'Бой с союзниками • До 2 побед', req: 0, color: '#ff5252', bg: '#2b0d1a' },
+    { id: 'knockout', title: 'НОКАУТ (3 НА 3)', sub: 'Бой с союзниками • До 2 побед', req: 0, color: '#ff5252', bg: '#2b0d1a' },
+  { id: 'bloodgrab', title: 'БИТВА ЗА КРОВЬ (3 НА 3)', sub: 'Собери 10 флаконов и удержи 10с', req: 0, color: '#ff1744', bg: '#300614' },
+
   { id: 'boss', title: `БОЙ С БОССОМ`, sub: 'Музан Кибуцуджи • Ур. босса', req: 0, color: '#ff5252', bg: '#300a14' },
   { id: 'rescue', title: 'СПАСЕНИЕ ЗАЛОЖНИКОВ', sub: 'Продержись 60 сек до рассвета', req: 120, color: '#6eff7a', bg: '#0b2918' },
   { id: 'showdown', title: 'СТОЛКНОВЕНИЕ', sub: '10 бойцов • Ядовитый туман', req: 250, color: '#ffab40', bg: '#2c1e0c' },
@@ -2602,8 +2607,15 @@ function drawModeArt(ctx, modeId, w, h) {
       ctx.fillStyle = '#ff5252'; ctx.beginPath(); ctx.arc(rx, ry, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
     ctx.fillStyle = '#ffea00'; ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center';
-    ctx.strokeText('3v3', w / 2, h / 2 + 6); ctx.fillText('3v3', w / 2, h / 2 + 6);
+        ctx.strokeText('3v3', w / 2, h / 2 + 6); ctx.fillText('3v3', w / 2, h / 2 + 6);
+  } else if (modeId === 'bloodgrab') {
+    ctx.fillStyle = '#24050e'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#ff1744'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffdf33'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🩸 10 ФЛАКОНОВ', w / 2, h - 10);
   } else if (modeId === 'natagumo') {
+
 
     ctx.fillStyle = '#091210'; ctx.fillRect(0, 0, w, h);
     // Паутина в углу
@@ -3947,8 +3959,54 @@ let sdPoisonR = 950, sdPlayerRank = 0, sdSpectating = false, sdCamTarget = null;
 let koState = { active: false, blueWins: 0, redWins: 0, round: 1, allies: [], foes: [], roundPause: 0, roundEndTimer: 0, bannerText: '' };
 
 function isFriendlyTarget(ent) {
-  return curMode === 'knockout' && ent && ent.team === 'blue';
+  return (curMode === 'knockout' || curMode === 'bloodgrab') && ent && ent.team === 'blue';
 }
+
+let bgState = { gems: [], spawnCd: 60, countdown: 0, winnerTeam: null, playerGems: 0, respawns: [] };
+
+function dropBloodGems(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 / Math.max(1, count)) * i + Math.random() * 0.4;
+    const dist = 25 + Math.random() * 45;
+    bgState.gems.push({
+      x: Math.max(50, Math.min(ARENA - 50, x + Math.cos(a) * dist)),
+      y: Math.max(50, Math.min(ARENA - 50, y + Math.sin(a) * dist))
+    });
+  }
+}
+
+function spawnBloodGrabTeam() {
+  const diffKey = save.diff || 'normal';
+  const df = DIFF_DATA[diffKey];
+  const pool = Object.keys(BRAWLERS).filter(k => k !== player.type).sort(() => Math.random() - 0.5);
+  const allies = pool.slice(0, 2);
+  const foes = pool.slice(2, 5);
+  const makeBgBot = (bType, team, sx, sy, idx) => {
+    const bst = BRAWLERS[bType];
+    const bHp = Math.round(bst.baseHp * df.hp);
+    return {
+      id: (team === 'blue' ? 800 : 900) + idx,
+      isBot: true, team, botType: bType, spawnX: sx, spawnY: sy,
+      name: (team === 'blue' ? '🔵 ' : '🔴 ') + bst.name.split(' ')[0],
+      x: sx, y: sy, hp: bHp, maxHp: bHp,
+      dmg: Math.round(bst.baseDmg * df.dmg),
+      speed: bst.speed, baseReloadFrames: Math.max(36, Math.round(bst.reload / 16.6)),
+      r: 22, angle: team === 'blue' ? -Math.PI / 2 : Math.PI / 2, walkPhase: 0,
+      cd1: 30 + idx * 12, cd2: 160, gems: 0,
+      botHasGadget: diffKey !== 'easy', botGadgetCd: 180,
+      botHasSP: diffKey === 'hard' || diffKey === 'nightmare',
+      botHasHyper: diffKey === 'nightmare', botHyperCharge: 0, botHyperTimer: 0,
+      botUltCharge: 0, botTrain: 0, botInvis: 0,
+      dashTimer: 0, phase2: false, shockTimer: 0, shockDmg: 0,
+      slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+    };
+  };
+  const blueSpawns = [[ARENA / 2 - 180, ARENA - 160], [ARENA / 2 + 180, ARENA - 160]];
+  const redSpawns = [[ARENA / 2 - 180, 160], [ARENA / 2, 160], [ARENA / 2 + 180, 160]];
+  allies.forEach((bId, i) => enemies.push(makeBgBot(bId, 'blue', blueSpawns[i][0], blueSpawns[i][1], i)));
+  foes.forEach((bId, i) => enemies.push(makeBgBot(bId, 'red', redSpawns[i][0], redSpawns[i][1], i)));
+}
+
 
 function setupKnockoutRound() {
   const diffKey = save.diff || 'normal';
@@ -4496,7 +4554,7 @@ function startMatch(forceBrawler, forceMode) {
   resizeGame();
 
         curMode = forceMode || save.mode;
-  ARENA = curMode === 'natagumo' ? 2200 : (curMode === 'showdown' ? 1600 : ((curMode === 'duel' || curMode === 'knockout') ? 1250 : (curMode === 'training' ? 1050 : (curMode === 'rescue' ? 1100 : (curMode === 'hashira' ? 1250 : 1400)))));
+    ARENA = curMode === 'natagumo' ? 2200 : (curMode === 'showdown' ? 1600 : ((curMode === 'duel' || curMode === 'knockout' || curMode === 'bloodgrab') ? 1250 : (curMode === 'training' ? 1050 : (curMode === 'rescue' ? 1100 : (curMode === 'hashira' ? 1250 : 1400)))));
 
   const id = forceBrawler || save.selected;
   const st = getStats(id), owned = save.ownedGear[id] || [];
@@ -4679,7 +4737,16 @@ function startMatch(forceBrawler, forceMode) {
       roundPause: 0, roundEndTimer: 0, bannerText: ''
     };
 
-    setupKnockoutRound();
+        setupKnockoutRound();
+  }
+  if (curMode === 'bloodgrab') {
+    walls = [
+      { x: 240, y: 360, w: 180, h: 34 }, { x: 830, y: 360, w: 180, h: 34 },
+      { x: 240, y: 850, w: 180, h: 34 }, { x: 830, y: 850, w: 180, h: 34 }
+    ];
+    player.x = ARENA / 2; player.y = ARENA - 160;
+    bgState = { gems: [], spawnCd: 40, countdown: 0, winnerTeam: null, playerGems: 0, respawns: [] };
+    spawnBloodGrabTeam();
   }
   if (curMode === 'natagumo') initNatagumoMode();
 
@@ -4790,24 +4857,28 @@ function addCharge(amt) {
   if (player.type === 'douma') mult = 0.63;
   if (player.type === 'zenitsu_god') mult = 0.82;
   if (player.type === 'kokushibo') mult = 0.88;
-      if (player.type === 'sanemi') mult = 0.52;
+    if (player.type === 'sanemi') mult = 0.52;
   if (player.type === 'akaza' && !player.akazaRanged) mult = 0.65;
+  if (player.type === 'nezuko') mult = 2.3;
   player.ultCharge = Math.min(100, player.ultCharge + amt * mult);
-  if (player.hasHyper && player.hyperTimer <= 0) player.hyperCharge = Math.min(100, player.hyperCharge + amt * 0.65 * mult);
+
+      if (player.hasHyper && player.hyperTimer <= 0) player.hyperCharge = Math.min(100, player.hyperCharge + amt * 0.65 * mult);
 }
 
-function spawnSanemiSplit(x, y, baseDmg, fromWho) {
+function spawnSanemiSplit(x, y, baseDmg, fromWho, ownerObj) {
   const shardDmg = Math.round(baseDmg * 0.25);
 
     for (let s = 0; s < 5; s++) {
     const a = (Math.PI * 2 / 5) * s;
     projs.push({
       x, y, vx: Math.cos(a) * 8.2, vy: Math.sin(a) * 8.2,
-      r: 11, dmg: shardDmg, color: '#69f0ae', life: 26, from: fromWho || 'player',
+      r: 11, dmg: shardDmg, color: '#69f0ae', life: 26, from: fromWho || 'player', owner: ownerObj,
       kind: 'sanemi_shard', spinRate: 0.14
     });
   }
 }
+
+
 
 function spawnGyomeiRocks(x, y, baseDmg) {
   const rockDmg = Math.round(baseDmg * 0.34);
@@ -4820,9 +4891,10 @@ function spawnGyomeiRocks(x, y, baseDmg) {
   }
 }
 
-function withAlliesProtected(fn) {
-  if (curMode !== 'knockout') return fn();
-  const saved = [];
+  function withAlliesProtected(fn) {
+  if (curMode !== 'knockout' && curMode !== 'bloodgrab') return fn();
+
+const saved = [];
   enemies.forEach(e => {
     if (e.team === 'blue') {
       saved.push([e, e.respawnDummy || 0]);
@@ -5088,10 +5160,17 @@ function fireAttack() {
     } else if (player.type === 'tamayo') {
     const pDur = player.sp === 'sp1' ? 180 : 90;
     projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*10.5, vy: Math.sin(ang)*10.5, r: 16, dmg, color: '#e040fb', life: 25, from: 'player', kind: 'tamayo_orb', poisonDur: pDur, poisonDmg: Math.round(dmg * 0.16) });
-  } else if (player.type === 'ubuyashiki') {
+    } else if (player.type === 'ubuyashiki') {
     const pDur = player.sp === 'sp2' ? 240 : 150;
-    projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 16, dmg, color: '#00e676', life: 25, from: 'player', kind: 'ubuyashiki_orb', slow: player.sp === 'sp2', poisonDur: pDur, poisonDmg: Math.round(dmg * 0.2) });
+    [-0.14, 0.14].forEach(off => {
+      projs.push({
+        x: player.x, y: player.y, vx: Math.cos(ang + off)*11, vy: Math.sin(ang + off)*11,
+        r: 15, dmg: Math.round(dmg * 0.68), color: '#00e676', life: 25, from: 'player',
+        kind: 'ubuyashiki_orb', slow: player.sp === 'sp2', poisonDur: pDur, poisonDmg: Math.round(dmg * 0.2)
+      });
+    });
   }
+
 
 
   else if (player.type === 'rui') {
@@ -5124,7 +5203,7 @@ function fireAttack() {
         addCharge(22);
       }
     });
-  } else if (player.type === 'daki') {
+    } else if (player.type === 'daki') {
     const endX = player.x + Math.cos(ang) * 205;
     const endY = player.y + Math.sin(ang) * 205;
     trails.push({ x: player.x, y: player.y, x2: endX, y2: endY, r: 18, life: 14, color: '#ff4081', kind: 'obi_whip' });
@@ -5135,9 +5214,10 @@ function fireAttack() {
       if (d < e.r + 205 && diff < 0.38 && !lineBlockedByWall(player.x, player.y, e.x, e.y)) {
         e.hp -= dmg;
         if (player.sp === 'sp1') e.slowTimer = Math.max(e.slowTimer, 60);
-        addCharge(21);
+        addCharge(100);
       }
     });
+
   } else if (player.type === 'tengen') {
     [-0.18, 0.18].forEach(off => {
       projs.push({
@@ -5218,14 +5298,17 @@ function fireAttack() {
     });
     } else if (player.type === 'nakime') {
     projs.push({ x: player.x, y: player.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 22, dmg, color: '#e040fb', life: 23, from: 'player', kind: 'slash', knock: true, slow: player.sp === 'sp1' });
-          } else if (player.type === 'tyulenek') {
+                    } else if (player.type === 'tyulenek') {
+    const maxWallD = getWallClipDist(player.x, player.y, ang, 222);
     for (let g = 1; g <= 3; g++) {
       const dist = g * 74;
+      if (dist > maxWallD + 12) break;
       const gx = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ang) * dist));
       const gy = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ang) * dist));
       hazards.push({ x: gx, y: gy, r: 34 + g * 5, life: g * 5, dmg: Math.round(dmg * 0.62), kind: 'tyul_geyser', slow: player.sp === 'sp2' });
     }
   } else if (player.type === 'douma') {
+
 
     [-0.18, 0, 0.18].forEach(off => {
       projs.push({ x: player.x, y: player.y, vx: Math.cos(ang + off)*11.5, vy: Math.sin(ang + off)*11.5, r: 15, dmg: Math.round(dmg * 0.48), color: '#80ffff', life: 24, from: 'player', kind: 'ice_shard', slow: true });
@@ -5331,14 +5414,17 @@ function useUltimate(customAng) {
     player.invuln = Math.max(player.invuln, 22);
     if (player.sp === 'sp2') player.obanaiShield = 150;
     const dirs = hyper ? [0, Math.PI / 2, -Math.PI / 2] : Array.of(0);
-    dirs.forEach(off => {
+        dirs.forEach(off => {
       const a = ang + off;
       projs.push({
         x: player.x, y: player.y, vx: Math.cos(a) * 11, vy: Math.sin(a) * 11,
         r: 28, dmg: Math.round(dmg * 1.6), color: '#ffffff', life: 30, from: 'player',
-        kind: 'giant_snake', poison: player.sp === 'sp1', poisonDmg: Math.round(dmg * 0.22)
+        kind: 'giant_snake', poison: true,
+        poisonDur: player.sp === 'sp1' ? 180 : 120,
+        poisonDmg: Math.round(dmg * (player.sp === 'sp1' ? 0.30 : 0.20))
       });
     });
+
     } else if (player.type === 'sanemi') {
     const tLife = player.sp === 'sp2' ? 222 : 180;
     hazards.push({
@@ -5581,12 +5667,14 @@ function useUltimate(customAng) {
         });
       }
     }
-  } else if (player.type === 'daki') {
+        } else if (player.type === 'daki') {
     const dirs = hyper ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : Array.of(0);
     const pLife = hyper ? 14 : 26;
     const pSpd = hyper ? 15 : 12.5;
-    const ultDmg = Math.round(dmg * (player.sp === 'sp2' ? 1.85 : 1.48));
-    let healed = false;
+    const ultDmg = Math.round(dmg * (player.sp === 'sp2' ? 1.95 : 1.55));
+
+
+  let healed = false;
     dirs.forEach(off => {
       const a = ang + off;
       projs.push({
@@ -6408,16 +6496,17 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
   const bt = e.botType;
         const hitPlayer = (mult) => {
     if (!targetEnt || lineBlockedByWall(e.x, e.y, targetEnt.x, targetEnt.y)) return false;
-    if (targetEnt === player) {
-      if (curMode === 'knockout' && e.team === 'blue') return false;
-      if (!sdSpectating) {
+              if (targetEnt === player) {
+      if ((curMode === 'knockout' || curMode === 'bloodgrab') && e.team === 'blue') return false;
+      if (!sdSpectating && respawnTimer <= 0) {
         damagePlayer(Math.round(bDmg * (mult || 1)), e);
         return true;
       }
       return false;
     }
-    if (curMode === 'knockout' && e.team === targetEnt.team) return false;
-    targetEnt.hp -= Math.round(bDmg * (mult || 1));
+    if ((curMode === 'knockout' || curMode === 'bloodgrab') && e.team === targetEnt.team) return false;
+
+     targetEnt.hp -= Math.round(bDmg * (mult || 1));
     return true;
   };
 
@@ -6812,9 +6901,88 @@ function updateGame() {
       if (Math.floor(performance.now() / 16) % 30 === 0) player.hp -= 520;
     }
   }
-    const _koSaved = [];
-  if (curMode === 'knockout') {
+        if (curMode === 'bloodgrab') {
+    if (bgState.bannerTimer > 0) bgState.bannerTimer--;
+    bgState.spawnCd--;
+    if (bgState.spawnCd <= 0 && bgState.gems.length < 15) {
+      bgState.spawnCd = 195;
+      const a = Math.random() * Math.PI * 2, r = Math.random() * 45;
+      bgState.gems.push({ x: ARENA / 2 + Math.cos(a) * r, y: ARENA / 2 + Math.sin(a) * r });
+      enemies.forEach(b => {
+        if (b.isBot) b.wantGem = (b.gems || 0) < 4 && Math.random() < 0.65;
+      });
+    }
+    if (respawnTimer > 0) {
+      respawnTimer--;
+      if (respawnTimer <= 0) {
+        sdSpectating = false;
+        player.x = ARENA / 2; player.y = ARENA - 160;
+        player.hp = player.maxHp; player.invuln = 90;
+      }
+    }
+    for (let ri = bgState.respawns.length - 1; ri >= 0; ri--) {
+      const rb = bgState.respawns[ri];
+      rb.timer--;
+      if (rb.timer <= 0) {
+        rb.bot.hp = rb.bot.maxHp;
+        rb.bot.x = rb.bot.spawnX; rb.bot.y = rb.bot.spawnY;
+        rb.bot.gems = 0;
+        enemies.push(rb.bot);
+        bgState.respawns.splice(ri, 1);
+      }
+    }
+    for (let gi = bgState.gems.length - 1; gi >= 0; gi--) {
+      const g = bgState.gems[gi];
+      if (!sdSpectating && respawnTimer <= 0 && Math.hypot(player.x - g.x, player.y - g.y) < 34) {
+        bgState.playerGems++;
+        bgState.gems.splice(gi, 1);
+        continue;
+      }
+      for (const b of enemies) {
+        if (b.isBot && Math.hypot(b.x - g.x, b.y - g.y) < 34) {
+          b.gems = (b.gems || 0) + 1;
+          bgState.gems.splice(gi, 1);
+          break;
+        }
+      }
+    }
+    const blueGems = bgState.playerGems + enemies.filter(x => x.team === 'blue').reduce((s, b) => s + (b.gems || 0), 0);
+    const redGems = enemies.filter(x => x.team === 'red').reduce((s, b) => s + (b.gems || 0), 0);
+    document.getElementById('hud-wave').innerText = `🔵 ${blueGems} : ${redGems} 🔴`;
+    document.getElementById('boss-name').innerText = bgState.countdown > 0
+      ? `⏳ ${bgState.winnerTeam === 'blue' ? 'СИНЯЯ КОМАНДА' : 'КРАСНАЯ КОМАНДА'}: ${Math.ceil(bgState.countdown / 60)}с`
+      : '🩸 БИТВА ЗА КРОВЬ • НУЖНО 10 ФЛАКОНОВ';
+    document.getElementById('boss-hp-fill').style.width = Math.min(100, (Math.max(blueGems, redGems) / 10) * 100) + '%';
+    document.getElementById('boss-hp-txt').innerText = `${Math.max(blueGems, redGems)}/10`;
+
+    if (blueGems >= 10 && blueGems > redGems) {
+      if (bgState.winnerTeam !== 'blue') {
+        bgState.winnerTeam = 'blue';
+        bgState.countdown = 900;
+        bgState.bannerTimer = 125;
+        bgState.bannerText = 'СИНЯЯ КОМАНДА! ОБРАТНЫЙ ОТСЧЁТ!';
+      }
+      bgState.countdown--;
+      if (bgState.countdown <= 0) { finishMatch(true); return; }
+    } else if (redGems >= 10 && redGems > blueGems) {
+      if (bgState.winnerTeam !== 'red') {
+        bgState.winnerTeam = 'red';
+        bgState.countdown = 900;
+        bgState.bannerTimer = 125;
+        bgState.bannerText = 'КРАСНАЯ КОМАНДА! ОБРАТНЫЙ ОТСЧЁТ!';
+      }
+      bgState.countdown--;
+      if (bgState.countdown <= 0) { finishMatch(false); return; }
+    } else {
+      bgState.winnerTeam = null; bgState.countdown = 0; bgState.bannerTimer = 0;
+    }
+  }
+
+
+  const _koSaved = [];
+  if (curMode === 'knockout' || curMode === 'bloodgrab') {
     enemies.forEach(e => {
+
       if (e.team === 'blue') {
         _koSaved.push([e, e.respawnDummy || 0]);
         e.respawnDummy = 9999;
@@ -7471,13 +7639,14 @@ function updateGame() {
         continue;
       }
                      if (e.sleepTimer <= 0) {
-        const isBlueBot = curMode === 'knockout' && e.team === 'blue';
-        let targetEnt = (!isBlueBot && !sdSpectating && !playerHidden) ? player : null;
+                               const isBlueBot = (curMode === 'knockout' || curMode === 'bloodgrab') && e.team === 'blue';
+        let targetEnt = (!isBlueBot && !sdSpectating && !playerHidden && respawnTimer <= 0) ? player : null;
         let bestD = targetEnt ? Math.hypot(player.x - e.x, player.y - e.y) : 99999;
         enemies.forEach(o => {
           if (o === e) return;
-          if (curMode === 'knockout' && o.team === e.team) return;
-          if (!o.botInvis || Math.hypot(o.x - e.x, o.y - e.y) < 95) {
+          if ((curMode === 'knockout' || curMode === 'bloodgrab') && o.team === e.team) return;
+
+         if (!o.botInvis || Math.hypot(o.x - e.x, o.y - e.y) < 95) {
             const d = Math.hypot(o.x - e.x, o.y - e.y);
             if (d < bestD) { bestD = d; targetEnt = o; }
           }
@@ -7563,8 +7732,82 @@ function updateGame() {
 
 
 
-          // 2. Выбор цели движения: зона яда -> побег за стену при малом HP -> обход стены к врагу -> позиционка
-          if (!dodged) {
+                                        // 2. Выбор цели движения в Битве за кровь (агрессивный сбор, фокус носителя, плавное отступление)
+          if (!dodged && curMode === 'bloodgrab') {
+            const myBaseY = e.team === 'blue' ? ARENA - 160 : 160;
+            const enemyBaseY = e.team === 'blue' ? 160 : ARENA - 160;
+
+            // Ищем главного носителя у врагов и у союзников
+            let enemyCarrier = null, maxEnemyG = 0;
+            if (!isBlueBot && !sdSpectating && respawnTimer <= 0 && bgState.playerGems > 0) {
+              enemyCarrier = player; maxEnemyG = bgState.playerGems;
+            }
+            enemies.forEach(o => {
+              if (o.team !== e.team && (o.gems || 0) > maxEnemyG) {
+                enemyCarrier = o; maxEnemyG = o.gems || 0;
+              }
+            });
+
+            let allyCarrier = null, maxAllyG = 0;
+            if (isBlueBot && !sdSpectating && respawnTimer <= 0 && bgState.playerGems > 0) {
+              allyCarrier = player; maxAllyG = bgState.playerGems;
+            }
+            enemies.forEach(o => {
+              if (o.team === e.team && (o.gems || 0) > maxAllyG) {
+                allyCarrier = o; maxAllyG = o.gems || 0;
+              }
+            });
+
+            // Ближайший лежащий на земле флакон (включая упавшие после смерти)
+            let nearGem = null, bestGemD = 99999;
+            bgState.gems.forEach(g => {
+              const gd = Math.hypot(g.x - e.x, g.y - e.y);
+              if (gd < bestGemD) { bestGemD = gd; nearGem = g; }
+            });
+
+            // 1) Приоритет №1: если рядом упали флаконы — бежим подбирать (кроме случая, когда у самого 6+ флаконов и мало HP)
+            if (nearGem && bestGemD < 650 && !((e.gems || 0) >= 6 && e.hp < e.maxHp * 0.45)) {
+              toT = Math.atan2(nearGem.y - e.y, nearGem.x - e.x);
+            }
+            // 2) Если у врага много флаконов (3+) или идёт вражеский отсчёт — всей толпой охотимся на носителя!
+            else if (enemyCarrier && (maxEnemyG >= 3 || (bgState.countdown > 0 && bgState.winnerTeam !== e.team))) {
+              targetEnt = enemyCarrier;
+              bestD = Math.hypot(enemyCarrier.x - e.x, enemyCarrier.y - e.y);
+              const cAng = Math.atan2(enemyCarrier.y - e.y, enemyCarrier.x - e.x);
+              const keepD = (e.botType === 'shinobu' || e.botType === 'nezuko' || e.botType === 'akaza') ? 65 : 155;
+              toT = bestD > keepD ? cAng + e.strafeDir * 0.18 : cAng + (Math.PI * 0.45) * e.strafeDir;
+            }
+            // 3) Если у самого бота много флаконов (5+) и рядом опасный враг — отступаем на свою половину без утыкания в стену
+            else if ((e.gems || 0) >= 5 && targetEnt && bestD < 260) {
+              const awayFromEnemy = Math.atan2(e.y - targetEnt.y, e.x - targetEnt.x);
+              const toHome = Math.atan2(myBaseY - e.y, (e.spawnX || ARENA / 2) - e.x);
+              toT = Math.atan2(Math.sin(awayFromEnemy) * 0.65 + Math.sin(toHome) * 0.35, Math.cos(awayFromEnemy) * 0.65 + Math.cos(toHome) * 0.35);
+            }
+            // 4) Если у союзника 5+ флаконов или идёт наш отсчёт — прикрываем союзника спереди и бьём врагов
+            else if (allyCarrier && allyCarrier !== e && (maxAllyG >= 5 || (bgState.countdown > 0 && bgState.winnerTeam === e.team))) {
+              if (targetEnt && bestD < 340) {
+                const aAng = Math.atan2(targetEnt.y - e.y, targetEnt.x - e.x);
+                toT = bestD > 150 ? aAng + e.strafeDir * 0.25 : aAng + (Math.PI / 2) * e.strafeDir;
+              } else {
+                const frontY = Math.max(80, Math.min(ARENA - 80, allyCarrier.y + (e.team === 'blue' ? -110 : 110)));
+                const frontX = Math.max(80, Math.min(ARENA - 80, allyCarrier.x + (e.id % 2 === 0 ? -90 : 90)));
+                toT = Math.atan2(frontY - e.y, frontX - e.x);
+              }
+            }
+            // 5) Иначе — агрессивная перестрелка в центре арены
+            else if (targetEnt) {
+              const keepD = (e.botType === 'shinobu' || e.botType === 'nezuko' || e.botType === 'akaza') ? 70 : 175;
+              if (bestD > keepD + 40) toT += e.strafeDir * 0.25;
+              else if (bestD < keepD - 25) toT += Math.PI * 0.72 * e.strafeDir;
+              else toT += (Math.PI / 2) * e.strafeDir;
+            } else {
+              const patrolX = ARENA / 2 + (e.id % 2 === 0 ? -90 : 90);
+              const patrolY = ARENA / 2 + (e.team === 'blue' ? 60 : -60);
+              toT = Math.atan2(patrolY - e.y, patrolX - e.x);
+            }
+          } else if (!dodged) {
+
+
             if ((curMode === 'showdown' || curMode === 'duel' || curMode === 'knockout') && distCenter > sdPoisonR - 115) {
               toT = Math.atan2(ARENA / 2 - e.y, ARENA / 2 - e.x);
             } else if (targetEnt && e.hp < e.maxHp * lowHpThreshold) {
@@ -7639,18 +7882,19 @@ function updateGame() {
 
           }
 
-                    // 3. Веерный обход препятствий с длинным лучом и памятью направления
-          if (!isPathClear(toT, 115)) {
+                              // 3. Веерный обход препятствий без тряски
+          const rayLen = curMode === 'bloodgrab' ? 68 : 115;
+          if (!isPathClear(toT, rayLen)) {
             if (!e.avoidDir) e.avoidDir = Math.random() < 0.5 ? 1 : -1;
             let found = false;
-            for (let step = 1; step <= 14; step++) {
-              const delta = step * 0.22;
+            for (let step = 1; step <= 12; step++) {
+              const delta = step * 0.25;
               const a1 = toT + e.avoidDir * delta;
               const a2 = toT - e.avoidDir * delta;
-              if (isPathClear(a1, 105)) { toT = a1; found = true; break; }
-              if (isPathClear(a2, 105)) { toT = a2; e.avoidDir *= -1; found = true; break; }
+              if (isPathClear(a1, rayLen - 8)) { toT = a1; found = true; break; }
+              if (isPathClear(a2, rayLen - 8)) { toT = a2; e.avoidDir *= -1; found = true; break; }
             }
-            if (!found) { toT += Math.PI * 0.85 * e.avoidDir; e.avoidDir *= -1; }
+            if (!found) { toT += Math.PI * 0.75 * e.avoidDir; e.avoidDir *= -1; }
           }
 
 
@@ -7741,7 +7985,16 @@ function updateGame() {
 
 
       }
-      if (e.hp <= 0) { if (!e.isDummy && curMode !== 'training' && typeof progressQuests === 'function') progressQuests('kills', 1, player.type); enemies.splice(i, 1); }
+                     if (e.hp <= 0) {
+        if (!e.isDummy && curMode !== 'training' && typeof progressQuests === 'function') progressQuests('kills', 1, player.type);
+        if (curMode === 'bloodgrab') {
+          if (e.gems > 0) dropBloodGems(e.x, e.y, e.gems);
+          e.gems = 0;
+          bgState.respawns.push({ bot: e, timer: 180 });
+        }
+        enemies.splice(i, 1);
+      }
+
       continue;
     }
     
@@ -8039,12 +8292,16 @@ function updateGame() {
 
     }
 
-    if (p.from !== 'player') genyaTrees.forEach(tr => { if (Math.hypot(p.x - tr.x, p.y - tr.y) < p.r + tr.r) hitWall = true; });
+        if (p.from !== 'player') genyaTrees.forEach(tr => { if (Math.hypot(p.x - tr.x, p.y - tr.y) < p.r + tr.r) hitWall = true; });
     if (hitWall) {
-     if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from);
+      if (p.kind === 'sun_slash' && p.from === 'player') {
+        hazards.push({ x: p.x, y: p.y, r: 54, life: 150, dmg: Math.round(p.dmg * 0.24), kind: 'sun_fire_zone' });
+      }
+      if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from);
       if (p.kind === 'gyomei_boulder' && p.from === 'player') spawnGyomeiRocks(p.x, p.y, p.baseDmg);
       projs.splice(i, 1); continue;
     }
+
     if (p.bounce && (p.x < 15 || p.x > ARENA - 15)) p.vx = -p.vx;
     if (p.bounce && (p.y < 15 || p.y > ARENA - 15)) p.vy = -p.vy;
 
@@ -8077,14 +8334,20 @@ function updateGame() {
 
             p.hitTargets = p.hitTargets || []; if (p.hitTargets.includes(e)) return;
             p.hitTargets.push(e); e.hp -= p.dmg; addCharge(16);
-            if (p.bouncesLeft > 0) {
-              let nextT = null, bd = p.bounceRange || 195;
-              enemies.forEach(o => { if (o !== e && o.respawnDummy <= 0 && !p.hitTargets.includes(o)) { const d = Math.hypot(o.x - e.x, o.y - e.y); if (d < bd) { bd = d; nextT = o; } } });
+                        if (p.bouncesLeft > 0) {
+              let nextT = null, bd = p.bounceRange || 235;
+              enemies.forEach(o => {
+                if (o !== e && !(o.respawnDummy > 0) && !isFriendlyTarget(o) && !p.hitTargets.includes(o)) {
+                  const d = Math.hypot(o.x - e.x, o.y - e.y);
+                  if (d < bd) { bd = d; nextT = o; }
+                }
+              });
               if (nextT) {
                 p.bouncesLeft--; p.dmg = Math.round(p.dmg * (p.bounceMult || 0.65));
-                const ba = Math.atan2(nextT.y - e.y, nextT.x - e.x); p.x = e.x; p.y = e.y; p.vx = Math.cos(ba) * 11.5; p.vy = Math.sin(ba) * 11.5; p.life = 18; return;
+                const ba = Math.atan2(nextT.y - e.y, nextT.x - e.x); p.x = e.x; p.y = e.y; p.vx = Math.cos(ba) * 12; p.vy = Math.sin(ba) * 12; p.life = 20; return;
               }
             }
+
             p.life = 0; return;
           }
                     if (p.kind === 'blood_sickle') { p.hitList = p.hitList || []; if (p.hitList.includes(e)) return; p.hitList.push(e); }
@@ -8105,12 +8368,17 @@ function updateGame() {
               projs.push({ x: p.x, y: p.y, vx: Math.cos(sa)*9, vy: Math.sin(sa)*9, r: 9, dmg: Math.round(p.dmg * 0.35), color: '#90caf9', life: 14, from: 'player', kind: 'gyokko_shard' });
             }
           }
+                 if (p.kind === 'sun_slash') {
+            p.hitDirect = true;
+            hazards.push({ x: e.x, y: e.y, r: 54, life: 150, dmg: Math.round(p.dmg * 0.24), kind: 'sun_fire_zone' });
+          }
           if (p.kind === 'gyokko_tail') {
             player.gyokkoGrab = { target: e, life: 120, tickDmg: Math.round(player.dmg * 0.42) };
             e.rootTimer = 120;
           }
 
           if (p.kind === 'gyomei_boulder') spawnGyomeiRocks(p.x, p.y, p.baseDmg);
+
           if (p.slow) e.slowTimer = 120;
           if (p.kind === 'cat_paw' || p.kind === 'enmu_sleep') e.sleepTimer = p.kind === 'cat_paw' ? 120 : 60;
           if (p.kind === 'gyomei_quake') e.sleepTimer = 54;
@@ -8126,11 +8394,12 @@ function updateGame() {
         }
       });
         } else if (p.from === 'bot') {
-      const ownerIsBlue = curMode === 'knockout' && p.owner && p.owner.team === 'blue';
+                  const ownerIsBlue = (curMode === 'knockout' || curMode === 'bloodgrab') && p.owner && p.owner.team === 'blue';
       enemies.forEach(e => {
         if (e === p.owner) return;
-        if (curMode === 'knockout' && p.owner && e.team === p.owner.team) return;
-        if (p.life > 0 && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
+        if ((curMode === 'knockout' || curMode === 'bloodgrab') && p.owner && e.team === p.owner.team) return;
+
+      if (p.life > 0 && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
           e.hp -= p.dmg;
           if (p.poisonDur && e.botType !== 'tengen') { e.shockTimer = p.poisonDur; e.shockDmg = p.poisonDmg; }
           if (!['fire_tornado', 'obi_weave', 'giant_snake'].includes(p.kind)) p.life = 0;
@@ -8154,35 +8423,66 @@ function updateGame() {
         p.life = 0;
       }
     }
-    if (p.life <= 0) {
-    if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from);
+        if (p.life <= 0) {
+      if (p.kind === 'sun_slash' && p.from === 'player' && !p.hitDirect) {
+        hazards.push({ x: p.x, y: p.y, r: 54, life: 150, dmg: Math.round(p.dmg * 0.24), kind: 'sun_fire_zone' });
+      }
+      if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from);
       if (p.kind === 'gyomei_boulder' && p.from === 'player') spawnGyomeiRocks(p.x, p.y, p.baseDmg);
       projs.splice(i, 1);
     }
+
   }
 
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i]; h.life--;
-        if (h.kind === 'sanemi_tornado') {
+        
+              if (h.kind === 'sanemi_tornado') {
       if (h.hyperSpit && h.life % 36 === 0) {
         const ba = Math.random() * Math.PI * 2;
-        projs.push({ x: h.x, y: h.y, vx: Math.cos(ba) * 8.5, vy: Math.sin(ba) * 8.5, r: 17, dmg: Math.round(h.baseDmg * 0.8), color: '#00e676', life: 22, from: h.from || 'player', kind: 'sanemi_orb', splitDmg: Math.round(h.baseDmg * 0.65) });
+        projs.push({ x: h.x, y: h.y, vx: Math.cos(ba) * 8.5, vy: Math.sin(ba) * 8.5, r: 17, dmg: Math.round(h.baseDmg * 0.8), color: '#00e676', life: 22, from: h.from || 'player', owner: h.owner, kind: 'sanemi_orb', splitDmg: Math.round(h.baseDmg * 0.65) });
       }
       if (h.from === 'bot') {
-        if (!sdSpectating) {
+        const ownerIsBlue = (curMode === 'knockout' || curMode === 'bloodgrab') && h.owner && h.owner.team === 'blue';
+        if (!ownerIsBlue && !sdSpectating && respawnTimer <= 0) {
           const dp = Math.hypot(h.x - player.x, h.y - player.y);
-          if (dp > 18 && dp < h.r + 90) { const pa = Math.atan2(h.y - player.y, h.x - player.x); player.x += Math.cos(pa) * 1.4; player.y += Math.sin(pa) * 1.4; }
+          if (dp > 14 && dp < h.r + 260) {
+            const pa = Math.atan2(h.y - player.y, h.x - player.x);
+            player.x = Math.max(26, Math.min(ARENA - 26, player.x + Math.cos(pa) * 3.2));
+            player.y = Math.max(26, Math.min(ARENA - 26, player.y + Math.sin(pa) * 3.2));
+            resolveWalls(player, 22, false);
+          }
           if (dp < h.r + 20 && h.life % 18 === 0) damagePlayer(h.dmg, h.owner);
         }
+        enemies.forEach(e => {
+          if (e === h.owner || (e.respawnDummy > 0)) return;
+          if ((curMode === 'knockout' || curMode === 'bloodgrab') && h.owner && e.team === h.owner.team) return;
+          const d = Math.hypot(h.x - e.x, h.y - e.y);
+          if (d > 14 && d < h.r + 260) {
+            const pa = Math.atan2(h.y - e.y, h.x - e.x);
+            e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(pa) * 3.2));
+            e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(pa) * 3.2));
+            resolveWalls(e, e.r, true);
+          }
+          if (d < h.r + e.r && h.life % 18 === 0) e.hp -= h.dmg;
+        });
       } else {
         enemies.forEach(e => {
-          if (e.respawnDummy > 0) return;
+          if ((e.respawnDummy > 0) || isFriendlyTarget(e)) return;
           const d = Math.hypot(h.x - e.x, h.y - e.y);
-          if (d > 18) { const pa = Math.atan2(h.y - e.y, h.x - e.x); e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(pa) * (h.pullForce || 1.55))); e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(pa) * (h.pullForce || 1.55))); }
+          if (d > 14) {
+            const pullSpd = (h.pullForce || 2.4) * 1.65;
+            const pa = Math.atan2(h.y - e.y, h.x - e.x);
+            e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(pa) * pullSpd));
+            e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(pa) * pullSpd));
+            resolveWalls(e, e.r, true);
+          }
           if (d < h.r + e.r && h.life % 18 === 0) e.hp -= h.dmg;
         });
       }
     }
+
+
         if (h.kind === 'muichiro_mist') {
       if (h.owner === 'bot') {
         if (h.bot && h.bot.hp > 0 && Math.hypot(h.bot.x - h.x, h.bot.y - h.y) <= h.r) h.bot.botInvis = 6;
@@ -8196,9 +8496,23 @@ function updateGame() {
     if (h.kind === 'water_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 25); if (h.dmg > 0 && h.life % 15 === 0) e.hp -= h.dmg; } });
     if (h.kind === 'shinobu_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && e.botType !== 'tengen' && h.life % 20 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; e.shockTimer = 90; e.shockDmg = h.dmg; } });
     if (h.kind === 'koku_trail') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { if (h.slow) e.slowTimer = Math.max(e.slowTimer, 20); if (h.life % 15 === 0) e.hp -= h.dmg; } });
-
     if (h.kind === 'fire_pool') enemies.forEach(e => { if (!(e.respawnDummy > 0) && h.life % 15 === 0 && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.hp -= h.dmg; addCharge(5); } });
-    if (h.kind === 'rui_web') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen' && e.botType !== 'douma') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
+    if (h.kind === 'sun_fire_zone') {
+      enemies.forEach(e => {
+        if (!(e.respawnDummy > 0) && !isFriendlyTarget(e) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+          if (h.life % 20 === 0) {
+            e.hp -= h.dmg;
+            addCharge(4);
+          }
+          if (e.botType !== 'tengen' && e.botType !== 'douma') {
+            e.shockTimer = Math.max(e.shockTimer || 0, 90);
+            e.shockDmg = Math.round(h.dmg * 0.85);
+          }
+        }
+      });
+    }
+
+     if (h.kind === 'rui_web') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen' && e.botType !== 'douma') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
     if (h.kind === 'douma_ice') {
       if (h.life % 36 === 0 && h.from !== 'bot') {
         const ia = Math.random() * Math.PI * 2;
@@ -8254,16 +8568,17 @@ function updateGame() {
     }
     if (h.kind === 'puddle' && !sdSpectating && h.life % 20 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r) damagePlayer(h.dmg, null);
 
-             if (h.kind === 'tyul_geyser' && h.life === 1) {
+                          if (h.kind === 'tyul_geyser' && h.life === 1) {
       trails.push({ x: h.x, y: h.y, r: h.r, life: 14, color: '#4fc3f7', giantFlower: true });
       enemies.forEach(e => {
-        if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+        if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r && !lineBlockedByWall(h.x, h.y, e.x, e.y)) {
           e.hp -= h.dmg;
           if (h.slow) e.slowTimer = Math.max(e.slowTimer, 65);
           addCharge(11);
         }
       });
     }
+
 
     if ((h.kind === 'slam' || h.kind === 'ground_hand') && h.life === 1) {
 
@@ -8284,9 +8599,15 @@ function updateGame() {
     if (player.hp <= 0 && !sdSpectating) {
     if (curMode === 'showdown') {
       sdSpectating = true; sdPlayerRank = enemies.length + 1; document.getElementById('spec-banner').style.display = 'flex';
+        } else if (curMode === 'bloodgrab') {
+      if (bgState.playerGems > 0) dropBloodGems(player.x, player.y, bgState.playerGems);
+      bgState.playerGems = 0;
+      sdSpectating = true;
+      respawnTimer = 180;
     } else if (curMode === 'knockout') {
       sdSpectating = true;
       sdCamTarget = enemies.find(x => x.team === 'blue') || enemies[0];
+
 
      } else if (curMode === 'duel') {
       duelState.myIdx++;
@@ -8558,7 +8879,16 @@ function drawGame() {
 
   walls.forEach(w => { ctx.fillStyle = '#6e472b'; ctx.fillRect(w.x, w.y, w.w, w.h); ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeRect(w.x, w.y, w.w, w.h); });
   genyaTrees.forEach(tr => { ctx.fillStyle = '#4e342e'; ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-  medkits.forEach(m => { ctx.fillStyle = '#fff'; ctx.fillRect(m.x - 13, m.y - 13, 26, 26); ctx.strokeRect(m.x - 13, m.y - 13, 26, 26); ctx.fillStyle = '#ff2a2a'; ctx.fillRect(m.x - 3, m.y - 9, 6, 18); ctx.fillRect(m.x - 9, m.y - 3, 18, 6); });
+    if (curMode === 'bloodgrab') {
+    ctx.strokeStyle = 'rgba(255,23,68,0.45)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(ARENA / 2, ARENA / 2, 42, 0, Math.PI * 2); ctx.stroke();
+    bgState.gems.forEach(g => {
+      ctx.fillStyle = '#ff1744'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(g.x, g.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  }
+  medkits.forEach(m => {
+ ctx.fillStyle = '#fff'; ctx.fillRect(m.x - 13, m.y - 13, 26, 26); ctx.strokeRect(m.x - 13, m.y - 13, 26, 26); ctx.fillStyle = '#ff2a2a'; ctx.fillRect(m.x - 3, m.y - 9, 6, 18); ctx.fillRect(m.x - 9, m.y - 3, 18, 6); });
     hazards.forEach(h => {
     if (h.kind === 'sanemi_tornado') {
       ctx.fillStyle = 'rgba(0, 230, 118, 0.25)'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
@@ -8623,11 +8953,18 @@ function drawGame() {
       return;
     }
 
-    if (h.kind === 'fire_pool') {
-      ctx.fillStyle = 'rgba(255, 87, 34, 0.45)'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 2; ctx.stroke();
+        if (h.kind === 'fire_pool' || h.kind === 'sun_fire_zone') {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, h.life / 25);
+      ctx.fillStyle = h.kind === 'sun_fire_zone' ? 'rgba(255, 61, 0, 0.48)' : 'rgba(255, 87, 34, 0.45)';
+      ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = h.kind === 'sun_fire_zone' ? '#ffd600' : '#ffea00';
+      ctx.lineWidth = h.kind === 'sun_fire_zone' ? 3 : 2;
+      ctx.stroke();
+      ctx.restore();
       return;
     }
+
     ctx.fillStyle = h.kind === 'water_trail' ? 'rgba(0,191,255,0.4)' : (h.kind === 'ground_hand' ? 'rgba(46,204,113,0.45)' : 'rgba(255,40,40,0.35)');
     ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
     if (h.kind === 'ground_hand' && h.life < 12) {
@@ -8786,12 +9123,16 @@ function drawGame() {
       ctx.stroke();
       ctx.restore();
     }
-          if (curMode === 'knockout' && e.team === 'blue') {
+              if ((curMode === 'knockout' || curMode === 'bloodgrab') && e.team === 'blue') {
       ctx.strokeStyle = '#29b6f6'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, 0, Math.PI * 2); ctx.stroke();
     }
+    if (curMode === 'bloodgrab' && e.gems > 0) {
+      ctx.fillStyle = '#ffdf33'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🩸' + e.gems, e.x, e.y - e.r - 27);
+    }
     ctx.fillStyle = '#222'; ctx.fillRect(e.x - 24, e.y - e.r - 12, 48, 6);
-    ctx.fillStyle = (curMode === 'knockout' && e.team === 'blue') ? '#29b6f6' : '#ff3b3b';
+    ctx.fillStyle = ((curMode === 'knockout' || curMode === 'bloodgrab') && e.team === 'blue') ? '#29b6f6' : '#ff3b3b';
     ctx.fillRect(e.x - 24, e.y - e.r - 12, 48 * Math.max(0, e.hp / e.maxHp), 6);
 
     });
@@ -8807,8 +9148,13 @@ function drawGame() {
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 118, whipA + 0.2, whipA + Math.PI * 1.15); ctx.stroke();
       ctx.restore();
     }
-        if (player.invuln <= 0 || Math.floor(player.invuln / 3) % 2 === 0) drawCharacter(ctx, player.type, player.x, player.y, 22, player.angle, player.walkPhase, player.hyperTimer > 0, player);
-    if (curMode === 'natagumo' && nata.cocoonTrap > 0) {
+        if (curMode === 'bloodgrab' && bgState.playerGems > 0) {
+      ctx.fillStyle = '#ffdf33'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🩸 ' + bgState.playerGems, player.x, player.y - 34);
+    }
+    if (player.invuln <= 0 || Math.floor(player.invuln / 3) % 2 === 0) drawCharacter(ctx, player.type, player.x, player.y, 22, player.angle, player.walkPhase, player.hyperTimer > 0, player);
+
+        if (curMode === 'natagumo' && nata.cocoonTrap > 0) {
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.ellipse(player.x, player.y, 26, 32, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
@@ -9080,6 +9426,46 @@ else if (curMode === 'knockout' && sdSpectating) {
     ctx.fillRect(0, canvas.height - 44, canvas.width, 44);
     ctx.fillStyle = '#80d8ff'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('👁️ ВЫ ПОГИБЛИ В РАУНДЕ — НАБЛЮДЕНИЕ ЗА СОЮЗНИКОМ', canvas.width / 2, canvas.height - 17);
+  } else if (curMode === 'bloodgrab' && respawnTimer > 0) {
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(0, canvas.height / 2 - 30, canvas.width, 60);
+    ctx.fillStyle = '#ffdf33'; ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`⏳ ВОЗРОЖДЕНИЕ ЧЕРЕЗ ${Math.ceil(respawnTimer / 60)} СЕК...`, canvas.width / 2, canvas.height / 2 + 6);
+  }
+
+  if (curMode === 'bloodgrab' && bgState.countdown > 0) {
+    const secLeft = Math.max(0, Math.ceil(bgState.countdown / 60));
+    const isBlueWin = bgState.winnerTeam === 'blue';
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+
+    ctx.font = '900 54px sans-serif';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#000';
+    ctx.strokeText(String(secLeft), canvas.width / 2, 118);
+    ctx.fillStyle = isBlueWin ? '#40c4ff' : '#ff5252';
+    ctx.fillText(String(secLeft), canvas.width / 2, 118);
+
+    if (bgState.bannerTimer > 0) {
+      ctx.globalAlpha = Math.min(1, bgState.bannerTimer / 25);
+      ctx.fillStyle = isBlueWin ? 'rgba(0, 110, 255, 0.26)' : 'rgba(255, 23, 68, 0.26)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const fSize = Math.max(22, Math.min(38, Math.floor(canvas.width / 15)));
+      ctx.font = `900 ${fSize}px sans-serif`;
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#000';
+      const lines = isBlueWin ? ['СИНЯЯ КОМАНДА!', 'ОБРАТНЫЙ ОТСЧЁТ!'] : ['КРАСНАЯ КОМАНДА!', 'ОБРАТНЫЙ ОТСЧЁТ!'];
+      ctx.strokeText(lines[0], canvas.width / 2, canvas.height * 0.44);
+      ctx.fillStyle = isBlueWin ? '#80d8ff' : '#ff8a80';
+      ctx.fillText(lines[0], canvas.width / 2, canvas.height * 0.44);
+
+      ctx.strokeText(lines[1], canvas.width / 2, canvas.height * 0.44 + fSize + 8);
+      ctx.fillStyle = '#ffea00';
+      ctx.fillText(lines[1], canvas.width / 2, canvas.height * 0.44 + fSize + 8);
+    }
+    ctx.restore();
   }
 }
 
@@ -9130,12 +9516,18 @@ function finishMatch(win) {
     progressText = `Побеждено бойцов соперника: <b>${killed}/3</b> (${duelState.isOnline ? 'Онлайн' : df.label})`;
     const multDiff = duelState.isOnline ? 1 : df.rew;
     tr = win ? Math.max(12, Math.round(18 * multDiff)) : (killed === 2 ? -1 : -3);
-        } else if (curMode === 'knockout') {
+              } else if (curMode === 'knockout') {
     ratio = win ? 1.15 : 0.4;
     progressText = `Нокаут 3 на 3 • Счёт по раундам: <b>${koState.blueWins}:${koState.redWins}</b>`;
     const koWinMap = { easy: 7, normal: 9, hard: 11, nightmare: 15 };
     tr = win ? (koWinMap[save.diff || 'normal'] || 9) : -3;
-  } else if (curMode === 'natagumo') {
+  } else if (curMode === 'bloodgrab') {
+    ratio = win ? 1.2 : 0.45;
+    progressText = `Битва за кровь (3 на 3)`;
+    const bgWinMap = { easy: 8, normal: 10, hard: 12, nightmare: 16 };
+    tr = win ? (bgWinMap[save.diff || 'normal'] || 10) : -3;
+
+        } else if (curMode === 'natagumo') {
 
 
 
