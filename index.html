@@ -3957,6 +3957,37 @@ let gravity = { x: 0, y: 0, timer: 0 }, telekinesis = { timer: 0, vx: 0, vy: 0 }
 let rescueFrames = 3600, rescueSpawnCd = 0, sunriseAlpha = 0, respawnTimer = 0;
 let sdPoisonR = 950, sdPlayerRank = 0, sdSpectating = false, sdCamTarget = null;
 let koState = { active: false, blueWins: 0, redWins: 0, round: 1, allies: [], foes: [], roundPause: 0, roundEndTimer: 0, bannerText: '' };
+let mvpStats = {};
+
+function resetMvpStats() {
+  mvpStats = {};
+}
+
+function addMvpStat(id, name, team, bType, dScore) {
+  if (!['knockout', 'bloodgrab', 'duel'].includes(curMode)) return;
+  if (!mvpStats[id]) {
+    mvpStats[id] = { id, name, team, bType, kills: 0, deaths: 0, dmg: 0, gems: 0, score: 0 };
+  }
+  if (name) mvpStats[id].name = name;
+  if (bType) mvpStats[id].bType = bType;
+  mvpStats[id].score += dScore;
+}
+
+function getStarPlayerHtml() {
+  if (!['knockout', 'bloodgrab', 'duel'].includes(curMode)) return '';
+  const list = Object.values(mvpStats);
+  if (list.length === 0) return '';
+  list.sort((a, b) => b.score - a.score);
+  const mvp = list[0];
+  const bShort = BRAWLERS[mvp.bType] ? BRAWLERS[mvp.bType].name.split(' ')[0] : mvp.bType;
+  const teamLabel = mvp.team === 'blue' ? '🔵 Синяя команда' : '🔴 Красная команда';
+  const teamColor = mvp.team === 'blue' ? '#80d8ff' : '#ff8a80';
+  return `<div style="margin:8px 0;padding:8px 12px;background:rgba(255,215,0,0.16);border:2px solid #ffdf33;border-radius:10px">
+    <div style="color:#ffdf33;font-weight:900;font-size:14px">⭐ ЗВЁЗДНЫЙ ИГРОК</div>
+    <div style="font-size:13px;font-weight:900;margin-top:2px">${mvp.name} (${bShort})</div>
+    <div style="font-size:11px;color:${teamColor};font-weight:800">${teamLabel} • ⚔️ ${mvp.kills} • 💀 ${mvp.deaths}</div>
+  </div>`;
+}
 
 function isFriendlyTarget(ent) {
   return (curMode === 'knockout' || curMode === 'bloodgrab') && ent && ent.team === 'blue';
@@ -4003,9 +4034,18 @@ function spawnBloodGrabTeam() {
   };
   const blueSpawns = [[ARENA / 2 - 180, ARENA - 160], [ARENA / 2 + 180, ARENA - 160]];
   const redSpawns = [[ARENA / 2 - 180, 160], [ARENA / 2, 160], [ARENA / 2 + 180, 160]];
-  allies.forEach((bId, i) => enemies.push(makeBgBot(bId, 'blue', blueSpawns[i][0], blueSpawns[i][1], i)));
-  foes.forEach((bId, i) => enemies.push(makeBgBot(bId, 'red', redSpawns[i][0], redSpawns[i][1], i)));
+    allies.forEach((bId, i) => {
+    const bot = makeBgBot(bId, 'blue', blueSpawns[i][0], blueSpawns[i][1], i);
+    enemies.push(bot);
+    addMvpStat('bot_' + bot.id, bot.name, 'blue', bId, 0);
+  });
+  foes.forEach((bId, i) => {
+    const bot = makeBgBot(bId, 'red', redSpawns[i][0], redSpawns[i][1], i);
+    enemies.push(bot);
+    addMvpStat('bot_' + bot.id, bot.name, 'red', bId, 0);
+  });
 }
+
 
 
 function setupKnockoutRound() {
@@ -4049,11 +4089,19 @@ function setupKnockoutRound() {
     };
   };
 
-  enemies = [];
+    enemies = [];
   const blueSpawns = [[ARENA / 2 - 180, ARENA - 160], [ARENA / 2 + 180, ARENA - 160]];
   const redSpawns = [[ARENA / 2 - 180, 160], [ARENA / 2, 160], [ARENA / 2 + 180, 160]];
-  koState.allies.forEach((bId, i) => enemies.push(makeKoBot(bId, 'blue', blueSpawns[i][0], blueSpawns[i][1], i)));
-  koState.foes.forEach((bId, i) => enemies.push(makeKoBot(bId, 'red', redSpawns[i][0], redSpawns[i][1], i)));
+  koState.allies.forEach((bId, i) => {
+    const bot = makeKoBot(bId, 'blue', blueSpawns[i][0], blueSpawns[i][1], i);
+    enemies.push(bot);
+    addMvpStat('bot_' + bot.id, bot.name, 'blue', bId, 0);
+  });
+  koState.foes.forEach((bId, i) => {
+    const bot = makeKoBot(bId, 'red', redSpawns[i][0], redSpawns[i][1], i);
+    enemies.push(bot);
+    addMvpStat('bot_' + bot.id, bot.name, 'red', bId, 0);
+  });
 
   koState.roundPause = 75;
   koState.bannerText = `РАУНД ${koState.round} • СЧЁТ ${koState.blueWins}:${koState.redWins}`;
@@ -4507,9 +4555,12 @@ function spawnDuelEnemy(bId, idx) {
     botHasHyper: !isOnline && diffKey === 'nightmare', botHyperCharge: 0, botHyperTimer: 0,
     botUltCharge: 0, botTrain: 0, botInvis: 0,
     dashTimer: 0, phase2: false, shockTimer: 0, shockDmg: 0,
-    slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
+        slowTimer: 0, fearTimer: 0, rootTimer: 0, sleepTimer: 0
   }];
+  const dOppName = isOnline ? duelState.enemyName : ('🔴 ' + bst.name.split(' ')[0]);
+  addMvpStat('duel_enemy', dOppName, 'red', bId, 0);
 }
+
 
 function spawnHashiraBoss(idx) {
 
@@ -4593,9 +4644,13 @@ function startMatch(forceBrawler, forceMode) {
   document.getElementById('gadget-btn').style.display = player.gadget ? 'flex' : 'none';
   document.getElementById('hyper-btn').style.display = player.hasHyper ? 'flex' : 'none';
 
-  enemies = []; projs = []; medkits = []; hazards = []; trails = []; walls = []; hostages = []; genyaTrees = [];
+  enemies = []; projs = []; medkits = []; hazards = []; trails = [];   walls = []; hostages = []; genyaTrees = [];
   gravity = { x: 0, y: 0, timer: 0 }; telekinesis = { timer: 0, vx: 0, vy: 0 };
   waveIdx = 0; hashiraIdx = 0; matchOver = false; respawnTimer = 0; sunriseAlpha = 0;
+  resetMvpStats();
+  const pNick = (save.nickname && save.nickname.trim()) ? save.nickname.trim() : (save.cloudUser || 'Вы');
+  addMvpStat('player', pNick, 'blue', id, 0);
+
   sdSpectating = false; sdPlayerRank = 0; sdCamTarget = null;
 
   if (curMode === 'training') {
@@ -4867,8 +4922,7 @@ function addCharge(amt) {
 
 function spawnSanemiSplit(x, y, baseDmg, fromWho, ownerObj) {
   const shardDmg = Math.round(baseDmg * 0.25);
-
-    for (let s = 0; s < 5; s++) {
+  for (let s = 0; s < 5; s++) {
     const a = (Math.PI * 2 / 5) * s;
     projs.push({
       x, y, vx: Math.cos(a) * 8.2, vy: Math.sin(a) * 8.2,
@@ -4877,6 +4931,7 @@ function spawnSanemiSplit(x, y, baseDmg, fromWho, ownerObj) {
     });
   }
 }
+
 
 
 
@@ -6486,8 +6541,12 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
   if (player.gyokkoShell > 0) mult *= 0.4;
   if (player.hantenguTiny > 0) mult *= 0.45;
   if (player.type === 'hantengu' && player.hantenguZohaku && player.sp === 'sp1') mult *= 0.8;
+    if (attacker && attacker.isBot) {
+    player.lastHitBy = curMode === 'duel' ? 'duel_enemy' : ('bot_' + attacker.id);
+  }
   player.hp -= Math.round(amt * mult);
   player.invuln = 30;
+
 }
 
   
@@ -6654,11 +6713,36 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
     }
   } else if (bt === 'gyomei') {
     if (useUlt) {
-      trails.push({ x: e.x, y: e.y, r: 240, life: 20, color: '#ffca28', kind: 'gyomei_spin_ring' });
-      if (bestD < 250 && hitPlayer(1.5)) { player.x = e.x - Math.cos(ang) * 45; player.y = e.y - Math.sin(ang) * 45; }
+      const ultR = 240;
+      const isBlueTeam = (curMode === 'knockout' || curMode === 'bloodgrab') && e.team === 'blue';
+      trails.push({ x: e.x, y: e.y, r: ultR, life: 20, color: '#ffca28', kind: 'gyomei_spin_ring' });
+      if (!isBlueTeam && !sdSpectating && respawnTimer <= 0) {
+        const dp = Math.hypot(player.x - e.x, player.y - e.y);
+        if (dp <= ultR + 22 && !lineBlockedByWall(e.x, e.y, player.x, player.y)) {
+          damagePlayer(Math.round(bDmg * 1.5), e);
+          const pullA = Math.atan2(player.y - e.y, player.x - e.x);
+          player.x = Math.max(26, Math.min(ARENA - 26, e.x + Math.cos(pullA) * 58));
+          player.y = Math.max(26, Math.min(ARENA - 26, e.y + Math.sin(pullA) * 58));
+          resolveWalls(player, 22, false);
+        }
+      }
+      enemies.forEach(o => {
+        if (o === e || o.respawnDummy > 0) return;
+        if ((curMode === 'knockout' || curMode === 'bloodgrab') && o.team === e.team) return;
+        const d = Math.hypot(o.x - e.x, o.y - e.y);
+        if (d <= ultR + o.r && !lineBlockedByWall(e.x, e.y, o.x, o.y)) {
+          o.hp -= Math.round(bDmg * 1.5);
+          const pullA = Math.atan2(o.y - e.y, o.x - e.x);
+          o.x = Math.max(o.r, Math.min(ARENA - o.r, e.x + Math.cos(pullA) * (o.r + 36)));
+          o.y = Math.max(o.r, Math.min(ARENA - o.r, e.y + Math.sin(pullA) * (o.r + 36)));
+          o.sleepTimer = Math.max(o.sleepTimer || 0, 60);
+          resolveWalls(o, o.r, true);
+        }
+      });
     } else {
       projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11.5, vy: Math.sin(ang) * 11.5, r: 20, dmg: bDmg, color: '#ffca28', life: 22, from: 'bot', owner: e, kind: 'gyomei_mace', ox: e.x, oy: e.y });
     }
+
   } else if (bt === 'akaza') {
     if (useUlt) {
       trails.push({ x: e.x, y: e.y, r: 105, life: 18, color: '#00e5ff', giantFlower: true });
@@ -6933,18 +7017,23 @@ function updateGame() {
     }
     for (let gi = bgState.gems.length - 1; gi >= 0; gi--) {
       const g = bgState.gems[gi];
-      if (!sdSpectating && respawnTimer <= 0 && Math.hypot(player.x - g.x, player.y - g.y) < 34) {
+            if (!sdSpectating && respawnTimer <= 0 && Math.hypot(player.x - g.x, player.y - g.y) < 34) {
         bgState.playerGems++;
+        addMvpStat('player', null, 'blue', player.type, 18);
+        if (mvpStats['player']) mvpStats['player'].gems++;
         bgState.gems.splice(gi, 1);
         continue;
       }
       for (const b of enemies) {
         if (b.isBot && Math.hypot(b.x - g.x, b.y - g.y) < 34) {
           b.gems = (b.gems || 0) + 1;
+          addMvpStat('bot_' + b.id, b.name, b.team, b.botType, 18);
+          if (mvpStats['bot_' + b.id]) mvpStats['bot_' + b.id].gems++;
           bgState.gems.splice(gi, 1);
           break;
         }
       }
+
     }
     const blueGems = bgState.playerGems + enemies.filter(x => x.team === 'blue').reduce((s, b) => s + (b.gems || 0), 0);
     const redGems = enemies.filter(x => x.team === 'red').reduce((s, b) => s + (b.gems || 0), 0);
@@ -7985,8 +8074,17 @@ function updateGame() {
 
 
       }
-                     if (e.hp <= 0) {
+                           if (e.hp <= 0) {
         if (!e.isDummy && curMode !== 'training' && typeof progressQuests === 'function') progressQuests('kills', 1, player.type);
+        if (['knockout', 'bloodgrab', 'duel'].includes(curMode)) {
+          const deadKey = curMode === 'duel' ? 'duel_enemy' : ('bot_' + e.id);
+          addMvpStat(deadKey, e.name, e.team || 'red', e.botType, -35);
+          if (mvpStats[deadKey]) mvpStats[deadKey].deaths++;
+          const killerKey = e.lastHitBy || 'player';
+          const killerBType = killerKey === 'player' ? player.type : (mvpStats[killerKey] && mvpStats[killerKey].bType);
+          addMvpStat(killerKey, null, null, killerBType, 100);
+          if (mvpStats[killerKey]) mvpStats[killerKey].kills++;
+        }
         if (curMode === 'bloodgrab') {
           if (e.gems > 0) dropBloodGems(e.x, e.y, e.gems);
           e.gems = 0;
@@ -7994,6 +8092,7 @@ function updateGame() {
         }
         enemies.splice(i, 1);
       }
+
 
       continue;
     }
@@ -8297,7 +8396,7 @@ function updateGame() {
       if (p.kind === 'sun_slash' && p.from === 'player') {
         hazards.push({ x: p.x, y: p.y, r: 54, life: 150, dmg: Math.round(p.dmg * 0.24), kind: 'sun_fire_zone' });
       }
-      if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from);
+            if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from, p.owner);
       if (p.kind === 'gyomei_boulder' && p.from === 'player') spawnGyomeiRocks(p.x, p.y, p.baseDmg);
       projs.splice(i, 1); continue;
     }
@@ -8354,15 +8453,18 @@ function updateGame() {
           let finalDmg = p.dmg;
           if (p.gyutaroBonus && e.shockTimer > 0) finalDmg = Math.round(finalDmg * 1.2);
           if (p.sp2Bonus && (e.rootTimer > 0 || e.slowTimer > 0)) finalDmg = Math.round(finalDmg * 1.25);
-          e.hp -= finalDmg;
+                    e.hp -= finalDmg;
+          e.lastHitBy = 'player';
+          addMvpStat('player', null, 'blue', player.type, Math.round(finalDmg * 0.02));
+
 
                     if (p.thirdBlast) {
             trails.push({ x: e.x, y: e.y, r: 110, life: 16, color: '#00e5ff', giantFlower: true });
             enemies.forEach(o => { if (o.respawnDummy <= 0 && Math.hypot(o.x - e.x, o.y - e.y) < o.r + 110) o.hp -= p.blastDmg; });
           }
+      if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from, p.owner);
 
-                if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from);
-                    if (p.kind === 'gyokko_vase' && p.splitShards) {
+                if (p.kind === 'gyokko_vase' && p.splitShards) {
             for (let s = 0; s < 3; s++) {
               const sa = Math.atan2(p.vy, p.vx) + (s - 1) * 0.45;
               projs.push({ x: p.x, y: p.y, vx: Math.cos(sa)*9, vy: Math.sin(sa)*9, r: 9, dmg: Math.round(p.dmg * 0.35), color: '#90caf9', life: 14, from: 'player', kind: 'gyokko_shard' });
@@ -8399,8 +8501,14 @@ function updateGame() {
         if (e === p.owner) return;
         if ((curMode === 'knockout' || curMode === 'bloodgrab') && p.owner && e.team === p.owner.team) return;
 
-      if (p.life > 0 && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
+            if (p.life > 0 && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
           e.hp -= p.dmg;
+          if (p.owner) {
+            const kId = curMode === 'duel' ? 'duel_enemy' : ('bot_' + p.owner.id);
+            e.lastHitBy = kId;
+            addMvpStat(kId, p.owner.name, p.owner.team || 'red', p.owner.botType, Math.round(p.dmg * 0.02));
+          }
+
           if (p.poisonDur && e.botType !== 'tengen') { e.shockTimer = p.poisonDur; e.shockDmg = p.poisonDmg; }
           if (!['fire_tornado', 'obi_weave', 'giant_snake'].includes(p.kind)) p.life = 0;
         }
@@ -8427,7 +8535,7 @@ function updateGame() {
       if (p.kind === 'sun_slash' && p.from === 'player' && !p.hitDirect) {
         hazards.push({ x: p.x, y: p.y, r: 54, life: 150, dmg: Math.round(p.dmg * 0.24), kind: 'sun_fire_zone' });
       }
-      if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from);
+                if (p.kind === 'sanemi_orb') spawnSanemiSplit(p.x, p.y, p.splitDmg || p.dmg, p.from, p.owner);
       if (p.kind === 'gyomei_boulder' && p.from === 'player') spawnGyomeiRocks(p.x, p.y, p.baseDmg);
       projs.splice(i, 1);
     }
@@ -8513,24 +8621,31 @@ function updateGame() {
     }
 
      if (h.kind === 'rui_web') enemies.forEach(e => { if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) { e.slowTimer = Math.max(e.slowTimer, 15); if (h.life % 20 === 0) { e.hp -= h.dmg; if (h.poison && e.botType !== 'tengen' && e.botType !== 'douma') { e.shockTimer = 120; e.shockDmg = Math.round(h.dmg * 0.65); } } } });
-    if (h.kind === 'douma_ice') {
+        if (h.kind === 'douma_ice') {
       if (h.life % 36 === 0 && h.from !== 'bot') {
         const ia = Math.random() * Math.PI * 2;
         projs.push({ x: h.x, y: h.y, vx: Math.cos(ia)*10.5, vy: Math.sin(ia)*10.5, r: 14, dmg: Math.round(h.dmg * 1.25), color: '#80ffff', life: 24, from: 'player', kind: 'ice_shard', slow: true });
       }
       if (h.from === 'bot') {
-        if (!sdSpectating && h.life % 15 === 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 20) {
-          damagePlayer(h.dmg, h.owner);
+        const ownerIsBlue = (curMode === 'knockout' || curMode === 'bloodgrab') && h.owner && h.owner.team === 'blue';
+        if (!ownerIsBlue && !sdSpectating && respawnTimer <= 0 && Math.hypot(player.x - h.x, player.y - h.y) < h.r + 20) {
+          if (h.life % 15 === 0) damagePlayer(h.dmg, h.owner);
         }
         enemies.forEach(e => {
-          if (e !== h.owner && !(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+          if (e === h.owner || (e.respawnDummy > 0)) return;
+          if ((curMode === 'knockout' || curMode === 'bloodgrab') && h.owner && e.team === h.owner.team) return;
+          if (Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
             e.slowTimer = Math.max(e.slowTimer, 25);
-            if (h.life % 15 === 0) e.hp -= h.dmg;
+            if (h.life % 15 === 0) {
+              e.hp -= h.dmg;
+              if (Math.hypot(e.x - h.x, e.y - h.y) < h.r * 0.65) e.sleepTimer = Math.max(e.sleepTimer, 24);
+            }
           }
         });
       } else {
         enemies.forEach(e => {
-          if (!(e.respawnDummy > 0) && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
+          if ((e.respawnDummy > 0) || isFriendlyTarget(e)) return;
+          if (Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.r) {
             e.slowTimer = Math.max(e.slowTimer, 25);
             if (h.life % 12 === 0) {
               e.hp -= h.dmg;
@@ -8540,6 +8655,7 @@ function updateGame() {
         });
       }
     }
+
 
 
     if (h.kind === 'tengen_bomb' && h.life === 1) {
@@ -8596,8 +8712,18 @@ function updateGame() {
   document.getElementById('dodge-btn').innerText = player.dodgeCd > 0 ? Math.ceil(player.dodgeCd / 60) + 'с' : 'РЫВОК';
   const gLbl = (player.type === 'genya' && player.gadget === 'g1') ? (player.genyaGun ? 'КАТАНА' : 'ОБРЕЗ') : ((player.type === 'akaza' && player.gadget === 'g2') ? (player.akazaRanged ? 'КУЛАКИ' : 'ШАРЫ') : 'ГАДЖЕТ');
   document.getElementById('gadget-btn').innerText = player.gadgetCd > 0 ? Math.ceil(player.gadgetCd / 60) + 'с' : gLbl;
-    if (player.hp <= 0 && !sdSpectating) {
+        if (player.hp <= 0 && !sdSpectating) {
+      if (['knockout', 'bloodgrab', 'duel'].includes(curMode)) {
+        addMvpStat('player', null, 'blue', player.type, -35);
+        if (mvpStats['player']) mvpStats['player'].deaths++;
+        const kId = player.lastHitBy;
+        if (kId && mvpStats[kId]) {
+          addMvpStat(kId, null, null, null, 100);
+          mvpStats[kId].kills++;
+        }
+      }
     if (curMode === 'showdown') {
+
       sdSpectating = true; sdPlayerRank = enemies.length + 1; document.getElementById('spec-banner').style.display = 'flex';
         } else if (curMode === 'bloodgrab') {
       if (bgState.playerGems > 0) dropBloodGems(player.x, player.y, bgState.playerGems);
@@ -9506,10 +9632,11 @@ function finishMatch(win) {
     progressQuests('matches', 1, player.type);
     if (win) progressQuests('wins', 1, player.type);
     const crLine = crRes && !crRes.maxRank ? `<br>🔷 Кредиты: <b>+${crBoss}</b>` : '';
-    document.getElementById('res-title').innerText = win ? `МУЗАН ПОВЕРЖЕН (УР. ${stg})!` : 'ПОРАЖЕНИЕ ОТ МУЗАНА';
-    document.getElementById('res-info').innerHTML = `Снесено здоровья боссу: <b>${dmgPct}%</b><br>Следующий уровень босса: <b>Ур. ${save.bossStage || 1}</b><br>🪙 Монеты: <b>+${coBoss}</b> • 🎟️ Жетоны: <b>+${tkBoss}</b>${crLine}`;
+        document.getElementById('res-title').innerText = win ? 'ПОБЕДА В ДУЭЛИ!' : 'ПОРАЖЕНИЕ В ДУЭЛИ';
+    document.getElementById('res-info').innerHTML = `${progressText}${getStarPlayerHtml()}<br>🏆 Кубки каждому из 3 бойцов: <b style="color:${perBrawler >= 0 ? '#ffdf33' : '#ff5252'}">${sign}</b><br>🪙 Монеты: <b>+${co}</b> • 🎟️ Жетоны: <b>+${tk}</b>`;
     document.getElementById('result-overlay').classList.add('active');
     return;
+
           } else if (curMode === 'duel') {
     const killed = win ? 3 : duelState.enemyIdx;
     ratio = win ? 1 : (killed / 3);
@@ -9589,10 +9716,11 @@ function finishMatch(win) {
   const primeAlert = justGotPrime2
     ? `<br><span style="color:#00e5ff;font-weight:900">💎 ПОЛУЧЕН 2 ПРАЙМ И ТИТУЛ «${p2Name}»!</span>`
     : (justGotPrime ? `<br><span style="color:#ffea00;font-weight:900">👑 ПОЛУЧЕН ПРАЙМ И ТИТУЛ «${BRAWLERS[bId].primeTitle}»!</span>` : '');
-  document.getElementById('res-title').innerText = win ? (curMode === 'hashira' ? 'ТРЕНИРОВКА СТОЛПОВ ПРОЙДЕНА!' : 'ПОБЕДА!') : 'МАТЧ ОКОНЧЕН';
-  document.getElementById('res-info').innerHTML = `${progressText}<br>Сложность: <b>${df.label}</b><br>🏆 Общие кубки: <b style="color:${trColor}">${trSign}</b><br>⚔️ Кубки (${BRAWLERS[bId].name.split(' ').at(0)}): <b style="color:${trColor}">${trSign}</b> (Всего: ${newBTr})${primeAlert}<br>🪙 Монеты: <b>+${co}</b><br>🎟️ Жетоны: <b>+${tk}</b>`;
+    document.getElementById('res-title').innerText = win ? (curMode === 'hashira' ? 'ТРЕНИРОВКА СТОЛПОВ ПРОЙДЕНА!' : 'ПОБЕДА!') : 'МАТЧ ОКОНЧЕН';
+  document.getElementById('res-info').innerHTML = `${progressText}${getStarPlayerHtml()}<br>Сложность: <b>${df.label}</b><br>🏆 Общие кубки: <b style="color:${trColor}">${trSign}</b><br>⚔️ Кубки (${BRAWLERS[bId].name.split(' ').at(0)}): <b style="color:${trColor}">${trSign}</b> (Всего: ${newBTr})${primeAlert}<br>🪙 Монеты: <b>+${co}</b><br>🎟️ Жетоны: <b>+${tk}</b>`;
   document.getElementById('result-overlay').classList.add('active');
-}
+
+  }
   function exitToMenu() {
   stopDuelNetwork(); duelState.active = false;
   const sb = document.getElementById('story-banner'); if (sb) sb.style.display = 'none';
