@@ -6922,14 +6922,20 @@ canvas.addEventListener('touchstart', e => {
   const rect = canvas.getBoundingClientRect();
   for (const t of e.changedTouches) {
     const x = t.clientX - rect.left, y = t.clientY - rect.top;
-    if (player && player.inosukeVision > 0 && player.hyperTimer > 0) {
-      const camX = Math.max(0, Math.min(ARENA - canvas.width, player.x - canvas.width / 2));
-      const camY = Math.max(0, Math.min(ARENA - canvas.height, player.y - canvas.height / 2));
-      player.x = Math.max(30, Math.min(ARENA - 30, camX + x));
-      player.y = Math.max(30, Math.min(ARENA - 30, camY + y));
+        if (player && player.inosukeVision > 0 && player.hyperTimer > 0) {
+                const camZoom = canvas.width > canvas.height ? 0.84 : 1;
+
+
+      const viewW = canvas.width / camZoom;
+      const viewH = canvas.height / camZoom;
+      const camX = Math.max(0, Math.min(ARENA - viewW, player.x - viewW / 2));
+      const camY = Math.max(0, Math.min(ARENA - viewH, player.y - viewH / 2));
+      player.x = Math.max(30, Math.min(ARENA - 30, camX + x / camZoom));
+      player.y = Math.max(30, Math.min(ARENA - 30, camY + y / camZoom));
       player.inosukeVision = 0; player.inosukeRage = 60;
       return;
     }
+
     if (x < canvas.width * 0.48 && !sticks.move.active) {
       sticks.move = { active: true, id: t.identifier, sx: x, sy: y, dx: 0, dy: 0 };
     } else if (x >= canvas.width * 0.48 && !sticks.aim.active) {
@@ -7747,19 +7753,20 @@ function updateGame() {
       }
       if ((player.akazaStage || 0) < 4) player.akazaStage = ac.nextStage;
       player.akazaSpeed = 120;
-      if (ac.isHyper) {
+            if (ac.isHyper) {
         player.akazaClones = [];
         for (let c = 0; c < 4; c++) {
           const ca = (Math.PI / 2) * c;
           player.akazaClones.push({
             x: Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(ca) * 85)),
             y: Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ca) * 85)),
-            hp: Math.round(player.maxHp * 0.22),
-            maxHp: Math.round(player.maxHp * 0.22),
-            life: 180,
-            cd: 28 + c * 6,
+            hp: Math.round(player.maxHp * 0.28),
+            maxHp: Math.round(player.maxHp * 0.28),
+            life: 240,
+            cd: 14 + c * 5,
             angle: ca,
-            walkPhase: 0
+            walkPhase: 0,
+            slotIdx: c
           });
         }
       }
@@ -7770,32 +7777,44 @@ function updateGame() {
     for (let ci = player.akazaClones.length - 1; ci >= 0; ci--) {
       const cl = player.akazaClones[ci];
       cl.life--;
-      let near = null, bd = 360;
+      let near = null, bd = 99999;
       enemies.forEach(e => {
-        if (e.respawnDummy <= 0) {
+        if (!(e.respawnDummy > 0) && !isFriendlyTarget(e)) {
           const d = Math.hypot(e.x - cl.x, e.y - cl.y);
           if (d < bd) { bd = d; near = e; }
         }
       });
       if (near) {
         cl.angle = Math.atan2(near.y - cl.y, near.x - cl.x);
-        if (bd > 170) {
-          cl.x = Math.max(25, Math.min(ARENA - 25, cl.x + Math.cos(cl.angle) * 3.2));
-          cl.y = Math.max(25, Math.min(ARENA - 25, cl.y + Math.sin(cl.angle) * 3.2));
-          cl.walkPhase += 0.25;
+        if (bd > 175) {
+          cl.x = Math.max(25, Math.min(ARENA - 25, cl.x + Math.cos(cl.angle) * 4.35));
+          cl.y = Math.max(25, Math.min(ARENA - 25, cl.y + Math.sin(cl.angle) * 4.35));
+          cl.walkPhase += 0.28;
         }
         cl.cd--;
-        if (cl.cd <= 0) {
-          cl.cd = 42;
+        if (cl.cd <= 0 && bd < 360) {
+          cl.cd = 32;
           projs.push({
-            x: cl.x, y: cl.y, vx: Math.cos(cl.angle) * 10.5, vy: Math.sin(cl.angle) * 10.5,
-            r: 13, dmg: Math.round(player.dmg * 0.45), color: '#00e5ff', life: 24, from: 'player', kind: 'akaza_ball'
+            x: cl.x, y: cl.y, vx: Math.cos(cl.angle) * 11.5, vy: Math.sin(cl.angle) * 11.5,
+            r: 14, dmg: Math.round(player.dmg * 0.5), color: '#00e5ff', life: 28, from: 'player', kind: 'akaza_ball'
           });
         }
+      } else {
+        const slotA = player.angle + Math.PI + (cl.slotIdx - 1.5) * 0.65;
+        const tx = Math.max(30, Math.min(ARENA - 30, player.x + Math.cos(slotA) * 62));
+        const ty = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(slotA) * 62));
+        if (Math.hypot(tx - cl.x, ty - cl.y) > 12) {
+          cl.angle = Math.atan2(ty - cl.y, tx - cl.x);
+          cl.x += Math.cos(cl.angle) * 4.1;
+          cl.y += Math.sin(cl.angle) * 4.1;
+          cl.walkPhase += 0.25;
+        }
       }
-            if (cl.life <= 0 || cl.hp <= 0) player.akazaClones.splice(ci, 1);
+      resolveWalls(cl, 17, false);
+      if (cl.life <= 0 || cl.hp <= 0) player.akazaClones.splice(ci, 1);
     }
   }
+
   if (player.kakushiUnits && player.kakushiUnits.length > 0) {
     for (let ki = player.kakushiUnits.length - 1; ki >= 0; ki--) {
       const ku = player.kakushiUnits[ki];
@@ -9580,13 +9599,18 @@ function drawGame() {
     }
     focusX = sdCamTarget.x; focusY = sdCamTarget.y;
   }
+  const camZoom = canvas.width > canvas.height ? 0.84 : 1;
 
-   const camX = Math.max(0, Math.min(ARENA - canvas.width, focusX - canvas.width / 2));
-  const camY = Math.max(0, Math.min(ARENA - canvas.height, focusY - canvas.height / 2));
+     const viewW = canvas.width / camZoom;
+  const viewH = canvas.height / camZoom;
+  const camX = Math.max(0, Math.min(ARENA - viewW, focusX - viewW / 2));
+  const camY = Math.max(0, Math.min(ARENA - viewH, focusY - viewH / 2));
 
   ctx.save();
   if (player.inosukeVision > 0) ctx.filter = 'grayscale(100%) contrast(130%)';
+  ctx.scale(camZoom, camZoom);
   ctx.translate(-camX, -camY);
+
 
     ctx.fillStyle = curMode === 'natagumo' ? '#0b1412' : (curMode === 'rescue' ? '#0e1d14' : (curMode === 'training' ? '#2c3554' : (curMode === 'showdown' ? '#3d3422' : (curMode === 'hashira' ? '#2b2440' : '#264d24'))));
   ctx.fillRect(0, 0, ARENA, ARENA);
