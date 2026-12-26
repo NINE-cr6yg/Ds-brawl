@@ -336,8 +336,8 @@
 
 <script>
 const SAVE_KEY = 'ds_brawl_full_v11';
-  const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'tanjiro_sun', 'zenitsu_god', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'nakime', 'ubuyashiki', 'sanemi', 'gyomei', 'hantengu', 'douma', 'tyulenek', 'akaza', 'kokushibo'];
-  const SLAYER_RANKS = [
+    const UNLOCK_ORDER = ['zenitsu', 'nezuko', 'inosuke', 'yushiro', 'kanao', 'tamayo', 'genya', 'rui', 'enmu', 'shinobu', 'daki', 'tengen', 'mitsuri', 'tanjiro_sun', 'zenitsu_god', 'kanae', 'muichiro', 'gyutaro', 'rengoku', 'giyu', 'obanai', 'kaigaku', 'gyokko', 'nakime', 'ubuyashiki', 'sanemi', 'gyomei', 'hantengu', 'douma', 'tyulenek', 'akaza', 'muzan', 'kokushibo'];
+   const SLAYER_RANKS = [
   { rank: 1, name: 'Мидзуното', req: 600, icon: '⚔️1', color: '#90a4ae' },
   { rank: 2, name: 'Мидзуноэ', req: 1100, icon: '⚔️2', color: '#b0bec5' },
   { rank: 3, name: 'Каното', req: 1800, icon: '⚔️3', color: '#81d4fa' },
@@ -348,7 +348,7 @@ const SAVE_KEY = 'ds_brawl_full_v11';
   { rank: 8, name: 'Хиноэ', req: 9200, icon: '🔥8', color: '#ff8a65' },
   { rank: 9, name: 'Киното', req: 12000, icon: '⚡9', color: '#ce93d8' },
   { rank: 10, name: 'Киноэ', req: 16000, icon: '💎10', color: '#ba68c8' },
-  { rank: 11, name: 'СТОЛП (ХАШИРА)', req: 0, icon: '👑柱', color: '#ffdf33' }
+  { rank: 11, name: 'СТОЛП (ХАШИРА)', req: 20000, icon: '👑柱', color: '#ffdf33' }
 ];
 
 const BRAWLERS = {
@@ -1001,11 +1001,12 @@ tamayo: {
     ],
     hyperPrice: 1100
   },
-  tyulenek: {
+    tyulenek: {
     id: 'tyulenek', name: 'ТЮЛЕНЕК', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
     primeTitle: 'Король Проруби', primeTitle2: 'Пушистая Легенда',
-    role: 'Дыхание Арктики • Сюрприз', baseHp: 6900, baseDmg: 1050, speed: 3.95, range: 230, reload: 740,
-    quote: '«Уи-и-и! Хлоп-хлоп ластами и плюх в прорубь!»',
+    role: 'Дыхание Арктики • Сюрприз', baseHp: 6900, baseDmg: 1320, speed: 3.95, range: 230, reload: 740,
+
+  quote: '«Уи-и-и! Хлоп-хлоп ластами и плюх в прорубь!»',
     hobby: 'Катание на пузике и ловля рыбки.',
     rumor: 'Забрёл на Финальный отбор прямо с северной льдины.',
         attackDesc: 'Ледяные гейзеры: пускает линию из 3 фонтанчиков воды, бьющих из-под земли по очереди.',
@@ -1044,9 +1045,30 @@ tamayo: {
     ],
     hyperPrice: 1100
   },
+    muzan: {
+    id: 'muzan', name: 'МУЗАН КИБУЦУДЖИ', rarity: 'Легендарный', rColor: '#ffea00', creditsReq: 3800,
+    primeTitle: 'Прародитель Демонов', primeTitle2: 'Безупречное Существо',
+    role: 'Прародитель • Метки Крови', baseHp: 6500, baseDmg: 1280, speed: 4.05, range: 235, reload: 730,
+    quote: '«Я — абсолютное существо, максимально близкое к совершенству.»',
+    hobby: 'Алхимия, изучение лекарств и маскировка в высшем обществе.',
+    rumor: 'Его клетки могут как даровать нечеловеческую силу, так и разорвать тело изнутри.',
+    attackDesc: 'Инъекция крови: капля алой крови на среднюю дистанцию, накладывающая до 3 меток крови на врага.',
+    ultDesc: 'Кровавый приказ: взрывает метки крови на врагах (1 — замедление, 2 — паника и урон, 3 — разрыв, оглушение и лечение Музана на 18%).',
+    hyperDesc: 'Ускорение, +25% к урону, атаки накладывают сразу 2 метки, а ульта бьёт по всем врагам на арене.',
+    gadgets: [
+      { id: 'g1', name: 'Смена личины', cd: 4.5, price: 350, desc: 'Маскируется на 1 сек (невидимость для врагов), сбрасывает эффекты и ускоряется на 25%.' },
+      { id: 'g2', name: 'Кровавый импульс', cd: 5, price: 350, desc: 'Накладывает +1 метку крови всем врагам рядом и слегка отталкивает их.' }
+    ],
+    starPowers: [
+      { id: 'sp1', name: 'Пять мозгов и семь сердец', price: 650, desc: 'Раз в 18 сек спасает от смертельного удара: оставляет 15% HP и даёт щит на 1 сек.' },
+      { id: 'sp2', name: 'Ядовитая кровь', price: 650, desc: 'Враги с 2 или 3 метками крови постоянно получают урон от разложения клеток.' }
+    ],
+    hyperPrice: 1100
+  },
   kokushibo: {
     id: 'kokushibo', name: 'КОКУШИБО (1-Я ВЫСШАЯ ЛУНА)', rarity: 'Ультралегендарный', rColor: '#ff4081', creditsReq: 5500,
-    primeTitle: 'Дыхание Луны', primeTitle2: 'Вершина мечников',
+
+  primeTitle: 'Дыхание Луны', primeTitle2: 'Вершина мечников',
     role: 'Дыхание Луны • Две стойки', baseHp: 6800, baseDmg: 1220, speed: 4.15, range: 245, reload: 740,
     quote: '«Жалкие создания... За четыреста лет я так и не встретил равного!»',
     hobby: 'Оттачивание шестнадцати кат Дыхания Луны под полной луной.',
@@ -1350,7 +1372,7 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
   ctx.save();
   ctx.translate(x, y);
 
-  if (extra && (extra.yushiroInvis > 0 || extra.muichiroInvis > 0)) ctx.globalAlpha = 0.35;
+    if (extra && (extra.yushiroInvis > 0 || extra.muichiroInvis > 0 || extra.muzanDisguise > 0)) ctx.globalAlpha = 0.35;
 
   if (type === 'enmu' && extra && extra.enmuTrain > 0) {
     ctx.rotate(angle);
@@ -2350,7 +2372,27 @@ function drawCharacter(ctx, type, x, y, r, angle, walkPhase, hyperOn, extra) {
       ctx.beginPath(); ctx.ellipse(r * 0.74, 0, 3.5, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
+  } else if (type === 'muzan') {
+    ctx.fillStyle = hyperOn ? '#4a001f' : '#111116';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = '#f5f5f5';
+    ctx.beginPath(); ctx.moveTo(-r * 0.28, r * 0.05); ctx.lineTo(r * 0.28, r * 0.05); ctx.lineTo(0, r * 0.65); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d50000'; ctx.fillRect(-3, r * 0.1, 6, r * 0.55);
+    ctx.fillStyle = '#fff5f5'; ctx.beginPath(); ctx.arc(0, -r * 0.22, r * 0.72, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0d0d12'; ctx.beginPath(); ctx.arc(0, -r * 0.54, r * 0.82, Math.PI * 0.8, Math.PI * 2.2); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    [-r * 0.25, r * 0.25].forEach(ex => {
+      ctx.fillStyle = '#ff1744'; ctx.beginPath(); ctx.arc(ex, -r * 0.13, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.fillRect(ex - 0.8, -r * 0.13 - 3, 1.6, 6);
+    });
+    ctx.fillStyle = '#fafafa'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.7, r * 0.9, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-r * 0.46, -r * 1.02, r * 0.92, r * 0.32); ctx.strokeRect(-r * 0.46, -r * 1.02, r * 0.92, r * 0.32);
+    ctx.fillStyle = '#111'; ctx.fillRect(-r * 0.46, -r * 0.79, r * 0.92, 4);
   } else if (type === 'tyulenek') {
+
     ctx.fillStyle = hyperOn ? '#ce93d8' : '#eceff1'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(-r * 0.9, 4, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(r * 0.9, 4, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -5362,7 +5404,14 @@ function fireAttack() {
       const gy = Math.max(30, Math.min(ARENA - 30, player.y + Math.sin(ang) * dist));
       hazards.push({ x: gx, y: gy, r: 34 + g * 5, life: g * 5, dmg: Math.round(dmg * 0.62), kind: 'tyul_geyser', slow: player.sp === 'sp2' });
     }
+      } else if (player.type === 'muzan') {
+    projs.push({
+      x: player.x, y: player.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11,
+      r: 17, dmg, color: '#d50000', life: 23, from: 'player', kind: 'muzan_drop',
+      marksAdd: player.hyperTimer > 0 ? 2 : 1
+    });
   } else if (player.type === 'douma') {
+
 
 
     [-0.18, 0, 0.18].forEach(off => {
@@ -5938,7 +5987,33 @@ const dist = sticks.ult.moved ? Math.min(260, Math.max(90, Math.hypot(sticks.ult
 
     if (hyper) { doSnow(); doSlide(); doBomb(); }
     else { if (u === 0) doBomb(); else if (u === 1) doSlide(); else doSnow(); player.tyulUlt = (u + 1) % 3; }
+    } else if (player.type === 'muzan') {
+    let targets = enemies.filter(e => !(e.respawnDummy > 0) && !isFriendlyTarget(e) && ((e.muzanMarks || 0) > 0 || hyper));
+    if (targets.length === 0) {
+      let near = null, bd = 340;
+      enemies.forEach(e => { if (!(e.respawnDummy > 0) && !isFriendlyTarget(e)) { const d = Math.hypot(e.x - player.x, e.y - player.y); if (d < bd) { bd = d; near = e; } } });
+      if (near) { near.muzanMarks = 1; targets = [near]; }
+    }
+    trails.push({ x: player.x, y: player.y, r: hyper ? 240 : 165, life: 18, color: '#d50000' });
+    targets.forEach(e => {
+      const m = Math.max(1, e.muzanMarks || 0);
+      e.muzanMarks = 0;
+      trails.push({ x: e.x, y: e.y, r: 46 + m * 14, life: 18, color: '#ff1744', giantFlower: true });
+      if (m === 1) {
+        e.hp -= Math.round(dmg * 1.15);
+        e.slowTimer = Math.max(e.slowTimer || 0, 90);
+      } else if (m === 2) {
+        e.hp -= Math.round(dmg * 1.5);
+        e.fearTimer = Math.max(e.fearTimer || 0, 90);
+        if (e.botType !== 'tengen' && e.botType !== 'douma') { e.shockTimer = 90; e.shockDmg = Math.round(dmg * 0.22); }
+      } else {
+        e.hp -= Math.round(dmg * 2.1);
+        e.sleepTimer = Math.max(e.sleepTimer || 0, 60);
+        player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.18));
+      }
+    });
   } else if (player.type === 'douma') {
+
 
     if (player.sp === 'sp2') player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.16));
     const uDmg = Math.round(dmg * (player.sp === 'sp1' ? 0.54 : 0.40));
@@ -6365,7 +6440,26 @@ function useGadget(customAng) {
           } else if (player.type === 'tyulenek') {
     if (player.gadget === 'g1') { player.tyulUlt = ((player.tyulUlt || 0) + 1) % 3; player.obanaiShield = 90; trails.push({ x: player.x, y: player.y, r: 48, life: 16, color: '#81d4fa' }); }
     else { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.22)); if (curMode !== 'training') player.ultCharge = Math.min(100, player.ultCharge + 20); trails.push({ x: player.x, y: player.y, r: 50, life: 16, color: '#4fc3f7' }); }
+    } else if (player.type === 'muzan') {
+    if (player.gadget === 'g1') {
+      player.muzanDisguise = 60;
+      player.poisonTimer = 0;
+      trails.push({ x: player.x, y: player.y, r: 44, life: 16, color: '#b71c1c' });
+    } else {
+      trails.push({ x: player.x, y: player.y, r: 150, life: 18, color: '#ff1744' });
+      enemies.forEach(e => {
+        if (!(e.respawnDummy > 0) && !isFriendlyTarget(e) && Math.hypot(e.x - player.x, e.y - player.y) < e.r + 155) {
+          e.muzanMarks = Math.min(3, (e.muzanMarks || 0) + 1);
+          const pa = Math.atan2(e.y - player.y, e.x - player.x);
+          e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(pa) * 75));
+          e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(pa) * 75));
+          resolveWalls(e, e.r, true);
+          addCharge(14);
+        }
+      });
+    }
   } else if (player.type === 'douma') {
+
 
     if (player.gadget === 'g1') {
       trails.push({ x: player.x, y: player.y, r: 140, life: 22, color: '#80ffff', kind: 'gyomei_spin_ring' });
@@ -6544,8 +6638,17 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
     if (attacker && attacker.isBot) {
     player.lastHitBy = curMode === 'duel' ? 'duel_enemy' : ('bot_' + attacker.id);
   }
-  player.hp -= Math.round(amt * mult);
+    const finalHit = Math.round(amt * mult);
+  if (player.type === 'muzan' && player.sp === 'sp1' && (player.muzanReviveCd || 0) <= 0 && player.hp - finalHit <= 0) {
+    player.hp = Math.max(1, Math.round(player.maxHp * 0.15));
+    player.invuln = 60;
+    player.muzanReviveCd = 1080;
+    trails.push({ x: player.x, y: player.y, r: 68, life: 20, color: '#ff1744' });
+    return;
+  }
+  player.hp -= finalHit;
   player.invuln = 30;
+
 
 }
 
@@ -6668,10 +6771,17 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
   } else if (bt === 'enmu') {
     if (useUlt) e.botTrain = 95;
     projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 10.5, vy: Math.sin(ang) * 10.5, r: 16, dmg: bDmg, color: '#9c27b0', life: 25, from: 'bot', owner: e });
-  } else if (bt === 'shinobu') {
+      } else if (bt === 'shinobu') {
     trails.push({ x: e.x + Math.cos(ang) * 34, y: e.y + Math.sin(ang) * 34, r: 44, life: 11, color: '#ce93d8' });
     if (useUlt) hazards.push({ x: e.x, y: e.y, r: 34, life: 110, dmg: Math.round(bDmg * 0.25), kind: 'shinobu_trail', from: 'bot', owner: e });
-    if (bestD < 88 && hitPlayer(1)) player.hp -= Math.round(bDmg * 0.22);
+    if (bestD < 88 && hitPlayer(1)) {
+      if (targetEnt === player && player.type !== 'tengen' && player.type !== 'douma') {
+        player.poisonTimer = 120; player.poisonDmg = Math.round(bDmg * 0.22);
+      } else if (targetEnt && targetEnt !== player && targetEnt.botType !== 'tengen' && targetEnt.botType !== 'douma') {
+        targetEnt.shockTimer = 120; targetEnt.shockDmg = Math.round(bDmg * 0.22);
+      }
+    }
+
   } else if (bt === 'daki') {
     if (useUlt) {
       projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 12, vy: Math.sin(ang) * 12, r: 23, dmg: Math.round(bDmg * 1.35), color: '#ff1744', life: 25, from: 'bot', owner: e, kind: 'obi_weave' });
@@ -6697,14 +6807,15 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
     } else {
       projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, r: 18, dmg: bDmg, color: '#ff5722', life: 24, from: 'bot', owner: e, kind: 'flame_orb' });
     }
-  } else if (bt === 'obanai') {
-    projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, r: useUlt ? 24 : 16, dmg: Math.round(bDmg * (useUlt ? 1.3 : 1)), color: '#ffffff', life: 25, from: 'bot', owner: e, kind: 'giant_snake' });
+    } else if (bt === 'obanai') {
+    projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, r: useUlt ? 24 : 16, dmg: Math.round(bDmg * (useUlt ? 1.3 : 1)), color: '#ffffff', life: 25, from: 'bot', owner: e, kind: 'giant_snake', poisonDur: useUlt ? 120 : 0, poisonDmg: Math.round(bDmg * 0.2) });
   } else if (bt === 'kaigaku') {
     const cnt = useUlt ? 4 : 1;
     for (let k = 0; k < cnt; k++) {
       const off = (k - (cnt - 1) / 2) * 0.22;
-      projs.push({ x: e.x, y: e.y, vx: Math.cos(ang + off) * 11.5, vy: Math.sin(ang + off) * 11.5, r: 16, dmg: Math.round(bDmg * (useUlt ? 0.7 : 1)), color: useUlt ? '#ff1744' : '#00e5ff', life: 24, from: 'bot', owner: e, kind: useUlt ? 'kaigaku_red' : 'kaigaku_orb' });
+      projs.push({ x: e.x, y: e.y, vx: Math.cos(ang + off) * 11.5, vy: Math.sin(ang + off) * 11.5, r: 16, dmg: Math.round(bDmg * (useUlt ? 0.7 : 1)), color: useUlt ? '#ff1744' : '#00e5ff', life: 24, from: 'bot', owner: e, kind: useUlt ? 'kaigaku_red' : 'kaigaku_orb', poisonDur: useUlt ? 120 : 0, poisonDmg: Math.round(bDmg * 0.24) });
     }
+
   } else if (bt === 'gyokko') {
     const cnt = useUlt ? 3 : 1;
     for (let k = 0; k < cnt; k++) {
@@ -6760,14 +6871,28 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
     } else {
       projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, r: 16, dmg: bDmg, color: '#e6ccb2', life: 24, from: 'bot', owner: e, kind: 'hantengu_spear' });
     }
-    } else if (bt === 'ubuyashiki') {
+        } else if (bt === 'ubuyashiki') {
     if (useUlt) {
-      [-0.25, 0.25].forEach(off => {
-        projs.push({ x: e.x, y: e.y, vx: Math.cos(ang + off)*10.5, vy: Math.sin(ang + off)*10.5, r: 14, dmg: Math.round(bDmg * 0.8), color: '#69f0ae', life: 24, from: 'bot', owner: e });
-      });
+      e.botKakushi = [];
+      const kHp = Math.round(e.maxHp * 0.45);
+      for (let k = 0; k < 2; k++) {
+        const ka = ang + (k === 0 ? -0.45 : 0.45);
+        e.botKakushi.push({
+          x: Math.max(30, Math.min(ARENA - 30, e.x + Math.cos(ka) * 52)),
+          y: Math.max(30, Math.min(ARENA - 30, e.y + Math.sin(ka) * 52)),
+          hp: kHp, maxHp: kHp, dmg: Math.round(bDmg * 0.45),
+          speed: 3.35, reload: 50, cd: 18 + k * 8,
+          decayPerTick: Math.max(1, Math.round(kHp / 15)), decayTimer: 24,
+          angle: ka, walkPhase: 0, slotIdx: k
+        });
+      }
+      trails.push({ x: e.x, y: e.y, r: 65, life: 16, color: '#00e676' });
     } else {
-      projs.push({ x: e.x, y: e.y, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, r: 16, dmg: bDmg, color: '#00e676', life: 25, from: 'bot', owner: e, poisonDur: 120, poisonDmg: Math.round(bDmg * 0.18) });
+      [-0.14, 0.14].forEach(off => {
+        projs.push({ x: e.x, y: e.y, vx: Math.cos(ang + off)*11, vy: Math.sin(ang + off)*11, r: 15, dmg: Math.round(bDmg * 0.68), color: '#00e676', life: 25, from: 'bot', owner: e, poisonDur: 150, poisonDmg: Math.round(bDmg * 0.2) });
+      });
     }
+
   } else if (bt === 'nakime') {
     if (useUlt) {
       const distW = getWallClipDist(e.x, e.y, ang, 140);
@@ -6780,7 +6905,15 @@ function damagePlayer(amt, attacker) {if (player.akazaCompass) return;
 
           } else if (bt === 'tyulenek') {
     [-0.22, 0, 0.22].forEach(off => projs.push({ x: e.x, y: e.y, vx: Math.cos(ang + off)*10.5, vy: Math.sin(ang + off)*10.5, r: 12, dmg: Math.round(bDmg * 0.35), color: '#80ffff', life: 23, from: 'bot', owner: e, kind: 'ice_shard' }));
+    } else if (bt === 'muzan') {
+    if (useUlt) {
+      trails.push({ x: e.x, y: e.y, r: 155, life: 18, color: '#d50000' });
+      if (bestD < 185) { hitPlayer(1.45); if (targetEnt === player) player.poisonTimer = 60, player.poisonDmg = Math.round(bDmg * 0.2); }
+    } else {
+      projs.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11, r: 16, dmg: bDmg, color: '#d50000', life: 23, from: 'bot', owner: e, kind: 'muzan_drop' });
+    }
   } else if (bt === 'douma') {
+
 
     if (useUlt) hazards.push({ x: e.x, y: e.y, r: 150, life: 180, dmg: Math.round(bDmg * 0.28), kind: 'douma_ice', from: 'bot', owner: e });
     else [-0.18, 0, 0.18].forEach(off => projs.push({ x: e.x, y: e.y, vx: Math.cos(ang+off)*11.5, vy: Math.sin(ang+off)*11.5, r: 15, dmg: Math.round(bDmg * 0.45), color: '#80ffff', life: 24, from: 'bot', owner: e, kind: 'ice_shard' }));
@@ -7077,6 +7210,14 @@ function updateGame() {
         e.respawnDummy = 9999;
       }
     });
+  }
+    if (player.poisonTimer > 0) {
+    player.poisonTimer--;
+    if (player.type === 'tengen' || player.type === 'douma' || sdSpectating || respawnTimer > 0) {
+      player.poisonTimer = 0;
+    } else if (player.poisonTimer % 30 === 0) {
+      player.hp -= (player.poisonDmg || 150);
+    }
   }
   if (player.dodgeCd > 0) player.dodgeCd--;
   if (player.gadgetCd > 0) player.gadgetCd--;
@@ -7474,7 +7615,7 @@ function updateGame() {
         hazards.push({ x: player.x, y: player.y, r: 44, life: 95, dmg: Math.round(player.dmg * 0.28), kind: 'koku_trail', slow: true });
       }
     }
-        const spdMult = (player.hyperTimer > 0 ? (player.type === 'kokushibo' ? 1.55 : 1.25) : 1) * (player.tanjiroFlow > 0 ? 1.3 : 1) * (player.sunUlt > 0 ? 1.35 : 1) * (player.zGodSpeed > 0 ? 1.25 : 1) * invisSpd * mistSpd * kanaoSpd * kanaeSpd * shinobuSpd * gyomeiSpd * (player.gyokkoBuff > 0 ? 1.25 : 1) * (player.akazaSpeed > 0 ? 1.3 : 1) * (player.hantenguTiny > 0 ? 1.3 : 1);
+                const spdMult = (player.hyperTimer > 0 ? (player.type === 'kokushibo' ? 1.55 : 1.25) : 1) * (player.tanjiroFlow > 0 ? 1.3 : 1) * (player.sunUlt > 0 ? 1.35 : 1) * (player.zGodSpeed > 0 ? 1.25 : 1) * invisSpd * mistSpd * kanaoSpd * kanaeSpd * shinobuSpd * gyomeiSpd * (player.gyokkoBuff > 0 ? 1.25 : 1) * (player.akazaSpeed > 0 ? 1.3 : 1) * (player.hantenguTiny > 0 ? 1.3 : 1) * (player.muzanDisguise > 0 ? 1.25 : 1);
 
     if (player.inosukeBull > 0) {
       player.inosukeBull--; player.x += Math.cos(player.angle) * 8; player.y += Math.sin(player.angle) * 8;
@@ -7507,13 +7648,20 @@ function updateGame() {
     _koSaved.forEach(([e, oldVal]) => { e.respawnDummy = oldVal; });
   }
   for (let i = medkits.length - 1; i >= 0; i--) if (!sdSpectating && Math.hypot(player.x - medkits[i].x, player.y - medkits[i].y) < 36) { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35)); medkits.splice(i, 1); setTimeout(spawnMedkit, 4500); }
-  const playerHidden = player.yushiroInvis > 0 || player.muichiroInvis > 0;
+    if (player.muzanDisguise > 0) player.muzanDisguise--;
+  if (player.muzanReviveCd > 0) player.muzanReviveCd--;
+  const playerHidden = player.yushiroInvis > 0 || player.muichiroInvis > 0 || player.muzanDisguise > 0;
+
   for (let i = enemies.length - 1; i >= 0; i--) {
 
   const e = enemies[i];
     if (e.isDummy) {
       if (e.respawnDummy > 0) { e.respawnDummy--; if (e.respawnDummy <= 0) { e.hp = e.maxHp; e.x = e.spawnX; e.y = e.spawnY; } continue; }
-      if (e.shockTimer > 0) { e.shockTimer--; if (e.shockTimer % 30 === 0) e.hp -= e.shockDmg; }
+           if (e.muzanMarks >= 2 && player.type === 'muzan' && player.sp === 'sp2' && Math.floor(performance.now() / 16) % 30 === 0) {
+       e.hp -= Math.round(player.dmg * 0.14 * e.muzanMarks);
+     }
+     if (e.shockTimer > 0) { e.shockTimer--; if (e.shockTimer % 30 === 0) e.hp -= e.shockDmg; }
+
       if (e.slowTimer > 0) e.slowTimer--; if (e.rootTimer > 0) e.rootTimer--; if (e.sleepTimer > 0) e.sleepTimer--;
       if (e.hp <= 0) { e.hp = 0; e.respawnDummy = 90; }
       continue;
@@ -7705,15 +7853,51 @@ function updateGame() {
       if (e.hp <= 0) enemies.splice(i, 1);
       continue;
     }
-
              if (e.isBot) {
-
-        
-          
-          
-          
+      if (e.botKakushi && e.botKakushi.length > 0) {
+        const isBlueB = (curMode === 'knockout' || curMode === 'bloodgrab') && e.team === 'blue';
+        for (let ki = e.botKakushi.length - 1; ki >= 0; ki--) {
+          const ku = e.botKakushi[ki];
+          ku.decayTimer--;
+          if (ku.decayTimer <= 0) { ku.decayTimer = 24; ku.hp -= ku.decayPerTick; }
+          let near = (!isBlueB && !sdSpectating && respawnTimer <= 0) ? player : null;
+          let bd = near ? Math.hypot(player.x - ku.x, player.y - ku.y) : 99999;
+          enemies.forEach(o => {
+            if (o === e || o.respawnDummy > 0) return;
+            if ((curMode === 'knockout' || curMode === 'bloodgrab') && o.team === e.team) return;
+            const d = Math.hypot(o.x - ku.x, o.y - ku.y);
+            if (d < bd) { bd = d; near = o; }
+          });
+          if (near) {
+            ku.angle = Math.atan2(near.y - ku.y, near.x - ku.x);
+            if (bd > 180) {
+              ku.x = Math.max(25, Math.min(ARENA - 25, ku.x + Math.cos(ku.angle) * ku.speed));
+              ku.y = Math.max(25, Math.min(ARENA - 25, ku.y + Math.sin(ku.angle) * ku.speed));
+              ku.walkPhase += 0.25;
+            }
+            ku.cd--;
+            if (ku.cd <= 0 && bd < 320 && !lineBlockedByWall(ku.x, ku.y, near.x, near.y)) {
+              ku.cd = ku.reload;
+              projs.push({ x: ku.x, y: ku.y, vx: Math.cos(ku.angle) * 10.5, vy: Math.sin(ku.angle) * 10.5, r: 11, dmg: ku.dmg, color: '#69f0ae', life: 24, from: 'bot', owner: e });
+            }
+          } else {
+            const sa = e.angle + Math.PI + (ku.slotIdx - 0.5) * 0.8;
+            const tx = Math.max(30, Math.min(ARENA - 30, e.x + Math.cos(sa) * 55));
+            const ty = Math.max(30, Math.min(ARENA - 30, e.y + Math.sin(sa) * 55));
+            if (Math.hypot(tx - ku.x, ty - ku.y) > 12) {
+              ku.angle = Math.atan2(ty - ku.y, tx - ku.x);
+              ku.x += Math.cos(ku.angle) * ku.speed;
+              ku.y += Math.sin(ku.angle) * ku.speed;
+              ku.walkPhase += 0.22;
+            }
+          }
+          resolveWalls(ku, 17, false);
+          if (ku.hp <= 0) e.botKakushi.splice(ki, 1);
+        }
+      }
       if (e.botHyperTimer > 0) e.botHyperTimer--;
-      if (e.botCalm > 0) e.botCalm--;
+
+              if (e.botCalm > 0) e.botCalm--;
       if (e.botInvis > 0) e.botInvis--;
       if (e.botTrain > 0) {
         e.botTrain--; e.x = Math.max(e.r, Math.min(ARENA - e.r, e.x + Math.cos(e.angle) * 7.5)); e.y = Math.max(e.r, Math.min(ARENA - e.r, e.y + Math.sin(e.angle) * 7.5));
@@ -8479,6 +8663,7 @@ function updateGame() {
             e.rootTimer = 120;
           }
 
+                    if (p.kind === 'muzan_drop') e.muzanMarks = Math.min(3, (e.muzanMarks || 0) + (p.marksAdd || 1));
           if (p.kind === 'gyomei_boulder') spawnGyomeiRocks(p.x, p.y, p.baseDmg);
 
           if (p.slow) e.slowTimer = 120;
@@ -8513,12 +8698,16 @@ function updateGame() {
           if (!['fire_tornado', 'obi_weave', 'giant_snake'].includes(p.kind)) p.life = 0;
         }
       });
-      if (!ownerIsBlue && p.life > 0 && !sdSpectating && Math.hypot(p.x - player.x, p.y - player.y) < p.r + 20) {
+            if (!ownerIsBlue && p.life > 0 && !sdSpectating && Math.hypot(p.x - player.x, p.y - player.y) < p.r + 20) {
         damagePlayer(p.dmg, p.owner);
 
-        if (p.poisonDur && player.type !== 'tengen' && player.type !== 'douma') { player.hp -= p.poisonDmg; }
+        if (p.poisonDur && player.type !== 'tengen' && player.type !== 'douma') {
+          player.poisonTimer = p.poisonDur;
+          player.poisonDmg = p.poisonDmg;
+        }
         if (!['fire_tornado', 'obi_weave', 'giant_snake'].includes(p.kind)) p.life = 0;
       }
+
 
     } else {
       if (curMode === 'rescue') hostages.forEach(h => { if (h.hp > 0 && p.life > 0 && Math.hypot(p.x - h.x, p.y - h.y) < p.r + 18) { h.hp -= Math.round(p.dmg * 0.25); p.life = 0; } });
@@ -9172,10 +9361,23 @@ function drawGame() {
       drawCharacter(ctx, 'rui', e.x, e.y, e.r, e.angle || 0, e.walkPhase || 0, e.ruiPhase === 3, null);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(e.name, e.x, e.y - e.r - 16);
-    } else if (e.isBot) {
+        } else if (e.isBot) {
+      if (e.botKakushi && e.botKakushi.length > 0) {
+        e.botKakushi.forEach(ku => {
+          ctx.save(); ctx.translate(ku.x, ku.y);
+          ctx.fillStyle = '#18181c'; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
+          ctx.fillStyle = '#f5f5f5'; ctx.fillRect(-10, -5, 20, 7);
+          ctx.fillStyle = '#111'; ctx.fillRect(-7, -3, 5, 3); ctx.fillRect(2, -3, 5, 3);
+          ctx.fillStyle = '#222'; ctx.fillRect(-16, -24, 32, 4);
+          ctx.fillStyle = '#69f0ae'; ctx.fillRect(-16, -24, 32 * Math.max(0, ku.hp / ku.maxHp), 4);
+          ctx.restore();
+        });
+      }
       drawCharacter(ctx, e.botType, e.x, e.y, e.r, e.angle, e.walkPhase, e.botHyperTimer > 0, { enmuTrain: e.botTrain });
       ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(e.name + (e.botHasHyper ? ' 🟣' : ''), e.x, e.y - e.r - 16);
+
 
     } else if (e.isMuzanBoss) {
       ctx.save(); ctx.translate(e.x, e.y);
@@ -9253,10 +9455,16 @@ function drawGame() {
       ctx.strokeStyle = '#29b6f6'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, 0, Math.PI * 2); ctx.stroke();
     }
+    
+          if (e.muzanMarks > 0) {
+      ctx.fillStyle = '#ff1744'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🩸'.repeat(e.muzanMarks), e.x, e.y - e.r - 27);
+    }
     if (curMode === 'bloodgrab' && e.gems > 0) {
       ctx.fillStyle = '#ffdf33'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('🩸' + e.gems, e.x, e.y - e.r - 27);
     }
+
     ctx.fillStyle = '#222'; ctx.fillRect(e.x - 24, e.y - e.r - 12, 48, 6);
     ctx.fillStyle = ((curMode === 'knockout' || curMode === 'bloodgrab') && e.team === 'blue') ? '#29b6f6' : '#ff3b3b';
     ctx.fillRect(e.x - 24, e.y - e.r - 12, 48 * Math.max(0, e.hp / e.maxHp), 6);
@@ -9618,7 +9826,7 @@ function finishMatch(win) {
     const survivedSec = win ? 60 : Math.max(0, 60 - Math.ceil(rescueFrames / 60)); ratio = survivedSec / 60;
     progressText = `Продержался: <b>${survivedSec}/60 сек</b>`;
     tr = win ? Math.max(12, Math.round(22 * df.rew)) : (survivedSec < 20 ? -3 : (survivedSec < 35 ? -1 : 2));
-  } else if (curMode === 'boss') {
+    } else if (curMode === 'boss') {
     const stg = save.bossStage || 1;
     const muzan = enemies.find(x => x.isMuzanBoss);
     const dmgPct = win ? 100 : (muzan ? Math.max(0, Math.round((1 - muzan.hp / muzan.maxHp) * 100)) : 0);
@@ -9632,10 +9840,11 @@ function finishMatch(win) {
     progressQuests('matches', 1, player.type);
     if (win) progressQuests('wins', 1, player.type);
     const crLine = crRes && !crRes.maxRank ? `<br>🔷 Кредиты: <b>+${crBoss}</b>` : '';
-        document.getElementById('res-title').innerText = win ? 'ПОБЕДА В ДУЭЛИ!' : 'ПОРАЖЕНИЕ В ДУЭЛИ';
-    document.getElementById('res-info').innerHTML = `${progressText}${getStarPlayerHtml()}<br>🏆 Кубки каждому из 3 бойцов: <b style="color:${perBrawler >= 0 ? '#ffdf33' : '#ff5252'}">${sign}</b><br>🪙 Монеты: <b>+${co}</b> • 🎟️ Жетоны: <b>+${tk}</b>`;
+    document.getElementById('res-title').innerText = win ? `МУЗАН УР. ${stg} ПОВЕРЖЕН!` : 'ПОРАЖЕНИЕ ОТ МУЗАНА';
+    document.getElementById('res-info').innerHTML = `Снесено здоровья боссу: <b>${dmgPct}%</b><br>Сложность: <b>${df.label}</b><br>🪙 Монеты: <b>+${coBoss}</b> • 🎟️ Жетоны: <b>+${tkBoss}</b>${crLine}`;
     document.getElementById('result-overlay').classList.add('active');
     return;
+
 
           } else if (curMode === 'duel') {
     const killed = win ? 3 : duelState.enemyIdx;
