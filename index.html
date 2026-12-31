@@ -1,5 +1,5 @@
-<!DOCTYPE html>
 <html lang="ru">
+<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -5853,7 +5853,7 @@ function fireAttack() {
         addCharge(22);
       }
     });
-    } else if (player.type === 'daki') {
+      } else if (player.type === 'daki') {
     const endX = player.x + Math.cos(ang) * 205;
     const endY = player.y + Math.sin(ang) * 205;
     trails.push({ x: player.x, y: player.y, x2: endX, y2: endY, r: 18, life: 14, color: '#ff4081', kind: 'obi_whip' });
@@ -5864,9 +5864,10 @@ function fireAttack() {
       if (d < e.r + 205 && diff < 0.38 && !lineBlockedByWall(player.x, player.y, e.x, e.y)) {
         e.hp -= dmg;
         if (player.sp === 'sp1') e.slowTimer = Math.max(e.slowTimer, 60);
-                addCharge(24);
+        addCharge(100);
       }
     });
+
 
   } else if (player.type === 'tengen') {
 
